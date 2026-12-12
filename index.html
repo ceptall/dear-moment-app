@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -87,10 +87,12 @@
       <h1 data-i18n-html="hero.h1">그리운 얼굴에<br /><em>목소리를</em> 입히다</h1>
       <p class="lead" data-i18n="hero.lead">사진 한 장과 짧은 대사로, 그리운 사람의 얼굴과 목소리를 담은 영상 메시지를 만들어 드려요.</p>
 
-      <div class="hero-stage" aria-hidden="true">
+      <div class="hero-stage" id="hero-stage">
         <div class="hs-photo"><img src="images/sample-a.jpg" alt="" /></div>
+        <video class="hs-video" id="hero-video" src="assets/demo-sample.mp4" poster="images/sample-a.jpg" playsinline preload="metadata" hidden></video>
         <div class="hs-shade"></div>
-        <span class="hs-play">▶</span>
+        <button class="hs-play" id="hero-play" type="button" aria-label="예시 영상 재생">▶</button>
+        <span class="hs-badge" data-i18n="hero.demo">예시 영상</span>
         <div class="hs-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p class="hs-cap" data-i18n="hero.cap">“오늘 하루도 고마웠어요.”</p>
       </div>
@@ -512,7 +514,7 @@
 
   <script src="assets/pay-config.js?v=2"></script>
   <script src="assets/i18n.js?v=5"></script>
-  <script src="assets/i18n-dm.js?v=1"></script>
-  <script src="assets/app.js?v=4"></script>
+  <script src="assets/i18n-dm.js?v=2"></script>
+  <script src="assets/app.js?v=5"></script>
 </body>
 </html>

@@ -1255,3 +1255,32 @@ html.ceptall-embed .app { padding-top: 6px; }
 @media (max-width: 560px) {
   .len-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 히어로 예시 영상 */
+.hs-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  background: #17131c;
+}
+.hs-shade { z-index: 3; }
+.hs-play { z-index: 4; cursor: pointer; border: 0; font: inherit; }
+.hs-badge {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 4;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.hero-stage.is-playing .hs-wave,
+.hero-stage.is-playing .hs-play,
+.hero-stage.is-playing .hs-badge { display: none; }

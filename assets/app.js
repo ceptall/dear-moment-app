@@ -1340,6 +1340,25 @@
     var gc = $("#gen-copy");
     if (gc) gc.addEventListener("click", copyVideoLink);
 
+    // 히어로 예시 영상(실제 생성본)
+    var hv = $("#hero-video"), hp = $("#hero-play"), hstage = $("#hero-stage");
+    if (hv && hp && hstage) {
+      hp.addEventListener("click", function () {
+        hv.hidden = false;
+        hstage.classList.add("is-playing");
+        var p = hv.play();
+        if (p && p.catch) p.catch(function () { hv.hidden = true; hstage.classList.remove("is-playing"); });
+      });
+      hv.addEventListener("click", function () { if (!hv.paused) { try { hv.pause(); } catch (e) {} } });
+      hv.addEventListener("pause", function () { hstage.classList.remove("is-playing"); hv.hidden = true; });
+      hv.addEventListener("ended", function () {
+        hstage.classList.remove("is-playing");
+        hv.hidden = true;
+        try { hv.currentTime = 0; } catch (e) {}
+      });
+      hv.addEventListener("error", function () { hv.hidden = true; hstage.classList.remove("is-playing"); });
+    }
+
     // 언어
     I.onChange(function () {
       renderAll();

@@ -23,7 +23,7 @@
         durErr: "10초 이상인 음성을 올려 주세요."
       },
       sum: { clone: "내 목소리 복제", myVoice: "내 목소리(복제)" },
-      hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5초 / 10초 / 15초 / 30초" },
+      hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5초 / 10초 / 15초 / 30초", demo: "예시 영상" },
       meta: {
         desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 5·10·15·30초로. AI 보이스·의상·표정 커스텀.",
         ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5·10·15·30초, PayPal 1편 결제."
@@ -111,7 +111,7 @@
         durErr: "Please upload audio that is at least 10 seconds long."
       },
       sum: { clone: "Voice cloning", myVoice: "My voice (cloned)" },
-      hero: { note: "One photo + a few lines + AI voice · videos of 5 / 10 / 15 / 30 seconds" },
+      hero: { note: "One photo + a few lines + AI voice · videos of 5 / 10 / 15 / 30 seconds", demo: "Sample video" },
       meta: {
         desc: "One photo and a few lines give a voice to the face you miss. 5, 10, 15 and 30-second AI video messages with custom outfit, expression and voice.",
         ogDesc: "AI video messages that give a voice to the face you miss. 5, 10, 15 or 30 seconds, paid per video with PayPal."
@@ -199,7 +199,7 @@
         durErr: "10秒以上の音声をアップロードしてください。"
       },
       sum: { clone: "自分の声の複製", myVoice: "自分の声（複製）" },
-      hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5秒 / 10秒 / 15秒 / 30秒" },
+      hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5秒 / 10秒 / 15秒 / 30秒", demo: "サンプル映像" },
       meta: {
         desc: "写真1枚と短いセリフで、会いたい人の顔に声を吹き込みます。5・10・15・30秒のAI映像メッセージ。声・衣装・表情のカスタム。",
         ogDesc: "会いたい人の顔に声を吹き込むAI映像メッセージ。5・10・15・30秒、PayPalで1本ずつ決済。"
@@ -287,7 +287,7 @@
         durErr: "Sube un audio de al menos 10 segundos."
       },
       sum: { clone: "Clonar tu voz", myVoice: "Mi voz (clonada)" },
-      hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 / 10 / 15 / 30 segundos" },
+      hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 / 10 / 15 / 30 segundos", demo: "Vídeo de ejemplo" },
       meta: {
         desc: "Una foto y unas líneas dan voz a la cara que echas de menos. Mensajes en vídeo con IA de 5, 10, 15 y 30 segundos, con ropa, expresión y voz personalizadas.",
         ogDesc: "Mensajes en vídeo con IA que dan voz a la cara que echas de menos. 5, 10, 15 o 30 segundos, pago por vídeo con PayPal."
@@ -375,7 +375,7 @@
         durErr: "请上传 10 秒以上的音频。"
       },
       sum: { clone: "克隆我的声音", myVoice: "我的声音（克隆）" },
-      hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5 / 10 / 15 / 30 秒" },
+      hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5 / 10 / 15 / 30 秒", demo: "示例视频" },
       meta: {
         desc: "一张照片和一段短台词，为想念的脸庞配上声音。5、10、15、30 秒的 AI 视频信息，可定制服装、表情与声音。",
         ogDesc: "为想念的脸庞配上声音的 AI 视频信息。5、10、15 或 30 秒，PayPal 按条支付。"
