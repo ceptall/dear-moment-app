@@ -187,7 +187,11 @@
       },
       footer: {
         line: "ceptall이 만드는 작은 도구들",
-        note: "AI로 생성된 영상에는 표시가 들어갑니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요."
+        note: "AI로 생성된 영상에는 표시가 들어갑니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.",
+        mbti: "MBTI",
+        ideal: "이상형 도감",
+        tarot: "타로·사주",
+        time: "시간 감각"
       },
       aria: { lang: "언어 선택" },
       ex: {
@@ -389,7 +393,11 @@
       },
       footer: {
         line: "Small tools by ceptall",
-        note: "AI-generated videos carry a label. You can't use someone else's photo or voice without consent."
+        note: "AI-generated videos carry a label. You can't use someone else's photo or voice without consent.",
+        mbti: "MBTI",
+        ideal: "Ideal Type",
+        tarot: "Tarot & Saju",
+        time: "Time sense"
       },
       aria: { lang: "Language" },
       ex: {
@@ -591,7 +599,11 @@
       },
       footer: {
         line: "ceptallの小さなツール",
-        note: "AI生成の映像には表示が入ります。他人の写真・音声は同意なく使えません。"
+        note: "AI生成の映像には表示が入ります。他人の写真・音声は同意なく使えません。",
+        mbti: "MBTI",
+        ideal: "理想のタイプ",
+        tarot: "タロット・四柱推命",
+        time: "時間感覚"
       },
       aria: { lang: "言語" },
       ex: {
@@ -793,7 +805,11 @@
       },
       footer: {
         line: "Pequeñas herramientas de ceptall",
-        note: "Los vídeos con IA llevan etiqueta. No puedes usar la foto o voz de otra persona sin permiso."
+        note: "Los vídeos con IA llevan etiqueta. No puedes usar la foto o voz de otra persona sin permiso.",
+        mbti: "MBTI",
+        ideal: "Tipos ideales",
+        tarot: "Tarot y Saju",
+        time: "Sentido del tiempo"
       },
       aria: { lang: "Idioma" },
       ex: {
@@ -995,7 +1011,11 @@
       },
       footer: {
         line: "ceptall 的小工具",
-        note: "AI 生成的视频会带有标注。未经同意不得使用他人的照片或声音。"
+        note: "AI 生成的视频会带有标注。未经同意不得使用他人的照片或声音。",
+        mbti: "MBTI",
+        ideal: "理想型图鉴",
+        tarot: "塔罗·四柱",
+        time: "时间感"
       },
       aria: { lang: "语言" },
       ex: {
