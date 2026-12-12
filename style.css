@@ -1271,6 +1271,7 @@ html.ceptall-embed .app { padding-top: 6px; }
   background: #17131c;
 }
 .hs-shade { z-index: 3; }
+.hs-cap { z-index: 4; }
 .hs-play { z-index: 4; cursor: pointer; border: 0; font: inherit; }
 .hs-badge {
   position: absolute;
