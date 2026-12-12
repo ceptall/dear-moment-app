@@ -317,6 +317,7 @@
 
   /* ---------- 목소리 ---------- */
   function setVoiceTab(tab) {
+    stopPreview();
     state.voice.tab = tab;
     $$(".seg-btn").forEach(function (b) {
       var on = b.getAttribute("data-voice-tab") === tab;
@@ -339,6 +340,7 @@
     renderSummary();
   }
   function setVoicePreset(v) {
+    stopPreview();
     state.voice.preset = v;
     state.voice.tab = "ai";
     $$("#voice-grid .voice").forEach(function (b) {
@@ -348,6 +350,46 @@
     });
     renderSummary();
   }
+
+  /* ---------- AI 보이스 미리듣기 (preset별 mp3) ---------- */
+  var previewAudio = null;
+  var previewKey = "";
+
+  function resetPreviewIcons() {
+    $$("#voice-grid .v-play").forEach(function (b) {
+      b.textContent = "▶";
+      b.classList.remove("is-playing");
+      b.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  function stopPreview() {
+    if (previewAudio) {
+      try { previewAudio.pause(); previewAudio.currentTime = 0; } catch (e) {}
+    }
+    resetPreviewIcons();
+  }
+
+  function togglePreview(btn) {
+    var key = btn.getAttribute("data-preview") || "";
+    if (!key) return;
+    var wasPlaying = !!(previewAudio && previewKey === key && !previewAudio.paused);
+    stopPreview();
+    if (wasPlaying) return;
+    if (!previewAudio || previewKey !== key) {
+      previewKey = key;
+      previewAudio = new Audio("assets/voices/" + key + ".mp3");
+      previewAudio.preload = "auto";
+      previewAudio.addEventListener("ended", resetPreviewIcons);
+      previewAudio.addEventListener("error", resetPreviewIcons);
+    }
+    btn.textContent = "■";
+    btn.classList.add("is-playing");
+    btn.setAttribute("aria-pressed", "true");
+    var p = previewAudio.play();
+    if (p && p.catch) p.catch(function () { resetPreviewIcons(); });
+  }
+
   function readVoice(file) {
     var err = $("#voice-err");
     err.textContent = "";
@@ -1292,6 +1334,20 @@
     });
     $$("#voice-grid .voice").forEach(function (b) {
       b.addEventListener("click", function () { setVoicePreset(b.getAttribute("data-voice")); });
+    });
+    $$("#voice-grid .v-play").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePreview(b);
+      });
+      b.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          e.stopPropagation();
+          togglePreview(b);
+        }
+      });
     });
     $("#voice-btn").addEventListener("click", function () { $("#voice-input").click(); });
     $("#voice-zone").addEventListener("click", function (e) {
