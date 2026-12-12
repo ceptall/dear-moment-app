@@ -1,0 +1,65 @@
+# Dear Moment — AI 보이스 · 무빙 메시지 (1단계)
+
+사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입히는 유료 영상 메시지 웹앱.
+3가지 모드(추모·고백·축하), 의상·표정·목소리 커스텀, 15/30/60초 길이별 PayPal 1편 결제,
+KO/EN/JA/ES/ZH 5개국어, PWA(manifest + service worker) 대응.
+
+- 라이브(GitHub Pages): https://ceptall.github.io/dear-moment-app/
+- 라이브(ceptall.co.kr): https://ceptall.co.kr/dear-moment/ (WordPress post 12106, 전체화면 앱 셸)
+- 배포 방식: `main` 브랜치 push → GitHub Pages 자동 배포
+
+## 구조
+
+```
+index.html            앱 셸·전체 마크업 (data-i18n)
+style.css             디자인 시스템 (화이트 카드 · 로즈/골드)
+assets/i18n.js        KO/EN/JA/ES/ZH 문구 + detect() (항상 {lang} 객체)
+assets/pay-config.js  PayPal Client ID · 길이별 가격 · n8n Webhook · 엔진 상태
+assets/app.js         모드/사진/스타일/목소리/대사/길이/결제/영수증/데모/주문내역
+images/               샘플 인물 2종(AI 생성) · 아이콘 · OG 이미지
+manifest.json, sw.js  PWA
+```
+
+## 운영 설정 (assets/pay-config.js)
+
+| 값 | 설명 |
+| --- | --- |
+| `clientId` | PayPal Live Client ID (기존 ceptall-tools 앱 재사용, 공개 값) |
+| `prices` | 길이별 USD 가격 — 15초 3.99 / 30초 6.99 / 60초 11.99 |
+| `n8nWebhookUrl` | 결제 완료 주문을 POST할 n8n Webhook. 비우면 "미설정" 안내만 표시 |
+| `engine.connected` | fal.ai 연결 여부. false면 "연결 대기" 안내 + 데모 프리뷰 |
+| `storageKey` | 주문 내역 localStorage 키 (사진·음성은 저장하지 않음) |
+
+**Secret key와 fal.ai API 키는 이 저장소에 넣지 않습니다.** n8n 또는 Cloudflare Worker 쪽 Secret으로 두세요.
+
+## 결제 흐름
+
+1. 길이 선택 → `createOrder`가 선택 금액으로 PayPal 주문 생성 (`custom_id`에 길이·시각 기록)
+2. `onApprove` → `actions.order.capture()` → `status === "COMPLETED"` 확인
+3. 주문 내역을 브라우저에 저장 → 영수증 카드(주문 ID·금액·길이·시각) 표시
+4. `n8nWebhookUrl`이 있으면 주문 JSON(모드·의상·표정·목소리·대사·길이·금액·주문 ID) POST
+5. 엔진 미연결이면 데모 프리뷰(사진 + 자막 + 파형 + AI 생성 표시)로 결과 화면 미리보기
+
+## fal.ai 연결 시 다음 단계
+
+1. n8n Webhook 워크플로우: `dear_moment.order` 수신 → 입력 검증 → fal.ai 큐 제출
+2. 사진·음성 업로드 경로 추가: 현재 1단계는 브라우저 메모리에만 있고 전송하지 않음.
+   연결 시에는 사전 서명 URL(S3/R2)로 올리고, 생성 완료 후 원본 자동 삭제.
+3. 모델 선택: 이미지→영상(fal.ai Kling/Veo 계열 등) + 보이스 클론/TTS. 15·30·60초 길이별 파라미터.
+4. 결과 저장 → 이메일(또는 다운로드 링크) 발송 → 주문 상태 갱신(선택: Supabase/Sheets)
+5. 영상 하단 AI 생성 표시와 워터마크는 결과 합성 단계에서도 유지.
+
+## WordPress 연결
+
+- 페이지 본문: `ca-app` 래퍼 + iframe(`ce https://ceptall.github.io/dear-moment-app/`) + `ceptall-resize` 높이 동기화
+- 전체화면 셸: WPCode 스니펫 `12105`가 `ceptall_app_view_slugs` 필터에 `dear-moment` 추가
+  (기존 `12097` personal-color 스니펫은 수정하지 않음)
+- Rank Math: SEO 제목 "디어 모먼트 | AI 보이스·무빙 메시지", 메타 설명 "사진 한 장으로 만드는 AI 보이스 비디오 메시지. 15·30·60초, PayPal 결제."
+  - 주의: Rank Math 설명 입력란에 한글 "영상"을 넣으면 그 지점부터 입력이 잘리는 편집기 문제가 있어 "비디오"로 표기했다.
+
+## 미검증 / 남은 것
+
+- 실제 PayPal 결제 1건(캡처 완료·영수증·n8n 전송)은 실행하지 않았다. 버튼 렌더링과 길이별 금액 변경은 라이브에서 확인.
+- n8n Webhook 실제 전송은 주소가 비어 있어 미검증.
+- PayPal 버튼 문구는 PayPal SDK가 브라우저 로케일을 따라간다(앱 언어와 별개). 필요하면 SDK `locale` 파라미터를 붙인다.
+- 모바일 실기기(iPhone) 확인은 390px 미리보기로 레이아웃만 확인했다.
