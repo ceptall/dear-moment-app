@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -213,28 +213,41 @@
 
         <div class="voice-pane" id="voice-pane-ai">
           <div class="voice-grid" id="voice-grid">
-            <button class="voice voice-wide is-on" type="button" data-voice="warmElder" aria-pressed="true">
-              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.warmElder">따뜻한 어머니·할머니</b>
-              <span class="v-play" role="button" tabindex="0" data-preview="warmElder" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            <button class="voice" type="button" data-voice="f_10" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👩</span><b data-i18n="voice.f_10">여성 10대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="f_10" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
             </button>
-            <button class="voice" type="button" data-voice="warmMale" aria-pressed="false">
-              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.warmMale">따뜻한 남성</b>
-              <span class="v-play" role="button" tabindex="0" data-preview="warmMale" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            <button class="voice" type="button" data-voice="f_20" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👩</span><b data-i18n="voice.f_20">여성 20대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="f_20" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
             </button>
-            <button class="voice" type="button" data-voice="softFemale" aria-pressed="false">
-              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.softFemale">부드러운 여성</b>
-              <span class="v-play" role="button" tabindex="0" data-preview="softFemale" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            <button class="voice" type="button" data-voice="f_30" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👩</span><b data-i18n="voice.f_30">여성 30~40대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="f_30" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
             </button>
-            <button class="voice" type="button" data-voice="deep" aria-pressed="false">
-              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.deep">차분한 중저음</b>
-              <span class="v-play" role="button" tabindex="0" data-preview="deep" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            <button class="voice is-on" type="button" data-voice="f_50" aria-pressed="true" data-i18n-aria="voice.f_50_full">
+              <span class="v-ico" aria-hidden="true">👵</span><b data-i18n="voice.f_50">여성 50대+</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="f_50" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
             </button>
-            <button class="voice" type="button" data-voice="bright" aria-pressed="false">
-              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.bright">밝은 톤</b>
-              <span class="v-play" role="button" tabindex="0" data-preview="bright" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            <button class="voice" type="button" data-voice="m_10" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👨</span><b data-i18n="voice.m_10">남성 10대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="m_10" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            </button>
+            <button class="voice" type="button" data-voice="m_20" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👨</span><b data-i18n="voice.m_20">남성 20대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="m_20" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            </button>
+            <button class="voice" type="button" data-voice="m_30" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">👨</span><b data-i18n="voice.m_30">남성 30~40대</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="m_30" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
+            </button>
+            <button class="voice" type="button" data-voice="m_50" aria-pressed="false" data-i18n-aria="voice.m_50_full">
+              <span class="v-ico" aria-hidden="true">👴</span><b data-i18n="voice.m_50">남성 50대+</b>
+              <span class="v-play" role="button" tabindex="0" data-preview="m_50" data-i18n-aria="voice.preview" aria-label="미리듣기">▶</span>
             </button>
           </div>
           <p class="fine" data-i18n="voice.aiNote">대사 언어에 맞춰 자연스럽게 읽어 줍니다.</p>
+          <p class="fine" data-i18n="voice.ageNote">성별과 연령대를 고르고 ▶ 로 목소리를 미리 들어 보세요.</p>
         </div>
 
         <div class="voice-pane" id="voice-pane-mine" hidden>
@@ -526,8 +539,8 @@
   </main>
 
   <script src="assets/pay-config.js?v=3"></script>
-  <script src="assets/i18n.js?v=8"></script>
+  <script src="assets/i18n.js?v=9"></script>
   <script src="assets/i18n-dm.js?v=3"></script>
-  <script src="assets/app.js?v=11"></script>
+  <script src="assets/app.js?v=12"></script>
 </body>
 </html>
