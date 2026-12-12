@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -216,7 +216,10 @@
             <button class="voice" type="button" data-voice="warmMale" aria-pressed="false">
               <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.warmMale">따뜻한 남성</b>
             </button>
-            <button class="voice is-on" type="button" data-voice="softFemale" aria-pressed="true">
+            <button class="voice voice-wide is-on" type="button" data-voice="warmElder" aria-pressed="true">
+              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.warmElder">따뜻한 어머니·할머니</b>
+            </button>
+            <button class="voice" type="button" data-voice="softFemale" aria-pressed="false">
               <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.softFemale">부드러운 여성</b>
             </button>
             <button class="voice" type="button" data-voice="deep" aria-pressed="false">
@@ -518,8 +521,8 @@
   </main>
 
   <script src="assets/pay-config.js?v=3"></script>
-  <script src="assets/i18n.js?v=5"></script>
+  <script src="assets/i18n.js?v=6"></script>
   <script src="assets/i18n-dm.js?v=3"></script>
-  <script src="assets/app.js?v=9"></script>
+  <script src="assets/app.js?v=10"></script>
 </body>
 </html>

@@ -1007,6 +1007,8 @@ html.ceptall-embed .app { padding-top: 6px; }
    v6 — 직접 설정 길이 · 내 목소리 녹음 · 감정 대본 · 생성 진행률
    ========================================================= */
 
+.voice-wide { grid-column: 1 / -1; }
+
 /* 길이 4개 + 직접 설정 */
 .len-grid { grid-template-columns: repeat(4, 1fr); }
 .len-clone-note { margin-top: 8px; color: var(--accent-ink); font-weight: 700; }

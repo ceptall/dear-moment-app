@@ -24,7 +24,7 @@
     customOutfit: "",
     expr: "warm",
     exprCustom: "",
-    voice: { tab: "ai", preset: "softFemale", file: null, dataUrl: "", seconds: 0, source: "" },
+    voice: { tab: "ai", preset: "warmElder", file: null, dataUrl: "", seconds: 0, source: "" },
     script: "",
     len: "15",
     consent: false,
@@ -230,8 +230,8 @@
   function usePreset(key) {
     state.photo = { kind: "preset", key: key };
     state.photoSrc = "images/sample-" + key + ".jpg";
-    // 샘플 A(여성) → 여성 프리셋, 샘플 B(남성) → 남성 프리셋 (이후 언제든 수동 변경 가능)
-    setVoicePresetSilent(key === "b" ? "warmMale" : "softFemale");
+    // 샘플 A(어머니·할머니 세대 여성) → 따뜻한 어머니·할머니 톤, 샘플 B(남성) → 남성 프리셋 (이후 언제든 수동 변경 가능)
+    setVoicePresetSilent(key === "b" ? "warmMale" : "warmElder");
     renderPhoto();
     renderCaptionsIfOpen();
   }
