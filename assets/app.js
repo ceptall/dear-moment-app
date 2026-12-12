@@ -931,9 +931,10 @@
   }
 
   function downloadVideo(e) {
+    /* href="#" 로 두면 영상 준비 전에 누를 때 화면이 맨 위(첫 화면)로 튄다 */
+    if (e) e.preventDefault();
     var url = (state.job && state.job.videoUrl) || (state.lastOrder && state.lastOrder.videoUrl) || "";
     if (!url) return;
-    if (e) e.preventDefault();
     var name = "dear-moment-" + ((state.job && state.job.orderId) || (state.lastOrder && state.lastOrder.orderId) || "video") + ".mp4";
     fetch(url, { mode: "cors" }).then(function (r) { return r.blob(); }).then(function (b) {
       var u = URL.createObjectURL(b);
