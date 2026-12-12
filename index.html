@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -346,29 +346,30 @@
           <button class="len" type="button" data-len="5" aria-pressed="false">
             <span class="l-time">5<small data-i18n="unit.sec">초</small></span>
             <b data-i18n="len.5.name">짧은 한마디</b>
-            <span class="l-price">$1.99</span>
+            <span class="l-price"><span class="l-amt">$1.99</span><span class="l-approx"></span></span>
             <span class="l-chars" data-i18n="len.5.chars">약 25자</span>
           </button>
           <button class="len" type="button" data-len="10" aria-pressed="false">
             <span class="l-time">10<small data-i18n="unit.sec">초</small></span>
             <b data-i18n="len.10.name">가벼운 안부</b>
-            <span class="l-price">$3.49</span>
+            <span class="l-price"><span class="l-amt">$3.49</span><span class="l-approx"></span></span>
             <span class="l-chars" data-i18n="len.10.chars">약 50자</span>
           </button>
           <button class="len is-on" type="button" data-len="15" aria-pressed="true">
             <span class="l-badge" data-i18n="len.recommended">추천</span>
             <span class="l-time">15<small data-i18n="unit.sec">초</small></span>
             <b data-i18n="len.15.name">감정 담은 인사</b>
-            <span class="l-price">$4.99</span>
+            <span class="l-price"><span class="l-amt">$4.99</span><span class="l-approx"></span></span>
             <span class="l-chars" data-i18n="len.15.chars">약 75자</span>
           </button>
           <button class="len" type="button" data-len="30" aria-pressed="false">
             <span class="l-time">30<small data-i18n="unit.sec">초</small></span>
             <b data-i18n="len.30.name">진심 담은 편지</b>
-            <span class="l-price">$8.99</span>
+            <span class="l-price"><span class="l-amt">$8.99</span><span class="l-approx"></span></span>
             <span class="l-chars" data-i18n="len.30.chars">약 150자</span>
           </button>
         </div>
+        <p class="fine len-approx-note" id="approx-note" data-i18n="price.approxNote">괄호와 작은 글씨는 참고 환산 금액이에요. 실제 결제는 USD로 PayPal에서 진행돼요.</p>
         <div class="custom-len" id="custom-len">
           <div class="cl-head">
             <b data-i18n="clen.h">직접 설정 (5~60초)</b>
@@ -379,7 +380,7 @@
           </div>
           <input type="range" id="clen-range" min="5" max="60" step="1" value="15" aria-label="seconds" />
           <p class="cl-info">
-            <span id="clen-price">$4.99</span>
+            <span id="clen-price">$4.99</span><span class="approx" id="clen-approx"></span>
             <span class="cl-dot" aria-hidden="true">·</span>
             <span data-i18n="clen.chars">권장 약</span> <span id="clen-chars">75</span><span data-i18n="clen.charsUnit">자</span>
           </p>
@@ -421,6 +422,7 @@
           </div>
           <div class="pp-note" id="pp-note" role="status" aria-live="polite"></div>
           <p class="fine" data-i18n="pay.secure">결제는 PayPal에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요.</p>
+          <p class="fine pay-refund" data-i18n="pay.refundNote">생성 실패 시 추가 비용 없이 재생성하고, 최종 미생성 시 PayPal 주문번호 기준으로 전액 환불해 드려요.</p>
         </div>
 
         <div class="engine-note">
@@ -450,6 +452,7 @@
             <div><dt data-i18n="receipt.status">상태</dt><dd><span class="ok-dot" aria-hidden="true"></span><span id="rc-status" data-i18n="receipt.statusPaid">결제 완료</span></dd></div>
           </dl>
           <p class="rc-engine" data-i18n="receipt.engineDesc">결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요.</p>
+          <p class="fine rc-refund" data-i18n-html="receipt.refundNote">영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href="https://ceptall.co.kr/contact/" target="_blank" rel="noopener">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요.</p>
           <p class="rc-webhook" id="rc-webhook"></p>
 
           <div class="gen" id="gen-panel" hidden>
@@ -522,6 +525,8 @@
         <details><summary data-i18n="faq.q2">AI로 만든 영상이라는 표시가 있나요?</summary><p data-i18n="faq.a2"></p></details>
         <details><summary data-i18n="faq.q3">누구의 사진까지 쓸 수 있나요?</summary><p data-i18n="faq.a3"></p></details>
         <details><summary data-i18n="faq.q4">결제한 영상은 어떻게 받나요?</summary><p data-i18n="faq.a4"></p></details>
+        <details><summary data-i18n="faq.q5">결제한 영상을 다시 받을 수 있나요?</summary><p data-i18n="faq.a5"></p></details>
+        <details><summary data-i18n="faq.q6">영상이 만들어지지 않으면 어떻게 되나요?</summary><p data-i18n-html="faq.a6">네트워크나 엔진 오류로 영상이 생성되지 않은 경우 추가 비용 없이 재생성을 시도해요. 그래도 최종적으로 완성되지 않으면 PayPal 주문번호 기준으로 전액 환불해 드려요. 주문 내역의 주문 번호를 복사해 <a href="https://ceptall.co.kr/contact/" target="_blank" rel="noopener">문의</a>로 보내 주시면 바로 확인해 드려요.</p></details>
       </article>
     </section>
 
@@ -538,9 +543,9 @@
     </footer>
   </main>
 
-  <script src="assets/pay-config.js?v=3"></script>
-  <script src="assets/i18n.js?v=9"></script>
-  <script src="assets/i18n-dm.js?v=3"></script>
-  <script src="assets/app.js?v=13"></script>
+  <script src="assets/pay-config.js?v=4"></script>
+  <script src="assets/i18n.js?v=10"></script>
+  <script src="assets/i18n-dm.js?v=4"></script>
+  <script src="assets/app.js?v=14"></script>
 </body>
 </html>

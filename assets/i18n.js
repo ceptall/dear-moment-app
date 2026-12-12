@@ -209,11 +209,11 @@
       aria: { lang: "언어 선택" },
       ex: {
         mourn: [
-          "엄마, 잘 지내고 계세요?",
-          "요즘 제가 많이 웃어요. 엄마가 늘 하시던 말씀, 이제야 알 것 같아요.",
-          "밥은 꼭 챙겨 먹고, 아프지 마세요.",
-          "보고 싶어요. 오늘따라 더.",
-          "다음에 또 이렇게 인사할게요."
+          "오늘 하루도 정말 고생 많았어.",
+          "밥은 꼭 챙겨 먹고, 너무 애쓰지 마.",
+          "나는 늘 네 편이야. 힘들면 잠깐 쉬어도 돼.",
+          "네가 웃는 모습이 참 좋아. 많이 사랑해.",
+          "잘 지내고 있지? 나는 여기서 잘 지내."
         ],
         love: [
           "오늘 하루도 수고했어요.",
@@ -428,11 +428,11 @@
       aria: { lang: "Language" },
       ex: {
         mourn: [
-          "Hi Mom, I hope you're doing well.",
-          "I've been smiling a lot lately. I think I finally understand what you always told me.",
-          "Please eat well and take care of yourself.",
-          "I miss you. More today than usual.",
-          "I'll say hello again next time."
+          "You did so well today, my dear.",
+          "Make sure you eat, and don't be too hard on yourself.",
+          "I'm always on your side — it's okay to rest a while.",
+          "I love seeing you smile. I love you so much.",
+          "I'm doing fine here. Take good care of yourself."
         ],
         love: [
           "You worked hard today.",
@@ -647,11 +647,11 @@
       aria: { lang: "言語" },
       ex: {
         mourn: [
-          "お母さん、元気にしていますか。",
-          "最近、よく笑っています。お母さんがいつも言っていた言葉、やっと分かった気がします。",
-          "ちゃんとご飯を食べて、無理しないでください。",
-          "会いたいです。今日は特に。",
-          "またこうして挨拶しますね。"
+          "今日も本当によく頑張ったね。",
+          "ちゃんとごはんを食べて、無理しないでね。",
+          "私はいつもあなたの味方だよ。疲れたら少し休んでいいんだよ。",
+          "笑っているあなたが大好きだよ。たくさん愛しているよ。",
+          "私はここで元気にしているから、安心してね。"
         ],
         love: [
           "今日も一日お疲れさまでした。",
@@ -866,11 +866,11 @@
       aria: { lang: "Idioma" },
       ex: {
         mourn: [
-          "Hola, mamá, ¿cómo estás?",
-          "Últimamente sonrío mucho. Creo que por fin entiendo lo que siempre me decías.",
-          "Come bien y cuídate mucho.",
-          "Te extraño. Hoy más que nunca.",
-          "Volveré a saludarte pronto."
+          "Hoy también lo hiciste muy bien, cariño.",
+          "Come bien y no te exijas tanto.",
+          "Siempre estoy de tu lado; puedes descansar un rato.",
+          "Me encanta verte sonreír. Te quiero mucho.",
+          "Yo estoy bien aquí. Cuídate mucho."
         ],
         love: [
           "Hoy también te esforzaste mucho.",
@@ -1085,11 +1085,11 @@
       aria: { lang: "语言" },
       ex: {
         mourn: [
-          "妈妈，你过得好吗？",
-          "最近我常笑。你以前总说的那些话，我好像终于懂了。",
-          "记得好好吃饭，别累着。",
-          "我想你。今天特别想。",
-          "下次我再这样跟你说话。"
+          "今天也真的很辛苦你了。",
+          "记得好好吃饭，别太为难自己。",
+          "我一直站在你这边，累了就歇一会儿也没关系。",
+          "最喜欢看你笑起来的样子。我真的很爱你。",
+          "我在这边一切都好，你也要照顾好自己。"
         ],
         love: [
           "今天也辛苦了。",

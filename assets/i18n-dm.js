@@ -100,7 +100,20 @@
       },
       faq: {
         a1: "결제 후 사진과 음성은 AI 영상 생성에만 쓰이고, 생성이 끝나면 원본은 파기돼요. 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
-        a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요."
+        a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요.",
+        q5: "결제한 영상을 다시 받을 수 있나요?",
+        a5: "완성 영상은 화면에서 바로 재생되고, MP4로 내려받거나 영상 링크를 복사해 공유할 수 있어요. 창을 닫더라도 같은 브라우저에서 6시간 이내에 다시 열면 미완료 주문이 자동으로 복구되고, 하단 '주문 내역'에서 다시 재생하거나 MP4로 저장할 수 있어요. (영상 링크는 일정 기간 뒤 만료될 수 있으니 받은 뒤 저장해 두세요.)",
+        q6: "영상이 만들어지지 않으면 어떻게 되나요?",
+        a6: "네트워크나 엔진 오류로 영상이 생성되지 않은 경우 추가 비용 없이 재생성을 시도해요. 그래도 최종적으로 완성되지 않으면 PayPal 주문번호 기준으로 전액 환불해 드려요. 주문 내역의 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주시면 바로 확인해 드려요."
+      },
+      price: {
+        approxNote: "작은 글씨의 환산 금액은 참고용이에요. 실제 결제는 USD로 PayPal에서 진행되고, 환율에 따라 조금 달라질 수 있어요."
+      },
+      pay: {
+        refundNote: "생성 실패 시 추가 비용 없이 재생성하고, 최종 미생성 시 PayPal 주문번호 기준으로 전액 환불해 드려요."
+      },
+      receipt: {
+        refundNote: "영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요."
       }
     },
 
@@ -193,7 +206,20 @@
       },
       faq: {
         a1: "After payment, your photo and recording are used only to generate your AI video, and the originals are discarded when it's done. They are not stored in this browser.",
-        a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4."
+        a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4.",
+        q5: "Can I get my video again later?",
+        a5: "The finished video plays right on the page, and you can download it as MP4 or copy and share the video link. If you close the window, reopening this page in the same browser within 6 hours restores an unfinished order automatically, and you can play or save the MP4 again from 'Order history' below. (Video links can expire after a while, so save the file once you have it.)",
+        q6: "What if the video can't be made?",
+        a6: "If a network or engine error stops the video from being generated, we try again at no extra cost. If it still can't be finished, we refund the full amount based on your PayPal order number. Copy the order number from Order history and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> and we'll look into it right away."
+      },
+      price: {
+        approxNote: ""
+      },
+      pay: {
+        refundNote: "If generation fails we retry at no extra cost, and if the video still can't be made we refund the full amount based on your PayPal order number."
+      },
+      receipt: {
+        refundNote: "If the video fails, 'Check again' retries it at no extra cost. If it still doesn't finish, copy your order number and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> — we refund the full amount if the video can't be made."
       }
     },
 
@@ -286,7 +312,20 @@
       },
       faq: {
         a1: "決済後、写真と音声はAI映像の生成にのみ使われ、生成が終わると元データは破棄されます。ブラウザの保存領域には残しません。",
-        a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。"
+        a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。",
+        q5: "購入した映像をもう一度受け取れますか？",
+        a5: "完成した映像はこの画面ですぐ再生でき、MP4でのダウンロードや映像リンクのコピー・共有もできます。画面を閉じても、同じブラウザで6時間以内に開き直せば未完了の注文が自動で復元され、下の「注文履歴」からいつでも再生・保存できます。（映像リンクは一定期間で失効することがあるので、受け取ったら保存してください。）",
+        q6: "映像が作成されなかった場合はどうなりますか？",
+        a6: "通信やエンジンのエラーで映像が生成されなかった場合は、追加費用なしで再生成を試みます。それでも完成しない場合は、PayPalの注文番号を基準に全額返金いたします。注文履歴の注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください。すぐに確認いたします。"
+      },
+      price: {
+        approxNote: "小さな文字の換算額は目安です。実際の決済はUSDでPayPalにて行われ、為替レートにより多少変わることがあります。"
+      },
+      pay: {
+        refundNote: "生成に失敗した場合は追加費用なしで再生成し、最終的に作成できない場合はPayPalの注文番号を基準に全額返金します。"
+      },
+      receipt: {
+        refundNote: "映像の生成に失敗したら「再確認」で再生成します。それでも進まない場合は注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください — 最終的に作成できない場合は全額返金します。"
       }
     },
 
@@ -379,7 +418,20 @@
       },
       faq: {
         a1: "Tras el pago, tu foto y tu grabación se usan solo para generar tu vídeo con IA y los originales se descartan al terminar. No se guardan en este navegador.",
-        a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4."
+        a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4.",
+        q5: "¿Puedo recuperar mi vídeo más tarde?",
+        a5: "El vídeo terminado se reproduce en esta misma página y puedes descargarlo en MP4 o copiar y compartir el enlace. Aunque cierres la ventana, si vuelves a abrir esta página en el mismo navegador dentro de 6 horas el pedido sin terminar se restaura automáticamente, y puedes volver a reproducirlo o guardarlo cuando quieras desde «Historial de pedidos», abajo. (Los enlaces pueden caducar con el tiempo, así que guarda el archivo al recibirlo.)",
+        q6: "¿Y si el vídeo no se puede crear?",
+        a6: "Si un error de red o del motor impide generar el vídeo, lo intentamos de nuevo sin coste adicional. Si aun así no se completa, reembolsamos el importe total según el número de pedido de PayPal. Copia el número de pedido del historial y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>; lo revisamos enseguida."
+      },
+      price: {
+        approxNote: "La cifra pequeña es una conversión orientativa. El pago real se hace en USD con PayPal y puede variar ligeramente según el tipo de cambio."
+      },
+      pay: {
+        refundNote: "Si la generación falla, lo reintentamos sin coste adicional; si el vídeo no llega a crearse, reembolsamos el importe total según el número de pedido de PayPal."
+      },
+      receipt: {
+        refundNote: "Si el vídeo falla, «Comprobar de nuevo» lo reintenta sin coste. Si sigue sin completarse, copia el número de pedido y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>: reembolsamos el importe total si no se puede crear."
       }
     },
 
@@ -472,7 +524,20 @@
       },
       faq: {
         a1: "付款后，照片和录音只用于生成 AI 视频，生成完成后原始文件会被销毁，不会保存在此浏览器中。",
-        a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。"
+        a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。",
+        q5: "之后还能再次获取视频吗？",
+        a5: "完成的视频可直接在页面上播放，也能下载 MP4，或复制、分享视频链接。即使关闭窗口，只要在同一浏览器中于 6 小时内重新打开，未完成的订单会自动恢复，并可在下方「订单记录」中随时重新播放或保存 MP4。（视频链接可能在一段时间后失效，请收到后及时保存。）",
+        q6: "视频没能生成怎么办？",
+        a6: "如果因网络或引擎错误导致视频未生成，我们会不收取额外费用重新生成。若最终仍无法完成，将按 PayPal 订单号全额退款。请复制订单记录中的订单号，通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>页面发送给我们，我们会尽快处理。"
+      },
+      price: {
+        approxNote: "小字的折算金额仅供参考。实际付款以 USD 通过 PayPal 结算，汇率可能带来小幅差异。"
+      },
+      pay: {
+        refundNote: "生成失败时不收取额外费用重新生成；若最终仍未生成，将按 PayPal 订单号全额退款。"
+      },
+      receipt: {
+        refundNote: "视频生成失败时，可点「重新查看」再次尝试，不收取额外费用。若仍无进展，请复制订单号并通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>发送给我们 — 最终未能生成将全额退款。"
       }
     }
   };

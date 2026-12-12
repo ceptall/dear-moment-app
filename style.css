@@ -1329,3 +1329,16 @@ html.ceptall-embed .app { padding-top: 6px; }
 .v-play:hover { border-color: rgba(189, 90, 114, 0.55); }
 .v-play:focus-visible { outline: 2px solid rgba(189, 90, 114, 0.45); outline-offset: 2px; }
 .v-play.is-playing { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+
+/* ---------- 참고 환산 통화 (실제 결제는 USD) ---------- */
+.approx { color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.l-price .l-amt { display: block; }
+.l-price .l-approx { display: block; margin-top: 1px; font-size: 9.5px; color: var(--muted); font-weight: 600; }
+.l-price .l-approx:empty { display: none; }
+.sum-total dd .approx { font-size: 11px; font-weight: 600; }
+.pp-amount .approx { font-size: 10.5px; font-weight: 700; }
+.cl-info .approx { font-weight: 600; }
+.len-approx-note { margin-top: 8px; }
+.pay-refund { color: #8a6a34; }
+.rc-refund { margin-top: 8px; }
+.rc-refund a, .faq a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }

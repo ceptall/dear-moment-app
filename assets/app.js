@@ -59,6 +59,22 @@
   function priceWithAddon(len) {
     return (basePrice(len) + cloneAddon()).toFixed(2);
   }
+  /* 참고 환산 통화 — 화면 표시용, 실제 결제는 언제나 USD(CFG.currency) */
+  function approxMoney(usd) {
+    var fx = (CFG.approxFx || {})[I.lang];
+    if (!fx || !(fx.rate > 0)) return "";
+    var v = (Number(usd) || 0) * fx.rate;
+    var step = fx.round || 1;
+    v = Math.round(v / step) * step;
+    var parts = v.toFixed(fx.decimals || 0).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, fx.group || ",");
+    var num = parts.length > 1 ? parts[0] + (fx.dec || ".") + parts[1] : parts[0];
+    return (fx.prefix || "") + num + (fx.suffix || "");
+  }
+  function approxInline(usd) {
+    var a = approxMoney(usd);
+    return a ? ' <span class="approx">(' + esc(a) + ")</span>" : "";
+  }
   function recoChars(len) {
     var exact = (CFG.recommendedChars || {})[String(len)];
     var sec = Number(len) || 0;
@@ -169,19 +185,37 @@
     $("#sum-expr").textContent = exLabel;
     $("#sum-voice").textContent = voiceLabel();
     $("#sum-length").textContent = lengthLabel();
-    $("#sum-price").textContent = priceText(state.len);
+    var sp = $("#sum-price");
+    if (sp) sp.innerHTML = esc(priceText(state.len)) + approxInline(price(state.len));
     var amt = $("#pp-amount");
-    if (amt) amt.textContent = priceText(state.len);
+    if (amt) amt.innerHTML = esc(priceText(state.len)) + approxInline(price(state.len));
     var cr = $("#sum-clone-row");
     if (cr) cr.hidden = state.voice.tab !== "mine";
     $$("#len-grid .len").forEach(function (b) {
-      var p = b.querySelector(".l-price");
-      if (!p) return;
       var sec = b.getAttribute("data-len");
-      p.textContent = "$" + (basePrice(sec) + cloneAddon()).toFixed(2);
+      var usd = (basePrice(sec) + cloneAddon()).toFixed(2);
+      var p = b.querySelector(".l-amt");
+      if (p) p.textContent = "$" + usd;
+      var ap = b.querySelector(".l-approx");
+      if (ap) ap.textContent = approxMoney(usd);
     });
+    setClenPrice();
+    var note = $("#approx-note");
+    if (note) {
+      var nt = T("price.approxNote");
+      note.textContent = nt;
+      note.hidden = !nt;
+    }
+  }
+
+  function setClenPrice() {
     var cp = $("#clen-price");
     if (cp) cp.textContent = priceText(state.len);
+    var ca = $("#clen-approx");
+    if (ca) {
+      var a = approxMoney(price(state.len));
+      ca.textContent = a ? " · " + a : "";
+    }
   }
 
   function renderAll() {
@@ -471,8 +505,7 @@
     if (rng && String(rng.value) !== state.len) rng.value = state.len;
     var num = $("#clen-num");
     if (num && String(num.value) !== state.len) num.value = state.len;
-    var cp = $("#clen-price");
-    if (cp) cp.textContent = priceText(state.len);
+    setClenPrice();
     var cc = $("#clen-chars");
     if (cc) cc.textContent = String(recoChars(state.len));
     renderSummary();
@@ -941,7 +974,7 @@
     card.hidden = false;
     $("#rc-sub").textContent = T("receipt.sub");
     $("#rc-id").textContent = order.orderId || "—";
-    $("#rc-amount").textContent = "$" + order.amount + " " + (order.currency || "USD");
+    $("#rc-amount").innerHTML = "$" + esc(order.amount) + " " + esc(order.currency || "USD") + approxInline(order.amount);
     $("#rc-length").textContent = lengthLabel(order.lengthSec);
     $("#rc-at").textContent = I.dateLabel(order.at);
     var w = $("#rc-webhook");
@@ -955,7 +988,7 @@
     if (!state.lastOrder) return;
     var o = state.lastOrder;
     $("#rc-sub").textContent = T("receipt.sub");
-    $("#rc-amount").textContent = "$" + o.amount + " " + (o.currency || "USD");
+    $("#rc-amount").innerHTML = "$" + esc(o.amount) + " " + esc(o.currency || "USD") + approxInline(o.amount);
     $("#rc-length").textContent = lengthLabel(o.lengthSec);
     $("#rc-at").textContent = I.dateLabel(o.at);
     var w = $("#rc-webhook");

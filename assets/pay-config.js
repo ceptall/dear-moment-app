@@ -36,6 +36,11 @@
 
    6) storageKey
       주문 내역을 보관하는 브라우저 저장소 키. 사진·음성은 저장하지 않습니다.
+
+   7) approxFx
+      언어별 '참고 환산 통화'. 실제 결제는 언제나 currency(USD)로 하고,
+      화면에만 "약 7,000원"처럼 작게 같이 보여 줍니다. 환율이 크게 움직이면
+      rate 값만 고치면 됩니다. en 은 실제 결제 통화라 표시하지 않습니다.
    ========================================================= */
 window.DEAR_MOMENT_CONFIG = {
   clientId: "BAAeTO2wh0AOvZnensGcDulQF-lwOSKzJBvh9-LALhnGeVCalm7EO4eif_Hh4KZat4m03_AT6GLWE3zRik",
@@ -58,5 +63,11 @@ window.DEAR_MOMENT_CONFIG = {
   statusTimeoutMs: 600000,
   engine: { provider: "fal.ai", connected: true },
   storageKey: "dear_moment_orders_v1",
-  maxOrders: 20
+  maxOrders: 20,
+  approxFx: {
+    ko: { rate: 1400, round: 100, decimals: 0, prefix: "약 ", suffix: "원", group: "," },
+    ja: { rate: 150, round: 10, decimals: 0, prefix: "約", suffix: "円", group: "," },
+    es: { rate: 0.92, round: 0.1, decimals: 2, prefix: "~", suffix: "€", group: ".", dec: "," },
+    zh: { rate: 7.2, round: 1, decimals: 0, prefix: "约¥", suffix: "", group: "," }
+  }
 };
