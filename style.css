@@ -52,6 +52,8 @@ body {
   min-height: 100dvh;
   line-height: 1.5;
   letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   overflow-x: hidden;
 }
 
@@ -175,7 +177,7 @@ html.ceptall-embed .app { padding-top: 6px; }
   font-size: 13.5px;
   line-height: 1.65;
   color: var(--ink-2);
-  max-width: 34em;
+  max-width: 40em;
 }
 
 .hero-stage {
@@ -708,8 +710,8 @@ html.ceptall-embed .app { padding-top: 6px; }
 .pp-head b { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
 .pp-amount { font-size: 17px; font-weight: 800; color: var(--accent-ink); }
 .pp-sub { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
-.pp-stage { position: relative; margin-top: 10px; }
-.pp-host { min-height: 54px; }
+.pp-stage { position: relative; z-index: 0; margin-top: 10px; }
+.pp-host { position: relative; z-index: 1; min-height: 54px; }
 .pp-loading { font-size: 11.5px; color: var(--muted); padding: 16px 0; text-align: center; }
 .pp-gate {
   position: absolute;
@@ -727,6 +729,7 @@ html.ceptall-embed .app { padding-top: 6px; }
   cursor: pointer;
   transition: opacity 0.2s ease;
   border: 1px dashed rgba(189, 90, 114, 0.3);
+  z-index: 5;
 }
 .pp-gate.is-off { opacity: 0; pointer-events: none; }
 .pp-note { display: none; margin-top: 9px; padding: 9px 11px; border-radius: 11px; font-size: 11px; line-height: 1.5; gap: 6px; align-items: flex-start; }
