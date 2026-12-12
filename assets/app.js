@@ -165,6 +165,8 @@
       var sec = b.getAttribute("data-len");
       p.textContent = "$" + (basePrice(sec) + cloneAddon()).toFixed(2);
     });
+    var cp = $("#clen-price");
+    if (cp) cp.textContent = priceText(state.len);
   }
 
   function renderAll() {
