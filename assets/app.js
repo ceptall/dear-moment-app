@@ -21,7 +21,7 @@
     outfit: "original",
     customOutfit: "",
     expr: "warm",
-    voice: { tab: "ai", preset: "warmMale", file: null, dataUrl: "", seconds: 0, source: "" },
+    voice: { tab: "ai", preset: "softFemale", file: null, dataUrl: "", seconds: 0, source: "" },
     script: "",
     len: "15",
     consent: false,
@@ -213,6 +213,8 @@
   function usePreset(key) {
     state.photo = { kind: "preset", key: key };
     state.photoSrc = "images/sample-" + key + ".jpg";
+    // 샘플 A(여성) → 여성 프리셋, 샘플 B(남성) → 남성 프리셋 (이후 언제든 수동 변경 가능)
+    setVoicePresetSilent(key === "b" ? "warmMale" : "softFemale");
     renderPhoto();
     renderCaptionsIfOpen();
   }
@@ -305,6 +307,16 @@
     $("#voice-pane-mine").hidden = tab !== "mine";
     renderSummary();
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+  function setVoicePresetSilent(v) {
+    if (!v) return;
+    state.voice.preset = v;
+    $$("#voice-grid .voice").forEach(function (b) {
+      var on = b.getAttribute("data-voice") === v;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderSummary();
   }
   function setVoicePreset(v) {
     state.voice.preset = v;
