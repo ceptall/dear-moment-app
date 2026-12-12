@@ -1,0 +1,1196 @@
+/* =========================================================
+   Dear Moment — 다국어 레이어 (KO / EN / JA / ES / ZH)
+   ---------------------------------------------------------
+   · 언어 결정: ?lang= → localStorage(ceptall_lang) → navigator.language → en
+   · detect() 는 언제나 { lang, source, query, stored, browser } 객체를 돌려준다.
+     (문자열이 섞여 들어와 화면 언어가 반씩 갈리는 문제를 막기 위한 규칙)
+   · t("hero.lead") 처럼 점 경로로 문구를 꺼내 쓴다. 없으면 ko → 키 순서로 떨어진다.
+   ========================================================= */
+(function (window, document) {
+  "use strict";
+
+  var LANGS = ["ko", "en", "ja", "es", "zh"];
+  var STORE = "ceptall_lang";
+
+  var STR = {
+    ko: {
+      meta: {
+        title: "Dear Moment · AI 보이스 & 무빙 메시지",
+        desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 15·30·60초로. AI 보이스·의상·표정 커스텀.",
+        ogTitle: "Dear Moment · AI 보이스 & 무빙 메시지",
+        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 15·30·60초, PayPal 1편 결제."
+      },
+      brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
+      hero: {
+        pill: "🤍 AI 보이스 · 무빙 메시지",
+        h1: "그리운 얼굴에<br /><em>목소리를</em> 입히다",
+        lead: "사진 한 장과 짧은 대사로, 그리운 사람의 얼굴과 목소리를 담은 영상 메시지를 만들어 드려요.",
+        cap: "“오늘 하루도 고마웠어요.”",
+        note: "사진 1장 + 대사 + AI 보이스 · 영상은 15초 / 30초 / 60초"
+      },
+      mode: {
+        h: "어떤 마음을 전할까요?",
+        sub: "모드를 고르면 어울리는 대사 예시와 분위기를 준비해 드려요.",
+        mourn: { name: "그리운 분의 메시지", desc: "추모 · 가족 · 못다 한 인사" },
+        love: { name: "이상형 · 최애의 고백", desc: "원하는 스타일의 다정한 고백" },
+        avatar: { name: "커스텀 아바타", desc: "축하 · 응원 · 선물 메시지" }
+      },
+      step1: { h: "얼굴 사진 한 장", s: "정면을 바라보는 밝은 사진이 가장 자연스러워요." },
+      photo: {
+        upload: "사진 올리기",
+        drop: "여기를 눌러 사진을 선택해 주세요",
+        change: "다른 사진",
+        remove: "지우기",
+        presetK: "샘플로 체험",
+        presetA: "샘플 A · 가상 인물",
+        presetB: "샘플 B · 가상 인물",
+        note: "업로드한 사진은 영상 생성 후 자동 파기됩니다. 지금은 엔진 연결 전이라 서버로 전송되지 않고, 이 화면을 닫으면 사라져요.",
+        typeErr: "JPG · PNG · WEBP 이미지만 올릴 수 있어요.",
+        sizeErr: "10MB 이하 사진을 올려 주세요.",
+        req: "사진을 올리거나 샘플을 선택해 주세요."
+      },
+      step2: { h: "의상과 표정", s: "원본 그대로 두거나, 분위기에 맞게 바꿀 수 있어요." },
+      outfit: {
+        h: "의상 스타일",
+        original: "원본 그대로",
+        suit: "블랙 수트 · 정장",
+        knit: "포근한 니트",
+        hanbok: "전통 한복",
+        shirt: "화이트 셔츠",
+        custom: "직접 입력",
+        customPh: "원하는 의상을 적어 주세요 (예: 연보라 니트에 밀짚모자)"
+      },
+      expr: {
+        h: "표정",
+        warm: "따뜻한 미소",
+        eyes: "다정한 눈맞춤",
+        solemn: "진지하고 깊은 표정",
+        moved: "뭉클한 감동",
+        bright: "환한 웃음"
+      },
+      step3: { h: "목소리", s: "AI 보이스를 고르거나, 내 목소리 샘플을 올려 주세요." },
+      voice: {
+        ai: "AI 보이스",
+        mine: "내 목소리",
+        aiNote: "대사 언어에 맞춰 자연스럽게 읽어 줍니다.",
+        warmMale: "따뜻한 남성",
+        softFemale: "부드러운 여성",
+        deep: "차분한 중저음",
+        bright: "밝은 톤",
+        upload: "음성 파일 올리기",
+        drop: "mp3 · wav · m4a / 60초 이내 샘플",
+        note: "올린 음성은 목소리 복제에만 쓰이고 영상 생성 후 파기됩니다.",
+        typeErr: "mp3 · wav · m4a 파일만 올릴 수 있어요.",
+        sizeErr: "20MB 이하 파일을 올려 주세요.",
+        req: "내 목소리로 만들려면 음성 파일을 올려 주세요."
+      },
+      step4: { h: "대사", s: "전하고 싶은 말을 적어 주세요. 길이에 맞춰 글자 수를 안내해요." },
+      script: {
+        hint: "문장부호로 끊으면 자막이 자연스럽게 나뉘어요.",
+        ph: "예: 오늘 하루도 수고했어요. 늘 고맙고, 많이 사랑해요.",
+        recommend: "{n}자 권장",
+        over: "권장보다 {n}자 많아요. 조금 줄이면 좋아요.",
+        under: "권장보다 짧아요. 여백이 생기지만 괜찮아요.",
+        example: "예시 대사 넣기",
+        clear: "지우기",
+        req: "대사를 입력해 주세요.",
+        empty: "대사를 입력하면 자막이 여기에 나와요."
+      },
+      step5: { h: "영상 길이와 결제", s: "길이에 따라 가격이 달라요. 완성된 영상 1편당 한 번 결제합니다." },
+      unit: { sec: "초" },
+      len: {
+        "15": { name: "짧은 안부 · 고백", chars: "약 70자" },
+        "30": { name: "진심 담은 편지", chars: "약 150자" },
+        "60": { name: "긴 이야기 · 추모 편지", chars: "약 300자" },
+        recommended: "추천"
+      },
+      sum: {
+        h: "주문 요약",
+        mode: "모드",
+        photo: "사진",
+        outfit: "의상",
+        expr: "표정",
+        voice: "목소리",
+        length: "길이",
+        total: "결제 금액",
+        approx: "표시 금액은 USD이며, 세금·수수료는 PayPal 결제창에서 최종 확인됩니다.",
+        photoNone: "선택 안 함",
+        custom: "직접 입력: {v}",
+        sample: "샘플 {x}",
+        myPhoto: "내 사진",
+        myVoice: "내 목소리 샘플"
+      },
+      consent: {
+        text: "본인이거나 권리자·유족의 동의를 받은 사진·음성만 사용하며, AI로 생성된 영상임을 이해합니다.",
+        need: "동의에 체크하면 PayPal 결제 버튼이 열려요."
+      },
+      pay: {
+        h: "결제하고 영상 만들기",
+        sub: "PayPal 계정 또는 카드로 1편씩 결제해요.",
+        loading: "PayPal 결제 버튼을 불러오는 중…",
+        sdkFail: "PayPal 결제 버튼을 불러오지 못했어요. 네트워크를 확인한 뒤 새로고침해 주세요.",
+        noRender: "이 브라우저에서는 PayPal 결제 버튼을 표시할 수 없어요. 다른 브라우저에서 열어 주세요.",
+        capturing: "결제를 확인하는 중…",
+        done: "결제가 완료됐어요.",
+        cancel: "결제를 취소했어요. 다시 시도할 수 있어요.",
+        error: "결제 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+        notCompleted: "결제가 아직 완료되지 않았어요(상태 {status}). 주문 ID {id}",
+        captureFail: "결제는 진행됐지만 확인에 실패했어요. PayPal 활동 내역의 주문 ID로 확인해 주세요.",
+        secure: "결제는 PayPal에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요."
+      },
+      receipt: {
+        h: "주문이 접수됐어요",
+        sub: "결제가 완료되어 제작 대기열에 들어갔어요.",
+        orderId: "주문 번호",
+        copy: "복사",
+        copied: "주문 번호를 복사했어요.",
+        amount: "결제 금액",
+        length: "영상 길이",
+        at: "주문 시각",
+        status: "상태",
+        statusPaid: "결제 완료",
+        engine: "엔진(fal.ai API) 연결 대기 상태 — 관리자 연결 후 즉시 생성됩니다.",
+        engineDesc: "지금은 데모 프리뷰로 결과 화면을 미리 볼 수 있어요. 실제 영상 파일은 fal.ai 키를 연결하면 자동으로 만들어져요.",
+        webhookSent: "제작 요청을 n8n으로 보냈어요.",
+        webhookSkip: "n8n Webhook이 아직 설정되지 않아 주문만 저장했어요.",
+        webhookFail: "n8n 전송에 실패했어요. 주문은 저장되어 있어요.",
+        demo: "데모 프리뷰 보기",
+        new: "새 영상 만들기"
+      },
+      demo: {
+        h: "데모 프리뷰",
+        desc: "실제 생성 영상이 아니라, 선택한 사진·대사·길이로 결과 화면을 미리 보여 주는 데모예요.",
+        badge: "DEMO",
+        play: "재생",
+        pause: "일시정지",
+        close: "접기",
+        note: "데모 화면에는 실제 영상과 같은 위치에 AI 생성 표시가 들어갑니다.",
+        aiLabel: "AI 생성"
+      },
+      orders: {
+        h: "주문 내역",
+        count: "최근 {n}건 · 이 브라우저에만 저장",
+        empty: "아직 주문이 없어요. 결제한 영상은 이 브라우저에 기록돼요.",
+        item: "{len}초 · {mode} · {price}"
+      },
+      faq: {
+        h: "알아두면 좋아요",
+        q1: "사진과 음성은 어디로 가나요?",
+        a1: "지금은 엔진 연결 전이라 서버로 전송되지 않아요. 연결 후에는 영상 생성에만 쓰이고, 생성이 끝나면 원본 사진·음성은 파기되도록 설계했어요.",
+        q2: "AI로 만든 영상이라는 표시가 있나요?",
+        a2: "네. 결과 영상에는 작게 AI 생성 표시를 넣고, 주문 화면에서도 안내해요.",
+        q3: "누구의 사진까지 쓸 수 있나요?",
+        a3: "본인 사진, 또는 권리자·유족의 동의를 받은 사진만 쓸 수 있어요. 타인의 사진을 허락 없이 쓰면 법적 문제가 될 수 있어요.",
+        q4: "결제한 영상은 어떻게 받나요?",
+        a4: "지금은 주문 번호와 데모 프리뷰가 남아요. 엔진 연결 뒤에는 이메일이나 다운로드 링크로 받을 수 있게 붙일 예정이에요."
+      },
+      footer: {
+        line: "ceptall이 만드는 작은 도구들",
+        note: "AI로 생성된 영상에는 표시가 들어갑니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요."
+      },
+      aria: { lang: "언어 선택" },
+      ex: {
+        mourn: [
+          "엄마, 잘 지내고 계세요?",
+          "요즘 제가 많이 웃어요. 엄마가 늘 하시던 말씀, 이제야 알 것 같아요.",
+          "밥은 꼭 챙겨 먹고, 아프지 마세요.",
+          "보고 싶어요. 오늘따라 더.",
+          "다음에 또 이렇게 인사할게요."
+        ],
+        love: [
+          "오늘 하루도 수고했어요.",
+          "당신이 웃는 모습을 보면 저도 같이 웃게 돼요.",
+          "말로 다 못 했지만, 만난 날부터 계속 좋았어요.",
+          "조금 서툴러도 제 마음은 진심이에요.",
+          "내일도, 그다음 날도 함께 있고 싶어요."
+        ],
+        avatar: [
+          "생일 축하해요!",
+          "당신의 새로운 한 해에 좋은 일만 가득하길 바라요.",
+          "힘든 날엔 잠깐 쉬어도 괜찮아요. 저는 늘 응원할게요.",
+          "오늘 이 영상이 작은 선물이 되면 좋겠어요.",
+          "고맙고, 축하해요."
+        ]
+      }
+    },
+
+    en: {
+      meta: {
+        title: "Dear Moment · AI Voice & Moving Message",
+        desc: "One photo and a few lines give a voice to the face you miss. 15, 30 and 60-second AI video messages with custom outfit, expression and voice.",
+        ogTitle: "Dear Moment · AI Voice & Moving Message",
+        ogDesc: "AI video messages that give a voice to the face you miss. 15, 30 or 60 seconds, paid per video with PayPal."
+      },
+      brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
+      hero: {
+        pill: "🤍 AI voice · moving message",
+        h1: "Give the face you miss<br />a <em>voice</em>",
+        lead: "With one photo and a few lines, we make a video message that carries the face and voice of someone you miss.",
+        cap: "“Thank you for today.”",
+        note: "1 photo + script + AI voice · 15 / 30 / 60-second videos"
+      },
+      mode: {
+        h: "What would you like to say?",
+        sub: "Pick a mode and we'll prepare matching script examples and a mood.",
+        mourn: { name: "A message for someone missed", desc: "Remembrance · family · words left unsaid" },
+        love: { name: "A confession from your ideal", desc: "A tender confession in the style you like" },
+        avatar: { name: "Custom avatar", desc: "Celebration · support · a gift" }
+      },
+      step1: { h: "One face photo", s: "A bright photo facing the camera looks most natural." },
+      photo: {
+        upload: "Upload a photo",
+        drop: "Tap here to choose a photo",
+        change: "Change",
+        remove: "Remove",
+        presetK: "Try a sample",
+        presetA: "Sample A · fictional",
+        presetB: "Sample B · fictional",
+        note: "Uploaded photos are deleted automatically after the video is made. The engine isn't connected yet, so nothing is sent to a server — the photo disappears when you close this page.",
+        typeErr: "Only JPG, PNG or WEBP images.",
+        sizeErr: "Please use a photo under 10 MB.",
+        req: "Upload a photo or choose a sample."
+      },
+      step2: { h: "Outfit and expression", s: "Keep the original or change it to match the mood." },
+      outfit: {
+        h: "Outfit",
+        original: "As in the photo",
+        suit: "Black suit",
+        knit: "Cozy knit",
+        hanbok: "Hanbok",
+        shirt: "White shirt",
+        custom: "Describe it",
+        customPh: "Describe the outfit (e.g. lilac knit and a straw hat)"
+      },
+      expr: {
+        h: "Expression",
+        warm: "Warm smile",
+        eyes: "Soft eye contact",
+        solemn: "Deep, serious look",
+        moved: "Touched, teary",
+        bright: "Bright laugh"
+      },
+      step3: { h: "Voice", s: "Choose an AI voice or upload a sample of your own." },
+      voice: {
+        ai: "AI voice",
+        mine: "My voice",
+        aiNote: "It reads the script naturally in the language you write.",
+        warmMale: "Warm male",
+        softFemale: "Soft female",
+        deep: "Calm low",
+        bright: "Bright tone",
+        upload: "Upload a voice file",
+        drop: "mp3 · wav · m4a / up to 60 seconds",
+        note: "Your recording is used only to clone the voice and deleted after the video is made.",
+        typeErr: "Only mp3, wav or m4a files.",
+        sizeErr: "Please use a file under 20 MB.",
+        req: "Upload a voice file to use your own voice."
+      },
+      step4: { h: "Script", s: "Write what you want to say. We'll guide the length as you type." },
+      script: {
+        hint: "Sentences split at punctuation make natural subtitles.",
+        ph: "e.g. You worked hard today. I'm always grateful, and I love you.",
+        recommend: "{n} characters recommended",
+        over: "{n} characters over the recommendation — trimming a little helps.",
+        under: "Shorter than recommended — there will be pauses, which is fine.",
+        example: "Insert an example",
+        clear: "Clear",
+        req: "Please write the script.",
+        empty: "Your words will appear here as subtitles."
+      },
+      step5: { h: "Length and payment", s: "The price depends on length. You pay once per finished video." },
+      unit: { sec: "s" },
+      len: {
+        "15": { name: "A short hello or confession", chars: "~70 chars" },
+        "30": { name: "A heartfelt letter", chars: "~150 chars" },
+        "60": { name: "A long story or tribute", chars: "~300 chars" },
+        recommended: "Popular"
+      },
+      sum: {
+        h: "Order summary",
+        mode: "Mode",
+        photo: "Photo",
+        outfit: "Outfit",
+        expr: "Expression",
+        voice: "Voice",
+        length: "Length",
+        total: "Total",
+        approx: "Amounts are in USD; taxes and fees are confirmed in the PayPal checkout.",
+        photoNone: "Not selected",
+        custom: "Custom: {v}",
+        sample: "Sample {x}",
+        myPhoto: "My photo",
+        myVoice: "My voice sample"
+      },
+      consent: {
+        text: "I will use only photos and voice recordings that are mine or used with the consent of the rights holder or bereaved family, and I understand the video is AI-generated.",
+        need: "Check the consent box to open the PayPal button."
+      },
+      pay: {
+        h: "Pay and create the video",
+        sub: "Pay per video with a PayPal account or card.",
+        loading: "Loading the PayPal button…",
+        sdkFail: "Couldn't load the PayPal button. Check your connection and refresh.",
+        noRender: "PayPal can't be shown in this browser. Please open the page in another browser.",
+        capturing: "Confirming your payment…",
+        done: "Payment complete.",
+        cancel: "Payment canceled. You can try again.",
+        error: "Something went wrong during payment. Please try again shortly.",
+        notCompleted: "The payment isn't complete yet (status {status}). Order ID {id}",
+        captureFail: "The payment went through but confirmation failed. Check the order ID in your PayPal activity.",
+        secure: "Payment is handled securely by PayPal; card details are never stored on this site."
+      },
+      receipt: {
+        h: "Your order is in",
+        sub: "Payment complete — your video is in the queue.",
+        orderId: "Order ID",
+        copy: "Copy",
+        copied: "Order ID copied.",
+        amount: "Amount paid",
+        length: "Length",
+        at: "Ordered at",
+        status: "Status",
+        statusPaid: "Paid",
+        engine: "Waiting for the engine (fal.ai API) — videos start generating as soon as the admin connects it.",
+        engineDesc: "For now you can preview the result in demo mode. Real video files are generated once the fal.ai key is connected.",
+        webhookSent: "Production request sent to n8n.",
+        webhookSkip: "The n8n webhook isn't set yet, so only the order was saved.",
+        webhookFail: "Sending to n8n failed. Your order is saved.",
+        demo: "See the demo preview",
+        new: "Start another"
+      },
+      demo: {
+        h: "Demo preview",
+        desc: "This is not a generated video: it shows how the result will look with your photo, script and length.",
+        badge: "DEMO",
+        play: "Play",
+        pause: "Pause",
+        close: "Close",
+        note: "In the real video the AI-generated label appears in the same spot.",
+        aiLabel: "AI generated"
+      },
+      orders: {
+        h: "Your orders",
+        count: "{n} recent · saved in this browser only",
+        empty: "No orders yet. Paid videos are recorded in this browser.",
+        item: "{len}s · {mode} · {price}"
+      },
+      faq: {
+        h: "Good to know",
+        q1: "Where do my photo and voice go?",
+        a1: "The engine isn't connected yet, so nothing is sent to a server. Once it is, they are used only to make the video, and the original photo and recording are deleted when it's done.",
+        q2: "Is the video marked as AI-generated?",
+        a2: "Yes. A small AI-generated label is added to the video and noted on the order screen.",
+        q3: "Whose photo can I use?",
+        a3: "Only your own photo, or one used with the consent of the rights holder or bereaved family. Using someone else's photo without permission can be illegal.",
+        q4: "How do I get the video I paid for?",
+        a4: "For now you get an order ID and the demo preview. Once the engine is connected, videos will arrive by email or download link."
+      },
+      footer: {
+        line: "Small tools by ceptall",
+        note: "AI-generated videos carry a label. You can't use someone else's photo or voice without consent."
+      },
+      aria: { lang: "Language" },
+      ex: {
+        mourn: [
+          "Hi Mom, I hope you're doing well.",
+          "I've been smiling a lot lately. I think I finally understand what you always told me.",
+          "Please eat well and take care of yourself.",
+          "I miss you. More today than usual.",
+          "I'll say hello again next time."
+        ],
+        love: [
+          "You worked hard today.",
+          "When I see you smile, I smile too.",
+          "I never said it enough, but I've liked you since the day we met.",
+          "I may be clumsy, but my heart is sincere.",
+          "Tomorrow and the day after, I want to be with you."
+        ],
+        avatar: [
+          "Happy birthday!",
+          "I hope your new year is full of good things.",
+          "On hard days it's okay to rest. I'm always cheering for you.",
+          "I hope this video is a small gift today.",
+          "Thank you, and congratulations."
+        ]
+      }
+    },
+
+    ja: {
+      meta: {
+        title: "Dear Moment · AIボイス＆ムービングメッセージ",
+        desc: "写真一枚と短いセリフで、会いたい人の顔に声を。15・30・60秒のAIビデオメッセージ。衣装・表情・声もカスタムできます。",
+        ogTitle: "Dear Moment · AIボイス＆ムービングメッセージ",
+        ogDesc: "会いたい人の顔に声をのせるAIビデオメッセージ。15・30・60秒、PayPalで1本ずつ。"
+      },
+      brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
+      hero: {
+        pill: "🤍 AIボイス・ムービングメッセージ",
+        h1: "会いたい人の顔に<br /><em>声を</em>。",
+        lead: "写真一枚と短いセリフで、会いたい人の顔と声をのせたビデオメッセージをつくります。",
+        cap: "「今日も一日、ありがとう。」",
+        note: "写真1枚＋セリフ＋AIボイス · 15秒／30秒／60秒"
+      },
+      mode: {
+        h: "どんな気持ちを届けますか？",
+        sub: "モードを選ぶと、合ったセリフ例と雰囲気を用意します。",
+        mourn: { name: "会いたい人へのメッセージ", desc: "追悼・家族・言えなかった言葉" },
+        love: { name: "理想の人・推しからの告白", desc: "好みのスタイルの優しい告白" },
+        avatar: { name: "カスタムアバター", desc: "お祝い・応援・贈りもの" }
+      },
+      step1: { h: "顔写真を一枚", s: "正面を向いた明るい写真がいちばん自然です。" },
+      photo: {
+        upload: "写真をアップロード",
+        drop: "ここをタップして写真を選んでください",
+        change: "別の写真",
+        remove: "削除",
+        presetK: "サンプルで試す",
+        presetA: "サンプルA・架空の人物",
+        presetB: "サンプルB・架空の人物",
+        note: "アップロードした写真は映像生成後に自動で削除されます。現在はエンジン未接続のためサーバーには送信されず、この画面を閉じると消えます。",
+        typeErr: "JPG・PNG・WEBPのみ対応しています。",
+        sizeErr: "10MB以下の写真にしてください。",
+        req: "写真をアップロードするか、サンプルを選んでください。"
+      },
+      step2: { h: "衣装と表情", s: "そのままでも、雰囲気に合わせて変えられます。" },
+      outfit: {
+        h: "衣装",
+        original: "そのまま",
+        suit: "ブラックスーツ",
+        knit: "あったかニット",
+        hanbok: "韓服（ハンボク）",
+        shirt: "白シャツ",
+        custom: "自分で入力",
+        customPh: "希望の衣装を入力（例：薄紫のニットと麦わら帽子）"
+      },
+      expr: {
+        h: "表情",
+        warm: "あたたかな微笑み",
+        eyes: "やさしい眼差し",
+        solemn: "静かで深い表情",
+        moved: "じんわり感動",
+        bright: "明るい笑顔"
+      },
+      step3: { h: "声", s: "AIボイスを選ぶか、ご自身の声のサンプルをアップロードしてください。" },
+      voice: {
+        ai: "AIボイス",
+        mine: "自分の声",
+        aiNote: "セリフの言語に合わせて自然に読み上げます。",
+        warmMale: "あたたかい男性",
+        softFemale: "やわらかい女性",
+        deep: "落ち着いた低音",
+        bright: "明るいトーン",
+        upload: "音声ファイルをアップロード",
+        drop: "mp3・wav・m4a／60秒以内",
+        note: "アップロードした音声は声の複製にのみ使い、生成後に削除します。",
+        typeErr: "mp3・wav・m4aのみ対応しています。",
+        sizeErr: "20MB以下のファイルにしてください。",
+        req: "自分の声で作るには音声ファイルをアップロードしてください。"
+      },
+      step4: { h: "セリフ", s: "伝えたい言葉を書いてください。長さに合わせて文字数を案内します。" },
+      script: {
+        hint: "句読点で区切ると字幕が自然に分かれます。",
+        ph: "例：今日もお疲れさまでした。いつもありがとう、大好きです。",
+        recommend: "{n}字が目安",
+        over: "目安より{n}字多いです。少し減らすと収まります。",
+        under: "目安より短めです。間が空きますが大丈夫です。",
+        example: "例文を入れる",
+        clear: "クリア",
+        req: "セリフを入力してください。",
+        empty: "セリフを入れると字幕がここに出ます。"
+      },
+      step5: { h: "長さとお支払い", s: "長さによって料金が変わります。完成した映像1本ごとのお支払いです。" },
+      unit: { sec: "秒" },
+      len: {
+        "15": { name: "短い近況・告白", chars: "約70字" },
+        "30": { name: "心をこめた手紙", chars: "約150字" },
+        "60": { name: "長い物語・追悼の手紙", chars: "約300字" },
+        recommended: "おすすめ"
+      },
+      sum: {
+        h: "ご注文の内容",
+        mode: "モード",
+        photo: "写真",
+        outfit: "衣装",
+        expr: "表情",
+        voice: "声",
+        length: "長さ",
+        total: "お支払い金額",
+        approx: "金額はUSDで、税金・手数料はPayPalの決済画面で確定します。",
+        photoNone: "未選択",
+        custom: "入力：{v}",
+        sample: "サンプル{x}",
+        myPhoto: "自分の写真",
+        myVoice: "自分の声のサンプル"
+      },
+      consent: {
+        text: "本人のもの、または権利者・遺族の同意を得た写真・音声のみを使用し、AI生成の映像であることを理解します。",
+        need: "同意にチェックするとPayPalボタンが使えます。"
+      },
+      pay: {
+        h: "支払って映像をつくる",
+        sub: "PayPalアカウントまたはカードで1本ずつお支払い。",
+        loading: "PayPalボタンを読み込み中…",
+        sdkFail: "PayPalボタンを読み込めませんでした。通信を確認して再読み込みしてください。",
+        noRender: "このブラウザではPayPalボタンを表示できません。別のブラウザで開いてください。",
+        capturing: "お支払いを確認中…",
+        done: "お支払いが完了しました。",
+        cancel: "お支払いをキャンセルしました。もう一度お試しください。",
+        error: "決済中に問題が発生しました。しばらくして再度お試しください。",
+        notCompleted: "お支払いがまだ完了していません（状態 {status}）。注文ID {id}",
+        captureFail: "決済は行われましたが確認に失敗しました。PayPalのアクティビティで注文IDをご確認ください。",
+        secure: "決済はPayPalで安全に処理され、カード情報はこのサイトに保存されません。"
+      },
+      receipt: {
+        h: "ご注文を受け付けました",
+        sub: "お支払いが完了し、制作待ちに入りました。",
+        orderId: "注文番号",
+        copy: "コピー",
+        copied: "注文番号をコピーしました。",
+        amount: "お支払い金額",
+        length: "長さ",
+        at: "注文日時",
+        status: "状態",
+        statusPaid: "支払い完了",
+        engine: "エンジン（fal.ai API）接続待ちです。管理者が接続するとすぐに生成されます。",
+        engineDesc: "今はデモプレビューで結果画面を確認できます。実際の映像ファイルはfal.aiキーを接続すると自動で作られます。",
+        webhookSent: "制作リクエストをn8nに送りました。",
+        webhookSkip: "n8n Webhookが未設定のため、注文のみ保存しました。",
+        webhookFail: "n8nへの送信に失敗しました。注文は保存されています。",
+        demo: "デモプレビューを見る",
+        new: "別の映像をつくる"
+      },
+      demo: {
+        h: "デモプレビュー",
+        desc: "生成された映像ではなく、選んだ写真・セリフ・長さで仕上がりを確認するデモです。",
+        badge: "DEMO",
+        play: "再生",
+        pause: "一時停止",
+        close: "閉じる",
+        note: "実際の映像でも同じ位置にAI生成の表示が入ります。",
+        aiLabel: "AI生成"
+      },
+      orders: {
+        h: "注文履歴",
+        count: "最近{n}件・このブラウザにのみ保存",
+        empty: "まだ注文はありません。お支払い済みの映像はこのブラウザに記録されます。",
+        item: "{len}秒・{mode}・{price}"
+      },
+      faq: {
+        h: "知っておきたいこと",
+        q1: "写真と音声はどこへ行きますか？",
+        a1: "現在はエンジン未接続のためサーバーに送信されません。接続後は映像生成にのみ使い、生成が終わると元の写真・音声は削除する設計です。",
+        q2: "AI生成の表示はありますか？",
+        a2: "はい。映像に小さくAI生成の表示を入れ、注文画面でもお知らせします。",
+        q3: "誰の写真まで使えますか？",
+        a3: "ご本人の写真、または権利者・遺族の同意を得た写真のみ使えます。無断使用は法的問題になる場合があります。",
+        q4: "支払った映像はどう受け取りますか？",
+        a4: "今は注文番号とデモプレビューが残ります。エンジン接続後はメールやダウンロードリンクで受け取れるようにします。"
+      },
+      footer: {
+        line: "ceptallの小さなツール",
+        note: "AI生成の映像には表示が入ります。他人の写真・音声は同意なく使えません。"
+      },
+      aria: { lang: "言語" },
+      ex: {
+        mourn: [
+          "お母さん、元気にしていますか。",
+          "最近、よく笑っています。お母さんがいつも言っていた言葉、やっと分かった気がします。",
+          "ちゃんとご飯を食べて、無理しないでください。",
+          "会いたいです。今日は特に。",
+          "またこうして挨拶しますね。"
+        ],
+        love: [
+          "今日も一日お疲れさまでした。",
+          "あなたが笑うと、私も笑ってしまいます。",
+          "うまく言えなかったけど、出会った日からずっと好きでした。",
+          "不器用だけど、気持ちは本物です。",
+          "明日も、その次も一緒にいたいです。"
+        ],
+        avatar: [
+          "お誕生日おめでとう！",
+          "新しい一年がいいことばかりでありますように。",
+          "つらい日は少し休んでも大丈夫。いつも応援しています。",
+          "今日この動画が小さな贈り物になりますように。",
+          "ありがとう、そしておめでとう。"
+        ]
+      }
+    },
+
+    es: {
+      meta: {
+        title: "Dear Moment · Voz IA y mensaje en movimiento",
+        desc: "Una foto y unas líneas para dar voz al rostro que extrañas. Mensajes de vídeo con IA de 15, 30 o 60 segundos, con ropa, expresión y voz personalizadas.",
+        ogTitle: "Dear Moment · Voz IA y mensaje en movimiento",
+        ogDesc: "Mensajes de vídeo con IA que dan voz al rostro que extrañas. 15, 30 o 60 segundos, pago por vídeo con PayPal."
+      },
+      brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
+      hero: {
+        pill: "🤍 Voz IA · mensaje en movimiento",
+        h1: "Dale <em>voz</em><br />al rostro que extrañas",
+        lead: "Con una foto y unas líneas creamos un mensaje de vídeo con el rostro y la voz de alguien a quien extrañas.",
+        cap: "«Gracias por el día de hoy.»",
+        note: "1 foto + guion + voz IA · vídeos de 15 / 30 / 60 segundos"
+      },
+      mode: {
+        h: "¿Qué quieres decir?",
+        sub: "Elige un modo y preparamos ejemplos de guion y un ambiente acorde.",
+        mourn: { name: "Mensaje para quien extrañas", desc: "Recuerdo · familia · palabras pendientes" },
+        love: { name: "La confesión de tu ideal", desc: "Una confesión tierna en el estilo que quieras" },
+        avatar: { name: "Avatar personalizado", desc: "Celebración · ánimo · un regalo" }
+      },
+      step1: { h: "Una foto del rostro", s: "Una foto luminosa mirando a cámara es la más natural." },
+      photo: {
+        upload: "Subir una foto",
+        drop: "Toca aquí para elegir una foto",
+        change: "Cambiar",
+        remove: "Quitar",
+        presetK: "Probar con un ejemplo",
+        presetA: "Muestra A · ficticia",
+        presetB: "Muestra B · ficticio",
+        note: "Las fotos subidas se borran automáticamente al crear el vídeo. Aún no hay motor conectado, así que no se envían a ningún servidor y desaparecen al cerrar esta página.",
+        typeErr: "Solo imágenes JPG, PNG o WEBP.",
+        sizeErr: "Usa una foto de menos de 10 MB.",
+        req: "Sube una foto o elige una muestra."
+      },
+      step2: { h: "Ropa y expresión", s: "Déjala como está o cámbiala según el ambiente." },
+      outfit: {
+        h: "Ropa",
+        original: "Como en la foto",
+        suit: "Traje negro",
+        knit: "Punto cálido",
+        hanbok: "Hanbok",
+        shirt: "Camisa blanca",
+        custom: "Describir",
+        customPh: "Describe la ropa (ej. punto lila y sombrero de paja)"
+      },
+      expr: {
+        h: "Expresión",
+        warm: "Sonrisa cálida",
+        eyes: "Mirada tierna",
+        solemn: "Serio y profundo",
+        moved: "Emoción contenida",
+        bright: "Risa luminosa"
+      },
+      step3: { h: "Voz", s: "Elige una voz con IA o sube una muestra de tu voz." },
+      voice: {
+        ai: "Voz IA",
+        mine: "Mi voz",
+        aiNote: "Lee el guion con naturalidad en el idioma en que lo escribes.",
+        warmMale: "Masculina cálida",
+        softFemale: "Femenina suave",
+        deep: "Grave serena",
+        bright: "Tono alegre",
+        upload: "Subir un archivo de voz",
+        drop: "mp3 · wav · m4a / hasta 60 segundos",
+        note: "Tu grabación se usa solo para clonar la voz y se borra al crear el vídeo.",
+        typeErr: "Solo archivos mp3, wav o m4a.",
+        sizeErr: "Usa un archivo de menos de 20 MB.",
+        req: "Sube un archivo de voz para usar tu propia voz."
+      },
+      step4: { h: "Guion", s: "Escribe lo que quieres decir. Te guiamos con el número de caracteres." },
+      script: {
+        hint: "Los signos de puntuación separan los subtítulos con naturalidad.",
+        ph: "Ej.: Hoy también te esforzaste. Gracias siempre, te quiero.",
+        recommend: "{n} caracteres recomendados",
+        over: "{n} caracteres por encima; recortar un poco ayuda.",
+        under: "Más corto de lo recomendado: habrá pausas, y está bien.",
+        example: "Insertar un ejemplo",
+        clear: "Borrar",
+        req: "Escribe el guion.",
+        empty: "Tus palabras aparecerán aquí como subtítulos."
+      },
+      step5: { h: "Duración y pago", s: "El precio depende de la duración. Pagas una vez por vídeo." },
+      unit: { sec: "s" },
+      len: {
+        "15": { name: "Un saludo breve", chars: "~70 caracteres" },
+        "30": { name: "Una carta sincera", chars: "~150 caracteres" },
+        "60": { name: "Una historia larga", chars: "~300 caracteres" },
+        recommended: "Recomendado"
+      },
+      sum: {
+        h: "Resumen del pedido",
+        mode: "Modo",
+        photo: "Foto",
+        outfit: "Ropa",
+        expr: "Expresión",
+        voice: "Voz",
+        length: "Duración",
+        total: "Total a pagar",
+        approx: "Los importes son en USD; impuestos y comisiones se confirman en PayPal.",
+        photoNone: "Sin seleccionar",
+        custom: "Personalizado: {v}",
+        sample: "Muestra {x}",
+        myPhoto: "Mi foto",
+        myVoice: "Mi muestra de voz"
+      },
+      consent: {
+        text: "Usaré solo fotos y voces propias o con el consentimiento del titular o de la familia, y entiendo que el vídeo se genera con IA.",
+        need: "Marca el consentimiento para activar PayPal."
+      },
+      pay: {
+        h: "Pagar y crear el vídeo",
+        sub: "Paga por vídeo con PayPal o tarjeta.",
+        loading: "Cargando el botón de PayPal…",
+        sdkFail: "No se pudo cargar PayPal. Revisa la conexión y recarga.",
+        noRender: "PayPal no puede mostrarse en este navegador. Abre la página en otro.",
+        capturing: "Confirmando el pago…",
+        done: "Pago completado.",
+        cancel: "Pago cancelado. Puedes intentarlo de nuevo.",
+        error: "Hubo un problema con el pago. Inténtalo de nuevo en un momento.",
+        notCompleted: "El pago aún no está completo (estado {status}). ID {id}",
+        captureFail: "El pago se realizó pero falló la confirmación. Revisa el ID en tu actividad de PayPal.",
+        secure: "PayPal procesa el pago de forma segura; los datos de la tarjeta no se guardan aquí."
+      },
+      receipt: {
+        h: "Pedido recibido",
+        sub: "Pago completado: tu vídeo está en cola.",
+        orderId: "ID del pedido",
+        copy: "Copiar",
+        copied: "ID copiado.",
+        amount: "Importe pagado",
+        length: "Duración",
+        at: "Fecha",
+        status: "Estado",
+        statusPaid: "Pagado",
+        engine: "Esperando el motor (fal.ai API): el vídeo se genera en cuanto el administrador lo conecte.",
+        engineDesc: "Por ahora puedes ver el resultado en modo demo. El vídeo real se genera al conectar la clave de fal.ai.",
+        webhookSent: "Solicitud de producción enviada a n8n.",
+        webhookSkip: "El webhook de n8n aún no está configurado; solo se guardó el pedido.",
+        webhookFail: "Falló el envío a n8n. El pedido está guardado.",
+        demo: "Ver la vista previa",
+        new: "Crear otro"
+      },
+      demo: {
+        h: "Vista previa",
+        desc: "No es un vídeo generado: muestra cómo quedará con tu foto, guion y duración.",
+        badge: "DEMO",
+        play: "Reproducir",
+        pause: "Pausa",
+        close: "Cerrar",
+        note: "En el vídeo real, la etiqueta de IA aparece en el mismo sitio.",
+        aiLabel: "Generado con IA"
+      },
+      orders: {
+        h: "Tus pedidos",
+        count: "{n} recientes · solo en este navegador",
+        empty: "Aún no hay pedidos. Los vídeos pagados se guardan en este navegador.",
+        item: "{len}s · {mode} · {price}"
+      },
+      faq: {
+        h: "Bueno saberlo",
+        q1: "¿A dónde van mi foto y mi voz?",
+        a1: "Aún no hay motor conectado, así que no se envían a ningún servidor. Cuando lo haya, se usarán solo para crear el vídeo y la foto y la voz originales se borrarán al terminar.",
+        q2: "¿El vídeo indica que es IA?",
+        a2: "Sí. El vídeo lleva una pequeña etiqueta de IA y se indica en el pedido.",
+        q3: "¿De quién puedo usar la foto?",
+        a3: "Solo tu foto, o una con permiso del titular o la familia. Usar la foto de otra persona sin permiso puede ser ilegal.",
+        q4: "¿Cómo recibo el vídeo que pagué?",
+        a4: "Por ahora recibes un ID de pedido y la vista previa. Al conectar el motor, el vídeo llegará por email o enlace."
+      },
+      footer: {
+        line: "Pequeñas herramientas de ceptall",
+        note: "Los vídeos con IA llevan etiqueta. No puedes usar la foto o voz de otra persona sin permiso."
+      },
+      aria: { lang: "Idioma" },
+      ex: {
+        mourn: [
+          "Hola, mamá, ¿cómo estás?",
+          "Últimamente sonrío mucho. Creo que por fin entiendo lo que siempre me decías.",
+          "Come bien y cuídate mucho.",
+          "Te extraño. Hoy más que nunca.",
+          "Volveré a saludarte pronto."
+        ],
+        love: [
+          "Hoy también te esforzaste mucho.",
+          "Cuando te veo sonreír, yo también sonrío.",
+          "Nunca lo dije lo suficiente, pero me gustas desde el día que te conocí.",
+          "Puede que sea torpe, pero mi corazón es sincero.",
+          "Mañana y pasado mañana quiero estar contigo."
+        ],
+        avatar: [
+          "¡Feliz cumpleaños!",
+          "Ojalá tu nuevo año esté lleno de cosas buenas.",
+          "En los días difíciles está bien descansar. Siempre estaré animándote.",
+          "Ojalá este vídeo sea un pequeño regalo hoy.",
+          "Gracias y felicidades."
+        ]
+      }
+    },
+
+    zh: {
+      meta: {
+        title: "Dear Moment · AI 声音与动态留言",
+        desc: "一张照片和几句台词，为思念的面容添上声音。15·30·60 秒 AI 视频留言，服装、表情、声音都可定制。",
+        ogTitle: "Dear Moment · AI 声音与动态留言",
+        ogDesc: "为思念的面容添上声音的 AI 视频留言。15·30·60 秒，用 PayPal 逐支付款。"
+      },
+      brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
+      hero: {
+        pill: "🤍 AI 声音 · 动态留言",
+        h1: "为思念的面容<br />添上<em>声音</em>",
+        lead: "用一张照片和几句台词，做出带着思念之人面容与声音的视频留言。",
+        cap: "“今天也谢谢你。”",
+        note: "1 张照片 + 台词 + AI 声音 · 15 / 30 / 60 秒视频"
+      },
+      mode: {
+        h: "想传达怎样的心意？",
+        sub: "选择模式，我们会准备合适的台词示例和氛围。",
+        mourn: { name: "写给思念的人", desc: "追思 · 家人 · 未说的话" },
+        love: { name: "理想型 · 偶像的告白", desc: "喜欢风格的温柔告白" },
+        avatar: { name: "自定义形象", desc: "祝贺 · 加油 · 礼物" }
+      },
+      step1: { h: "一张面部照片", s: "正面、明亮的照片最自然。" },
+      photo: {
+        upload: "上传照片",
+        drop: "点这里选择照片",
+        change: "换一张",
+        remove: "移除",
+        presetK: "用示例体验",
+        presetA: "示例 A · 虚构人物",
+        presetB: "示例 B · 虚构人物",
+        note: "上传的照片会在视频生成后自动删除。目前引擎尚未接入，不会发送到服务器，关闭页面即消失。",
+        typeErr: "仅支持 JPG、PNG、WEBP 图片。",
+        sizeErr: "请使用 10MB 以下的照片。",
+        req: "请上传照片或选择示例。"
+      },
+      step2: { h: "服装与表情", s: "可以保持原样，也可以按氛围更换。" },
+      outfit: {
+        h: "服装",
+        original: "保持原样",
+        suit: "黑色西装",
+        knit: "温暖针织",
+        hanbok: "传统韩服",
+        shirt: "白衬衫",
+        custom: "自行输入",
+        customPh: "描述想要的服装（例：浅紫针织衫和草帽）"
+      },
+      expr: {
+        h: "表情",
+        warm: "温暖的微笑",
+        eyes: "温柔的对视",
+        solemn: "认真而深沉",
+        moved: "感动含泪",
+        bright: "灿烂的笑容"
+      },
+      step3: { h: "声音", s: "选择 AI 声音，或上传你自己的声音样本。" },
+      voice: {
+        ai: "AI 声音",
+        mine: "我的声音",
+        aiNote: "会按台词所用语言自然朗读。",
+        warmMale: "温暖男声",
+        softFemale: "柔和女声",
+        deep: "沉稳低音",
+        bright: "明亮音色",
+        upload: "上传音频文件",
+        drop: "mp3 · wav · m4a / 60 秒以内",
+        note: "上传的音频只用于复制声音，视频生成后即删除。",
+        typeErr: "仅支持 mp3、wav、m4a 文件。",
+        sizeErr: "请使用 20MB 以下的文件。",
+        req: "要用自己的声音，请上传音频文件。"
+      },
+      step4: { h: "台词", s: "写下想说的话，我们会按长度提示字数。" },
+      script: {
+        hint: "用标点断句，字幕会更自然。",
+        ph: "例：今天也辛苦了。一直谢谢你，很爱你。",
+        recommend: "建议 {n} 字",
+        over: "比建议多 {n} 字，稍微删减一些更好。",
+        under: "比建议短一些，会有停顿，也没关系。",
+        example: "填入示例台词",
+        clear: "清空",
+        req: "请输入台词。",
+        empty: "写下台词后，字幕会显示在这里。"
+      },
+      step5: { h: "时长与付款", s: "价格随时长不同，每支成品视频付款一次。" },
+      unit: { sec: "秒" },
+      len: {
+        "15": { name: "简短问候 · 告白", chars: "约 70 字" },
+        "30": { name: "真心信", chars: "约 150 字" },
+        "60": { name: "长故事 · 追思信", chars: "约 300 字" },
+        recommended: "推荐"
+      },
+      sum: {
+        h: "订单摘要",
+        mode: "模式",
+        photo: "照片",
+        outfit: "服装",
+        expr: "表情",
+        voice: "声音",
+        length: "时长",
+        total: "付款金额",
+        approx: "金额为美元，税费在 PayPal 结账页面最终确认。",
+        photoNone: "未选择",
+        custom: "自定义：{v}",
+        sample: "示例 {x}",
+        myPhoto: "我的照片",
+        myVoice: "我的声音样本"
+      },
+      consent: {
+        text: "我只使用本人或已获得权利人、家属同意的照片与声音，并了解视频由 AI 生成。",
+        need: "勾选同意后即可使用 PayPal 付款。"
+      },
+      pay: {
+        h: "付款并制作视频",
+        sub: "用 PayPal 账户或银行卡逐支付款。",
+        loading: "正在加载 PayPal 按钮…",
+        sdkFail: "无法加载 PayPal 按钮，请检查网络后刷新。",
+        noRender: "此浏览器无法显示 PayPal 按钮，请换一个浏览器打开。",
+        capturing: "正在确认付款…",
+        done: "付款已完成。",
+        cancel: "已取消付款，可以重试。",
+        error: "付款时出现问题，请稍后重试。",
+        notCompleted: "付款尚未完成（状态 {status}）。订单号 {id}",
+        captureFail: "付款已发生但确认失败，请在 PayPal 记录中核对订单号。",
+        secure: "付款由 PayPal 安全处理，本站不保存银行卡信息。"
+      },
+      receipt: {
+        h: "订单已受理",
+        sub: "付款完成，已进入制作队列。",
+        orderId: "订单号",
+        copy: "复制",
+        copied: "已复制订单号。",
+        amount: "付款金额",
+        length: "时长",
+        at: "下单时间",
+        status: "状态",
+        statusPaid: "已付款",
+        engine: "引擎（fal.ai API）待接入——管理员接入后立即生成。",
+        engineDesc: "现在可以用演示预览查看结果画面，接入 fal.ai 密钥后会自动生成真正的视频文件。",
+        webhookSent: "已把制作请求发送到 n8n。",
+        webhookSkip: "n8n Webhook 尚未配置，仅保存了订单。",
+        webhookFail: "发送到 n8n 失败，订单已保存。",
+        demo: "查看演示预览",
+        new: "再做一支"
+      },
+      demo: {
+        h: "演示预览",
+        desc: "这不是实际生成的视频，而是用所选照片、台词和时长演示结果画面。",
+        badge: "DEMO",
+        play: "播放",
+        pause: "暂停",
+        close: "收起",
+        note: "实际视频会在相同位置标注 AI 生成。",
+        aiLabel: "AI 生成"
+      },
+      orders: {
+        h: "订单记录",
+        count: "最近 {n} 条 · 仅保存在本浏览器",
+        empty: "还没有订单。已付款的视频会记录在本浏览器。",
+        item: "{len}秒 · {mode} · {price}"
+      },
+      faq: {
+        h: "需要了解",
+        q1: "照片和声音会到哪里？",
+        a1: "目前引擎尚未接入，不会发送到服务器。接入后只用于生成视频，生成完成后原始照片和音频会被删除。",
+        q2: "视频会标注是 AI 生成吗？",
+        a2: "会。视频中会有小幅 AI 生成标注，订单页面也会说明。",
+        q3: "可以用谁的照片？",
+        a3: "只能使用本人，或经权利人、家属同意的照片。未经允许使用他人照片可能涉及法律责任。",
+        q4: "付款后怎么收到视频？",
+        a4: "目前会保留订单号和演示预览。引擎接入后，将通过邮件或下载链接发送视频。"
+      },
+      footer: {
+        line: "ceptall 的小工具",
+        note: "AI 生成的视频会带有标注。未经同意不得使用他人的照片或声音。"
+      },
+      aria: { lang: "语言" },
+      ex: {
+        mourn: [
+          "妈妈，你过得好吗？",
+          "最近我常笑。你以前总说的那些话，我好像终于懂了。",
+          "记得好好吃饭，别累着。",
+          "我想你。今天特别想。",
+          "下次我再这样跟你说话。"
+        ],
+        love: [
+          "今天也辛苦了。",
+          "看到你笑，我也会跟着笑。",
+          "以前没说够，但从认识你的那天起，我就一直喜欢你。",
+          "我有点笨拙，但心意是真的。",
+          "明天、后天，都想和你在一起。"
+        ],
+        avatar: [
+          "生日快乐！",
+          "愿你的新一年满是好事。",
+          "累的时候就休息一下也没关系，我会一直为你加油。",
+          "希望这个视频能成为今天的一份小礼物。",
+          "谢谢你，也恭喜你。"
+        ]
+      }
+    }
+  };
+
+  /* ---------- 언어 감지 ---------- */
+  function normalize(code) {
+    var c = String(code == null ? "" : code).toLowerCase().replace(/_/g, "-");
+    if (!c) return "";
+    if (c.indexOf("zh") === 0) return "zh";
+    if (c.indexOf("ko") === 0) return "ko";
+    if (c.indexOf("ja") === 0) return "ja";
+    if (c.indexOf("es") === 0) return "es";
+    if (c.indexOf("en") === 0) return "en";
+    return "";
+  }
+  function fromQuery() {
+    try { return normalize(new URLSearchParams(window.location.search).get("lang")); } catch (e) { return ""; }
+  }
+  function fromStore() {
+    try { return normalize(window.localStorage.getItem(STORE)); } catch (e) { return ""; }
+  }
+  function fromBrowser() {
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var n = normalize(list[i]);
+      if (n) return n;
+    }
+    return "";
+  }
+
+  /* 항상 객체를 돌려준다 — 문자열을 그대로 쓰다 언어가 섞이는 일을 막는다 */
+  function detect() {
+    var q = fromQuery();
+    var s = fromStore();
+    var b = fromBrowser();
+    var lang = q || s || b || "en";
+    var source = q ? "query" : s ? "store" : b ? "browser" : "default";
+    if (LANGS.indexOf(lang) < 0) { lang = "en"; source = "default"; }
+    return { lang: lang, source: source, query: q, stored: s, browser: b };
+  }
+
+  var D = detect();
+  var lang = D.lang;
+
+  /* ---------- 문구 조회 ---------- */
+  function walk(obj, path) {
+    var parts = String(path || "").split(".");
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null || typeof cur !== "object") return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+  function fmt(tpl, vars) {
+    if (tpl == null) return "";
+    if (typeof tpl !== "string") return tpl;
+    if (!vars) return tpl;
+    return tpl.replace(/\{(\w+)\}/g, function (m, k) {
+      return vars[k] == null ? m : String(vars[k]);
+    });
+  }
+  function t(path, vars) {
+    var v = walk(STR[lang], path);
+    if (v === undefined) v = walk(STR.en, path);
+    if (v === undefined) v = walk(STR.ko, path);
+    if (v === undefined) return "";
+    return fmt(v, vars);
+  }
+  function pack() { return STR[lang] || STR.en; }
+
+  function locale() {
+    return { ko: "ko-KR", en: "en-US", ja: "ja-JP", es: "es-ES", zh: "zh-CN" }[lang] || "en-US";
+  }
+  function dateLabel(d) {
+    try {
+      return new Date(d).toLocaleString(locale(), { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return String(d || ""); }
+  }
+
+  /* ---------- 화면 반영 ---------- */
+  function apply(root) {
+    var scope = root || document;
+    var m = pack().meta || {};
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : lang);
+    document.documentElement.setAttribute("data-lang", lang);
+    try {
+      if (m.title) document.title = m.title;
+      var setMeta = function (sel, attr, val) {
+        var el = document.querySelector(sel);
+        if (el && val) el.setAttribute(attr, val);
+      };
+      setMeta('meta[name="description"]', "content", m.desc);
+      setMeta('meta[property="og:title"]', "content", m.ogTitle);
+      setMeta('meta[property="og:description"]', "content", m.ogDesc);
+      setMeta('meta[property="og:site_name"]', "content", m.ogTitle);
+      setMeta('meta[name="twitter:title"]', "content", m.ogTitle);
+      setMeta('meta[name="twitter:description"]', "content", m.ogDesc);
+      setMeta('meta[property="og:locale"]', "content", { ko: "ko_KR", en: "en_US", ja: "ja_JP", es: "es_ES", zh: "zh_CN" }[lang]);
+    } catch (e) {}
+
+    var each = function (sel, fn) { Array.prototype.forEach.call(scope.querySelectorAll(sel), fn); };
+    each("[data-i18n]", function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    each("[data-i18n-html]", function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    each("[data-i18n-ph]", function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    each("[data-i18n-aria]", function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+
+    syncSelect();
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  function syncSelect() {
+    var sel = document.getElementById("lang-select");
+    if (!sel) return;
+    if (sel.value !== lang) sel.value = lang;
+    sel.setAttribute("aria-label", t("aria.lang"));
+  }
+
+  var NATIVE = { ko: "한국어", en: "English", ja: "日本語", es: "Español", zh: "中文" };
+  function buildSwitch() {
+    var host = document.getElementById("lang-host");
+    if (!host || host.getAttribute("data-ready") === "1") return;
+    var opts = LANGS.map(function (code) {
+      return '<option value="' + code + '"' + (code === lang ? " selected" : "") + ">" + NATIVE[code] + "</option>";
+    }).join("");
+    host.innerHTML =
+      '<span class="lang-globe" aria-hidden="true">🌐</span>' +
+      '<select id="lang-select" aria-label="' + t("aria.lang") + '">' + opts + "</select>" +
+      '<span class="lang-caret" aria-hidden="true">▾</span>';
+    host.setAttribute("data-ready", "1");
+    host.querySelector("select").addEventListener("change", function (e) {
+      set(e.target.value);
+    });
+  }
+
+  var listeners = [];
+  function onChange(fn) { if (typeof fn === "function") listeners.push(fn); }
+  function fire() {
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](lang); } catch (e) {}
+    }
+    try { document.dispatchEvent(new CustomEvent("ceptall:lang", { detail: { lang: lang } })); } catch (e) {}
+  }
+
+  function set(next) {
+    var n = normalize(next);
+    if (LANGS.indexOf(n) < 0 || n === lang) return;
+    lang = n;
+    try { window.localStorage.setItem(STORE, n); } catch (e) {}
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.get("lang") !== n) {
+        u.searchParams.set("lang", n);
+        window.history.replaceState({}, "", u.pathname + u.search + u.hash);
+      }
+    } catch (e) {}
+    apply();
+    fire();
+  }
+
+  window.I18N = {
+    langs: LANGS,
+    get lang() { return lang; },
+    detect: detect,
+    t: t,
+    fmt: fmt,
+    pack: pack,
+    locale: locale,
+    dateLabel: dateLabel,
+    apply: apply,
+    set: set,
+    onChange: onChange,
+    buildSwitch: buildSwitch
+  };
+
+  function boot() { buildSwitch(); apply(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})(window, document);

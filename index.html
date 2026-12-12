@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dear Moment · AI 보이스 & 무빙 메시지</title>
+  <meta name="description" content="사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 15·30·60초로. AI 보이스·의상·표정 커스텀." />
+  <meta name="theme-color" content="#f7f4f6" />
+  <link rel="canonical" href="https://ceptall.github.io/dear-moment-app/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dear Moment · AI 보이스 & 무빙 메시지" />
+  <meta property="og:description" content="그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 15·30·60초, PayPal 1편 결제." />
+  <meta property="og:image" content="https://ceptall.github.io/dear-moment-app/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://ceptall.github.io/dear-moment-app/" />
+  <meta property="og:site_name" content="Dear Moment" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dear Moment · AI 보이스 & 무빙 메시지" />
+  <meta name="twitter:description" content="그리운 얼굴에 목소리를 입히는 AI 영상 메시지." />
+  <meta name="twitter:image" content="https://ceptall.github.io/dear-moment-app/images/og.png" />
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="style.css?v=1" />
+  <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
+  <script>
+  (function () {
+    if (window.parent === window) { return; }
+    document.documentElement.className += ' ceptall-embed';
+    var lastH = 0;
+    var armed = document.readyState === 'complete';
+    function measure() {
+      if (!armed) { return; }
+      if (!document.body) { return; }
+      var b = document.body;
+      var h = Math.max(b.scrollHeight, b.offsetHeight);
+      h = Math.ceil(h);
+      if (h < 1) { return; }
+      if (h > 20000) { h = 20000; }
+      if (Math.abs(h - lastH) < 2) { return; }
+      lastH = h;
+      try { window.parent.postMessage({ type: 'ceptall-resize', height: h }, '*'); } catch (err) {}
+    }
+    window.ceptallSyncHeight = measure;
+    function boot() {
+      window.addEventListener('load', function () { armed = true; measure(); });
+      setTimeout(function () { armed = true; measure(); }, 1500);
+      window.addEventListener('resize', measure);
+      window.addEventListener('orientationchange', measure);
+      if (document.fonts) {
+        if (document.fonts.ready) { document.fonts.ready.then(measure).catch(function () {}); }
+      }
+      if (window.ResizeObserver) { new ResizeObserver(measure).observe(document.body); }
+      var delays = [80, 300, 800, 1600, 3000];
+      for (var i = 0; i < delays.length; i++) { setTimeout(measure, delays[i]); }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="brand">
+      <span class="brand-left">
+        <a class="brand-mark" href="https://ceptall.co.kr/" aria-label="ceptall">
+          <span class="mark" aria-hidden="true">✦</span>
+          <span class="brand-name" data-i18n="brand.name">Dear Moment</span>
+        </a>
+        <span class="brand-sub" data-i18n="brand.sub">AI VOICE · MOVING MESSAGE</span>
+      </span>
+      <div class="lang-host" id="lang-host"></div>
+    </header>
+
+    <section class="hero">
+      <span class="pill" data-i18n="hero.pill">🤍 AI 보이스 · 무빙 메시지</span>
+      <h1 data-i18n-html="hero.h1">그리운 얼굴에<br /><em>목소리를</em> 입히다</h1>
+      <p class="lead" data-i18n="hero.lead">사진 한 장과 짧은 대사로, 그리운 사람의 얼굴과 목소리를 담은 영상 메시지를 만들어 드려요.</p>
+
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hs-photo"><img src="images/sample-a.jpg" alt="" /></div>
+        <div class="hs-shade"></div>
+        <span class="hs-play">▶</span>
+        <div class="hs-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="hs-cap" data-i18n="hero.cap">“오늘 하루도 고마웠어요.”</p>
+      </div>
+
+      <p class="hero-note" data-i18n="hero.note">사진 1장 + 대사 + AI 보이스 · 영상은 15초 / 30초 / 60초</p>
+    </section>
+
+    <section class="modes" id="modes">
+      <h2 data-i18n="mode.h">어떤 마음을 전할까요?</h2>
+      <p class="sub" data-i18n="mode.sub">모드를 고르면 어울리는 대사 예시와 분위기를 준비해 드려요.</p>
+      <div class="mode-grid" id="mode-grid">
+        <button class="mode is-on" type="button" data-mode="mourn" aria-pressed="true">
+          <span class="m-ico" aria-hidden="true">🕯️</span>
+          <span class="m-txt"><b data-i18n="mode.mourn.name">그리운 분의 메시지</b><span data-i18n="mode.mourn.desc">추모 · 가족 · 못다 한 인사</span></span>
+          <span class="m-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mode" type="button" data-mode="love" aria-pressed="false">
+          <span class="m-ico" aria-hidden="true">💘</span>
+          <span class="m-txt"><b data-i18n="mode.love.name">이상형 · 최애의 고백</b><span data-i18n="mode.love.desc">원하는 스타일의 다정한 고백</span></span>
+          <span class="m-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mode" type="button" data-mode="avatar" aria-pressed="false">
+          <span class="m-ico" aria-hidden="true">✨</span>
+          <span class="m-txt"><b data-i18n="mode.avatar.name">커스텀 아바타</b><span data-i18n="mode.avatar.desc">축하 · 응원 · 선물 메시지</span></span>
+          <span class="m-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="studio" id="studio">
+      <!-- 01 photo -->
+      <article class="card" id="step-photo">
+        <div class="step-head">
+          <span class="no">01</span>
+          <div><h3 data-i18n="step1.h">얼굴 사진 한 장</h3><p data-i18n="step1.s">정면을 바라보는 밝은 사진이 가장 자연스러워요.</p></div>
+        </div>
+
+        <div class="photo-frame" id="photo-frame">
+          <div class="ph-empty" id="ph-empty">
+            <span class="ph-ico" aria-hidden="true">🖼️</span>
+            <p data-i18n="photo.drop">여기를 눌러 사진을 선택해 주세요</p>
+            <button class="btn btn-soft" type="button" id="photo-btn" data-i18n="photo.upload">사진 올리기</button>
+          </div>
+          <div class="ph-preview" id="ph-preview" hidden>
+            <img id="photo-img" alt="" />
+            <div class="ph-tools">
+              <span class="ph-name" id="ph-name"></span>
+              <div class="ph-btns">
+                <button class="mini" type="button" id="ph-change" data-i18n="photo.change">다른 사진</button>
+                <button class="mini" type="button" id="ph-remove" data-i18n="photo.remove">지우기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+
+        <div class="preset-row">
+          <span class="preset-label" data-i18n="photo.presetK">샘플로 체험</span>
+          <div class="preset-list">
+            <button class="preset" type="button" data-preset="a">
+              <img src="images/sample-a.jpg" alt="" /><span data-i18n="photo.presetA">샘플 A · 가상 인물</span>
+            </button>
+            <button class="preset" type="button" data-preset="b">
+              <img src="images/sample-b.jpg" alt="" /><span data-i18n="photo.presetB">샘플 B · 가상 인물</span>
+            </button>
+          </div>
+        </div>
+        <p class="fine note-safe" data-i18n="photo.note">업로드한 사진은 영상 생성 후 자동 파기됩니다. 지금은 엔진 연결 전이라 서버로 전송되지 않고, 이 화면을 닫으면 사라져요.</p>
+        <p class="err" id="photo-err" role="status" aria-live="polite"></p>
+      </article>
+
+      <!-- 02 outfit & expression -->
+      <article class="card" id="step-style">
+        <div class="step-head">
+          <span class="no">02</span>
+          <div><h3 data-i18n="step2.h">의상과 표정</h3><p data-i18n="step2.s">원본 그대로 두거나, 분위기에 맞게 바꿀 수 있어요.</p></div>
+        </div>
+
+        <p class="field-label" data-i18n="outfit.h">의상 스타일</p>
+        <div class="chips" id="outfit-chips">
+          <button class="chip is-on" type="button" data-outfit="original" aria-pressed="true" data-i18n="outfit.original">원본 그대로</button>
+          <button class="chip" type="button" data-outfit="suit" aria-pressed="false" data-i18n="outfit.suit">블랙 수트 · 정장</button>
+          <button class="chip" type="button" data-outfit="knit" aria-pressed="false" data-i18n="outfit.knit">포근한 니트</button>
+          <button class="chip" type="button" data-outfit="hanbok" aria-pressed="false" data-i18n="outfit.hanbok">전통 한복</button>
+          <button class="chip" type="button" data-outfit="shirt" aria-pressed="false" data-i18n="outfit.shirt">화이트 셔츠</button>
+          <button class="chip" type="button" data-outfit="custom" aria-pressed="false" data-i18n="outfit.custom">직접 입력</button>
+        </div>
+        <div class="custom-wrap" id="outfit-custom-wrap" hidden>
+          <input class="input" type="text" id="outfit-custom" maxlength="80" data-i18n-ph="outfit.customPh" placeholder="원하는 의상을 적어 주세요 (예: 연보라 니트에 밀짚모자)" />
+        </div>
+
+        <p class="field-label" data-i18n="expr.h">표정</p>
+        <div class="chips" id="expr-chips">
+          <button class="chip is-on" type="button" data-expr="warm" aria-pressed="true" data-i18n="expr.warm">따뜻한 미소</button>
+          <button class="chip" type="button" data-expr="eyes" aria-pressed="false" data-i18n="expr.eyes">다정한 눈맞춤</button>
+          <button class="chip" type="button" data-expr="solemn" aria-pressed="false" data-i18n="expr.solemn">진지하고 깊은 표정</button>
+          <button class="chip" type="button" data-expr="moved" aria-pressed="false" data-i18n="expr.moved">뭉클한 감동</button>
+          <button class="chip" type="button" data-expr="bright" aria-pressed="false" data-i18n="expr.bright">환한 웃음</button>
+        </div>
+      </article>
+
+      <!-- 03 voice -->
+      <article class="card" id="step-voice">
+        <div class="step-head">
+          <span class="no">03</span>
+          <div><h3 data-i18n="step3.h">목소리</h3><p data-i18n="step3.s">AI 보이스를 고르거나, 내 목소리 샘플을 올려 주세요.</p></div>
+        </div>
+
+        <div class="seg" role="tablist">
+          <button class="seg-btn is-on" type="button" data-voice-tab="ai" role="tab" aria-selected="true" data-i18n="voice.ai">AI 보이스</button>
+          <button class="seg-btn" type="button" data-voice-tab="mine" role="tab" aria-selected="false" data-i18n="voice.mine">내 목소리</button>
+        </div>
+
+        <div class="voice-pane" id="voice-pane-ai">
+          <div class="voice-grid" id="voice-grid">
+            <button class="voice is-on" type="button" data-voice="warmMale" aria-pressed="true">
+              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.warmMale">따뜻한 남성</b>
+            </button>
+            <button class="voice" type="button" data-voice="softFemale" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.softFemale">부드러운 여성</b>
+            </button>
+            <button class="voice" type="button" data-voice="deep" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.deep">차분한 중저음</b>
+            </button>
+            <button class="voice" type="button" data-voice="bright" aria-pressed="false">
+              <span class="v-ico" aria-hidden="true">🎙️</span><b data-i18n="voice.bright">밝은 톤</b>
+            </button>
+          </div>
+          <p class="fine" data-i18n="voice.aiNote">대사 언어에 맞춰 자연스럽게 읽어 줍니다.</p>
+        </div>
+
+        <div class="voice-pane" id="voice-pane-mine" hidden>
+          <div class="upload-zone" id="voice-zone">
+            <span class="ph-ico" aria-hidden="true">🎧</span>
+            <p data-i18n="voice.drop">mp3 · wav · m4a / 60초 이내 샘플</p>
+            <button class="btn btn-soft" type="button" id="voice-btn" data-i18n="voice.upload">음성 파일 올리기</button>
+            <span class="file-name" id="voice-name" hidden></span>
+          </div>
+          <input type="file" id="voice-input" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/x-m4a,.mp3,.wav,.m4a" hidden />
+          <p class="fine note-safe" data-i18n="voice.note">올린 음성은 목소리 복제에만 쓰이고 영상 생성 후 파기됩니다.</p>
+          <p class="err" id="voice-err" role="status" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <!-- 04 script -->
+      <article class="card" id="step-script">
+        <div class="step-head">
+          <span class="no">04</span>
+          <div><h3 data-i18n="step4.h">대사</h3><p data-i18n="step4.s">전하고 싶은 말을 적어 주세요. 길이에 맞춰 글자 수를 안내해요.</p></div>
+        </div>
+
+        <div class="script-head">
+          <span class="script-hint" id="script-hint" data-i18n="script.hint">문장부호로 끊으면 자막이 자연스럽게 나뉘어요.</span>
+          <span class="count" id="count"><b>0</b><span id="count-reco"> / 150</span></span>
+        </div>
+        <textarea class="textarea" id="script" rows="5" maxlength="1200" data-i18n-ph="script.ph" placeholder="예: 오늘 하루도 수고했어요. 늘 고맙고, 많이 사랑해요."></textarea>
+        <div class="script-bar"><i id="script-fill"></i></div>
+        <div class="script-foot">
+          <span class="reco" id="reco"></span>
+          <div class="script-btns">
+            <button class="mini" type="button" id="script-example" data-i18n="script.example">예시 대사 넣기</button>
+            <button class="mini" type="button" id="script-clear" data-i18n="script.clear">지우기</button>
+          </div>
+        </div>
+        <p class="err" id="script-err" role="status" aria-live="polite"></p>
+      </article>
+
+      <!-- 05 length & pay -->
+      <article class="card" id="step-length">
+        <div class="step-head">
+          <span class="no">05</span>
+          <div><h3 data-i18n="step5.h">영상 길이와 결제</h3><p data-i18n="step5.s">길이에 따라 가격이 달라요. 완성된 영상 1편당 한 번 결제합니다.</p></div>
+        </div>
+
+        <div class="len-grid" id="len-grid">
+          <button class="len" type="button" data-len="15" aria-pressed="false">
+            <span class="l-time">15<small data-i18n="unit.sec">초</small></span>
+            <b data-i18n="len.15.name">짧은 안부 · 고백</b>
+            <span class="l-price">$3.99</span>
+            <span class="l-chars" data-i18n="len.15.chars">약 70자</span>
+          </button>
+          <button class="len is-on" type="button" data-len="30" aria-pressed="true">
+            <span class="l-badge" data-i18n="len.recommended">추천</span>
+            <span class="l-time">30<small data-i18n="unit.sec">초</small></span>
+            <b data-i18n="len.30.name">진심 담은 편지</b>
+            <span class="l-price">$6.99</span>
+            <span class="l-chars" data-i18n="len.30.chars">약 150자</span>
+          </button>
+          <button class="len" type="button" data-len="60" aria-pressed="false">
+            <span class="l-time">60<small data-i18n="unit.sec">초</small></span>
+            <b data-i18n="len.60.name">긴 이야기 · 추모 편지</b>
+            <span class="l-price">$11.99</span>
+            <span class="l-chars" data-i18n="len.60.chars">약 300자</span>
+          </button>
+        </div>
+
+        <div class="summary">
+          <p class="sum-h" data-i18n="sum.h">주문 요약</p>
+          <dl class="sum-list">
+            <div><dt data-i18n="sum.mode">모드</dt><dd id="sum-mode">—</dd></div>
+            <div><dt data-i18n="sum.photo">사진</dt><dd id="sum-photo">—</dd></div>
+            <div><dt data-i18n="sum.outfit">의상</dt><dd id="sum-outfit">—</dd></div>
+            <div><dt data-i18n="sum.expr">표정</dt><dd id="sum-expr">—</dd></div>
+            <div><dt data-i18n="sum.voice">목소리</dt><dd id="sum-voice">—</dd></div>
+            <div><dt data-i18n="sum.length">길이</dt><dd id="sum-length">—</dd></div>
+            <div class="sum-total"><dt data-i18n="sum.total">결제 금액</dt><dd id="sum-price">$6.99</dd></div>
+          </dl>
+          <p class="fine" data-i18n="sum.approx">표시 금액은 USD이며, 세금·수수료는 PayPal 결제창에서 최종 확인됩니다.</p>
+        </div>
+
+        <label class="consent" id="consent-wrap">
+          <input type="checkbox" id="consent" />
+          <span class="box" aria-hidden="true"></span>
+          <span class="consent-txt" data-i18n="consent.text">본인이거나 권리자·유족의 동의를 받은 사진·음성만 사용하며, AI로 생성된 영상임을 이해합니다.</span>
+        </label>
+
+        <div class="pp-box">
+          <div class="pp-head">
+            <b data-i18n="pay.h">결제하고 영상 만들기</b>
+            <span class="pp-amount" id="pp-amount">$6.99</span>
+          </div>
+          <p class="pp-sub" data-i18n="pay.sub">PayPal 계정 또는 카드로 1편씩 결제해요.</p>
+          <div class="pp-stage">
+            <div class="pp-host" id="pp-host">
+              <div class="pp-loading" data-i18n="pay.loading">PayPal 결제 버튼을 불러오는 중…</div>
+            </div>
+            <div class="pp-gate" id="pp-gate"><span data-i18n="consent.need">동의에 체크하면 PayPal 결제 버튼이 열려요.</span></div>
+          </div>
+          <div class="pp-note" id="pp-note" role="status" aria-live="polite"></div>
+          <p class="fine" data-i18n="pay.secure">결제는 PayPal에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요.</p>
+        </div>
+
+        <div class="engine-note">
+          <span class="en-dot" aria-hidden="true"></span>
+          <span data-i18n="receipt.engine">엔진(fal.ai API) 연결 대기 상태 — 관리자 연결 후 즉시 생성됩니다.</span>
+        </div>
+      </article>
+
+      <!-- receipt + demo -->
+      <article class="card receipt-card" id="receipt-card" hidden>
+        <div class="receipt">
+          <div class="rc-top">
+            <span class="rc-check" aria-hidden="true">✓</span>
+            <div>
+              <h3 data-i18n="receipt.h">주문이 접수됐어요</h3>
+              <p class="rc-sub" id="rc-sub"></p>
+            </div>
+          </div>
+          <dl class="rc-list">
+            <div><dt data-i18n="receipt.orderId">주문 번호</dt><dd><code id="rc-id">—</code> <button class="mini" type="button" id="rc-copy" data-i18n="receipt.copy">복사</button></dd></div>
+            <div><dt data-i18n="receipt.amount">결제 금액</dt><dd id="rc-amount">—</dd></div>
+            <div><dt data-i18n="receipt.length">영상 길이</dt><dd id="rc-length">—</dd></div>
+            <div><dt data-i18n="receipt.at">주문 시각</dt><dd id="rc-at">—</dd></div>
+            <div><dt data-i18n="receipt.status">상태</dt><dd><span class="ok-dot" aria-hidden="true"></span><span id="rc-status" data-i18n="receipt.statusPaid">결제 완료</span></dd></div>
+          </dl>
+          <p class="rc-engine" data-i18n="receipt.engineDesc">지금은 데모 프리뷰로 결과 화면을 미리 볼 수 있어요. 실제 영상 파일은 fal.ai 키를 연결하면 자동으로 만들어져요.</p>
+          <p class="rc-webhook" id="rc-webhook"></p>
+          <div class="rc-btns">
+            <button class="btn btn-primary" type="button" id="rc-demo" data-i18n="receipt.demo">데모 프리뷰 보기</button>
+            <button class="btn btn-ghost" type="button" id="rc-new" data-i18n="receipt.new">새 영상 만들기</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- demo preview -->
+      <article class="card demo-card" id="demo-card" hidden>
+        <div class="step-head">
+          <span class="no">▷</span>
+          <div><h3 data-i18n="demo.h">데모 프리뷰</h3><p data-i18n="demo.desc">실제 생성 영상이 아니라, 선택한 사진·대사·길이로 결과 화면을 미리 보여 주는 데모예요.</p></div>
+        </div>
+        <div class="player" id="player">
+          <div class="pl-photo" id="pl-photo"></div>
+          <div class="pl-shade"></div>
+          <span class="pl-demo" data-i18n="demo.badge">DEMO</span>
+          <span class="pl-time" id="pl-time">00:30</span>
+          <p class="pl-cap" id="pl-cap"></p>
+          <div class="pl-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="pl-btn" type="button" id="pl-btn" data-i18n="demo.play" aria-label="재생">재생</button>
+        </div>
+        <p class="fine" id="pl-note"></p>
+        <div class="center"><button class="mini" type="button" id="demo-close" data-i18n="demo.close">접기</button></div>
+      </article>
+
+      <!-- orders -->
+      <article class="card" id="orders-card">
+        <div class="step-head">
+          <span class="no">🧾</span>
+          <div><h3 data-i18n="orders.h">주문 내역</h3><p id="orders-sub" data-i18n="orders.count">최근 0건 · 이 브라우저에만 저장</p></div>
+        </div>
+        <ul class="orders" id="orders"></ul>
+        <p class="fine" id="orders-empty" data-i18n="orders.empty">아직 주문이 없어요. 결제한 영상은 이 브라우저에 기록돼요.</p>
+      </article>
+
+      <!-- faq -->
+      <article class="card faq">
+        <h3 data-i18n="faq.h">알아두면 좋아요</h3>
+        <details><summary data-i18n="faq.q1">사진과 음성은 어디로 가나요?</summary><p data-i18n="faq.a1"></p></details>
+        <details><summary data-i18n="faq.q2">AI로 만든 영상이라는 표시가 있나요?</summary><p data-i18n="faq.a2"></p></details>
+        <details><summary data-i18n="faq.q3">누구의 사진까지 쓸 수 있나요?</summary><p data-i18n="faq.a3"></p></details>
+        <details><summary data-i18n="faq.q4">결제한 영상은 어떻게 받나요?</summary><p data-i18n="faq.a4"></p></details>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <p class="foot-line" data-i18n="footer.line">ceptall이 만드는 작은 도구들</p>
+      <nav class="foot-links">
+        <a href="https://ceptall.co.kr/">ceptall</a>
+        <a href="https://ceptall.co.kr/mbti/">MBTI</a>
+        <a href="https://ceptall.co.kr/ideal-type/">이상형 도감</a>
+        <a href="https://ceptall.co.kr/tarot-saju/">타로·사주</a>
+        <a href="https://ceptall.co.kr/time-sense/">시간 감각</a>
+      </nav>
+      <p class="foot-note" data-i18n="footer.note">AI로 생성된 영상에는 표시가 들어갑니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.</p>
+    </footer>
+  </main>
+
+  <script src="assets/pay-config.js?v=1"></script>
+  <script src="assets/i18n.js?v=1"></script>
+  <script src="assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Dear Moment — AI Voice & Moving Message",
+  "short_name": "Dear Moment",
+  "description": "Photo + script + AI voice: 15, 30 or 60-second video messages. 그리운 얼굴에 목소리를.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5f8",
+  "theme_color": "#f7f5f8",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
