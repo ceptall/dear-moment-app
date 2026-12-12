@@ -363,6 +363,9 @@
     });
   }
 
+  /* 보이스 미리듣기 파일은 바뀔 때마다 버전을 올려 브라우저·CDN 캐시를 건너뛴다 */
+  var VOICE_VER = { m_10: 2 };
+
   function stopPreview() {
     if (previewAudio) {
       try { previewAudio.pause(); previewAudio.currentTime = 0; } catch (e) {}
@@ -378,7 +381,7 @@
     if (wasPlaying) return;
     if (!previewAudio || previewKey !== key) {
       previewKey = key;
-      previewAudio = new Audio("assets/voices/" + key + ".mp3");
+      previewAudio = new Audio("assets/voices/" + key + ".mp3" + (VOICE_VER[key] ? "?v=" + VOICE_VER[key] : ""));
       previewAudio.preload = "auto";
       previewAudio.addEventListener("ended", resetPreviewIcons);
       previewAudio.addEventListener("error", resetPreviewIcons);
