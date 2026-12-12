@@ -717,8 +717,8 @@ html.ceptall-embed .app { padding-top: 6px; }
   position: absolute;
   inset: -2px;
   border-radius: 12px;
-  background: rgba(255, 253, 254, 0.9);
-  backdrop-filter: blur(3px);
+  background: rgba(255, 252, 253, 0.965);
+  backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
   text-align: center;
@@ -731,6 +731,14 @@ html.ceptall-embed .app { padding-top: 6px; }
   border: 1px dashed rgba(189, 90, 114, 0.3);
   z-index: 5;
 }
+.pp-gate span {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(189, 90, 114, 0.22);
+  box-shadow: 0 8px 18px -14px rgba(90, 40, 70, 0.6);
+}
 .pp-gate.is-off { opacity: 0; pointer-events: none; }
 .pp-note { display: none; margin-top: 9px; padding: 9px 11px; border-radius: 11px; font-size: 11px; line-height: 1.5; gap: 6px; align-items: flex-start; }
 .pp-note.is-on { display: flex; }
@@ -738,6 +746,7 @@ html.ceptall-embed .app { padding-top: 6px; }
 .pp-note.is-ok { background: #eef8f3; color: #22795a; }
 .pp-box .fine { margin-top: 8px; }
 
+.demo-try { margin-top: 10px; }
 .engine-note {
   display: flex;
   align-items: center;

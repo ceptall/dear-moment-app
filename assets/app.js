@@ -815,6 +815,7 @@
 
     // 데모
     $("#pl-btn").addEventListener("click", function () { togglePlay(); });
+    $("#demo-free").addEventListener("click", startDemo);
     $("#demo-close").addEventListener("click", closeDemo);
     $("#demo-card").addEventListener("mouseenter", function () { if (state.playing) return; });
 

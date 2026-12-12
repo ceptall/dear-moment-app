@@ -163,6 +163,7 @@
         badge: "DEMO",
         play: "재생",
         pause: "일시정지",
+        try: "결제 없이 데모 프리뷰 보기",
         close: "접기",
         note: "데모 화면에는 실제 영상과 같은 위치에 AI 생성 표시가 들어갑니다.",
         aiLabel: "AI 생성"
@@ -364,6 +365,7 @@
         badge: "DEMO",
         play: "Play",
         pause: "Pause",
+        try: "Preview the demo without paying",
         close: "Close",
         note: "In the real video the AI-generated label appears in the same spot.",
         aiLabel: "AI generated"
@@ -565,6 +567,7 @@
         badge: "DEMO",
         play: "再生",
         pause: "一時停止",
+        try: "支払わずにデモを見る",
         close: "閉じる",
         note: "実際の映像でも同じ位置にAI生成の表示が入ります。",
         aiLabel: "AI生成"
@@ -766,6 +769,7 @@
         badge: "DEMO",
         play: "Reproducir",
         pause: "Pausa",
+        try: "Ver demo sin pagar",
         close: "Cerrar",
         note: "En el vídeo real, la etiqueta de IA aparece en el mismo sitio.",
         aiLabel: "Generado con IA"
@@ -967,6 +971,7 @@
         badge: "DEMO",
         play: "播放",
         pause: "暂停",
+        try: "免付款查看演示",
         close: "收起",
         note: "实际视频会在相同位置标注 AI 生成。",
         aiLabel: "AI 生成"
