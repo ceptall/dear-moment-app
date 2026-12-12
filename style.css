@@ -1331,9 +1331,9 @@ html.ceptall-embed .app { padding-top: 6px; }
 .v-play.is-playing { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
 
 /* ---------- 참고 환산 통화 (실제 결제는 USD) ---------- */
-.approx { color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.approx { color: #6f6879; font-weight: 600; letter-spacing: 0; }
 .l-price .l-amt { display: block; }
-.l-price .l-approx { display: block; margin-top: 1px; font-size: 9.5px; color: var(--muted); font-weight: 600; }
+.l-price .l-approx { display: block; margin-top: 2px; font-size: 10px; color: #6f6879; font-weight: 600; }
 .l-price .l-approx:empty { display: none; }
 .sum-total dd .approx { font-size: 11px; font-weight: 600; }
 .pp-amount .approx { font-size: 10.5px; font-weight: 700; }
