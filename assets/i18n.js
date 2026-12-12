@@ -25,7 +25,7 @@
         pill: "🤍 AI 보이스 · 무빙 메시지",
         h1: "그리운 얼굴에<br /><em>목소리를</em> 입히다",
         lead: "사진 한 장과 짧은 대사로, 그리운 사람의 얼굴과 목소리를 담은 영상 메시지를 만들어 드려요.",
-        cap: "“오늘 하루도 고마웠어요.”",
+        cap: "“우리 손주, 고생 많았어. 밥은 꼭 챙겨 먹고.”",
         note: "사진 1장 + 대사 + AI 보이스 · 영상은 15초 / 30초 / 60초"
       },
       mode: {
@@ -232,7 +232,7 @@
         pill: "🤍 AI voice · moving message",
         h1: "Give the face you miss<br />a <em>voice</em>",
         lead: "With one photo and a few lines, we make a video message that carries the face and voice of someone you miss.",
-        cap: "“Thank you for today.”",
+        cap: "“You worked hard, my dear. Make sure you eat.”",
         note: "1 photo + script + AI voice · 15 / 30 / 60-second videos"
       },
       mode: {
@@ -439,7 +439,7 @@
         pill: "🤍 AIボイス・ムービングメッセージ",
         h1: "会いたい人の顔に<br /><em>声を</em>。",
         lead: "写真一枚と短いセリフで、会いたい人の顔と声をのせたビデオメッセージをつくります。",
-        cap: "「今日も一日、ありがとう。」",
+        cap: "「うちの子、よく頑張ったね。ごはんはちゃんと食べてね。」",
         note: "写真1枚＋セリフ＋AIボイス · 15秒／30秒／60秒"
       },
       mode: {
@@ -646,7 +646,7 @@
         pill: "🤍 Voz IA · mensaje en movimiento",
         h1: "Dale <em>voz</em><br />al rostro que extrañas",
         lead: "Con una foto y unas líneas creamos un mensaje de vídeo con el rostro y la voz de alguien a quien extrañas.",
-        cap: "«Gracias por el día de hoy.»",
+        cap: "«Lo hiciste bien, cariño. No te olvides de comer.»",
         note: "1 foto + guion + voz IA · vídeos de 15 / 30 / 60 segundos"
       },
       mode: {
@@ -853,7 +853,7 @@
         pill: "🤍 AI 声音 · 动态留言",
         h1: "为思念的面容<br />添上<em>声音</em>",
         lead: "用一张照片和几句台词，做出带着思念之人面容与声音的视频留言。",
-        cap: "“今天也谢谢你。”",
+        cap: "“孩子，辛苦了。一定要好好吃饭。”",
         note: "1 张照片 + 台词 + AI 声音 · 15 / 30 / 60 秒视频"
       },
       mode: {
