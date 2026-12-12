@@ -227,7 +227,7 @@ html.ceptall-embed .app { padding-top: 6px; }
   font-size: 16.5px;
   line-height: 1.4;
   color: #fff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 .hs-wave {
   position: absolute;
@@ -862,7 +862,7 @@ html.ceptall-embed .app { padding-top: 6px; }
   line-height: 1.55;
   color: #fff;
   text-align: center;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 2px 16px rgba(0, 0, 0, 0.55);
   max-height: 4.8em;
   overflow: hidden;
 }
