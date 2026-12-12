@@ -51,7 +51,7 @@ manifest.json, sw.js  PWA
 
 ## WordPress 연결
 
-- 페이지 본문: `ca-app` 래퍼 + iframe(`ce https://ceptall.github.io/dear-moment-app/`) + `ceptall-resize` 높이 동기화
+- 페이지 본문: `ca-app` 래퍼 + iframe(`https://ceptall.github.io/dear-moment-app/`) + `ceptall-resize` 높이 동기화
 - 전체화면 셸: WPCode 스니펫 `12105`가 `ceptall_app_view_slugs` 필터에 `dear-moment` 추가
   (기존 `12097` personal-color 스니펫은 수정하지 않음)
 - Rank Math: SEO 제목 "디어 모먼트 | AI 보이스·무빙 메시지", 메타 설명 "사진 한 장으로 만드는 AI 보이스 비디오 메시지. 15·30·60초, PayPal 결제."
