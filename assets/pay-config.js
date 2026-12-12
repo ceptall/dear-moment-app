@@ -8,22 +8,33 @@
       · ceptall 의 기존 유료 앱(mbti-test · ideal-type · tarot-card-reader)과
         같은 Live 앱(ceptall-tools · cept2all@gmail.com)을 그대로 씁니다.
 
-   2) prices
-      영상 길이별 1편 가격 (USD). PayPal 결제창 금액은 선택한 길이를 따라갑니다.
-      15초 $3.99 / 30초 $6.99 / 60초 $11.99 — 바꾸면 index.html 의 길이 카드
-      표시 가격도 함께 바꿔 주세요.
+   2) prices / cloneAddon
+      영상 길이별 1편 기본 가격 (AI 프리셋 보이스, USD).
+      5초 $1.99 / 10초 $2.99 / 15초 $3.99 / 30초 $6.99
+      바꾸면 index.html 의 길이 카드 표시 가격도 함께 바꿔 주세요.
+      cloneAddon 은 '내 목소리'(업로드·녹음)로 목소리를 복제할 때 더해지는 금액입니다.
+      기본가 + $2.49 → 5초 $4.48 / 10초 $5.48 / 15초 $6.48 / 30초 $9.48.
+      결제창 금액·주문 요약·n8n 금액 검증이 모두 이 값을 씁니다.
 
-   3) n8nWebhookUrl
-      결제 완료 후 주문 정보를 POST 할 n8n Webhook 주소.
-      비워 두면 주문은 브라우저에만 저장되고 화면에 "Webhook 미설정" 안내가 뜹니다.
-      예) "https://n8n.ceptall.co.kr/webhook/dear-moment-order"
+   3) n8nWebhookUrl / n8nStatusUrl
+      결제 완료 후 주문(사진·음성 DataURL 포함)을 보내는 n8n Webhook 과
+      5초마다 진행 상태를 물어보는 n8n Webhook.
+      n8n 워크플로우: "Dear Moment AI Video"
+        POST /webhook/dear-moment-order
+        GET  /webhook/dear-moment-status?jobId=...
+      fal.ai API 키는 이 파일에 넣지 않습니다. n8n 의 Header Auth 크리덴셜에만 있습니다.
 
    4) engine
-      영상 생성 엔진(fal.ai) 연결 상태. connected=false 이면 화면에
-      "엔진(fal.ai API) 연결 대기 상태" 안내와 데모 프리뷰가 표시됩니다.
-      fal.ai 키는 이 파일에 넣지 말고 n8n(또는 Cloudflare Worker) 쪽 Secret 으로 두세요.
+      영상 생성 엔진(fal.ai) 연결 상태. connected=true 이면 결제 후 실제 생성이
+      시작되고, 화면에 진행률·완성 영상·MP4 다운로드가 표시됩니다.
 
-   5) storageKey
+   5) recommendedChars / maxChars / minChars
+      recommendedChars: 길이별 권장 글자 수(화면 안내)
+      maxChars: 이 글자 수를 넘으면 결제 전에 막습니다(원가·완성 길이 보호).
+      minChars: 너무 짧으면 음성이 4초 미만이 되어 립싱크 모델이 거절하므로 최소치를 둡니다.
+      n8n 쪽에서도 같은 한도로 한 번 더 검증·보정합니다.
+
+   6) storageKey
       주문 내역을 보관하는 브라우저 저장소 키. 사진·음성은 저장하지 않습니다.
    ========================================================= */
 window.DEAR_MOMENT_CONFIG = {
@@ -33,11 +44,19 @@ window.DEAR_MOMENT_CONFIG = {
   brandName: "ceptall",
   productName: "Dear Moment AI Video",
   itemDescPrefix: "ceptall Dear Moment AI video message",
-  prices: { "15": "3.99", "30": "6.99", "60": "11.99" },
-  priceText: { "15": "$3.99", "30": "$6.99", "60": "$11.99" },
-  recommendedChars: { "15": 70, "30": 150, "60": 300 },
-  n8nWebhookUrl: "",
-  engine: { provider: "fal.ai", connected: false },
+  custom: { min: 5, max: 60, perSec: 0.20, base: 0.99 },
+  prices: { "5": "1.99", "10": "2.99", "15": "3.99", "30": "6.99" },
+  priceText: { "5": "$1.99", "10": "$2.99", "15": "$3.99", "30": "$6.99" },
+  cloneAddon: "2.49",
+  cloneAddonText: "+$2.49",
+  recommendedChars: { "5": 25, "10": 50, "15": 75, "30": 150 },
+  maxChars: { "5": 38, "10": 75, "15": 112, "30": 225 },
+  minChars: { "5": 14, "10": 26, "15": 38, "30": 70 },
+  n8nWebhookUrl: "https://n8n.ceptall.co.kr/webhook/dear-moment-order",
+  n8nStatusUrl: "https://n8n.ceptall.co.kr/webhook/dear-moment-status",
+  statusPollMs: 5000,
+  statusTimeoutMs: 600000,
+  engine: { provider: "fal.ai", connected: true },
   storageKey: "dear_moment_orders_v1",
   maxOrders: 20
 };

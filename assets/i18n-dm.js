@@ -1,0 +1,474 @@
+/* =========================================================
+   Dear Moment — 추가 문구 (v2: 내 목소리 녹음 · 감정 대본 · 생성 진행 · 복제 요금)
+   ---------------------------------------------------------
+   i18n.js 의 STR 에 깊이 병합(deep merge)해서 기존 키를 덮어쓰거나 새 키를 더한다.
+   i18n.js 다음, app.js 앞에서 불러온다.
+   ========================================================= */
+(function (window) {
+  "use strict";
+
+  var I = window.I18N;
+  if (!I || !I.STR) return;
+
+  var EXTRA = {
+    ko: {
+      photo: {
+        note: "사진은 영상 생성(fal.ai)에만 쓰이고, 생성이 끝나면 원본은 남지 않아요. 이 브라우저에는 저장되지 않습니다."
+      },
+      voice: {
+        note: "올린·녹음한 음성은 목소리 복제와 영상 생성에만 쓰이고, 생성 후 파기됩니다.",
+        cloneFee: "내 목소리 복제 +$2.49",
+        cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +$2.49가 결제 금액에 더해져요.",
+        sizeErr: "6MB 이하 음성 파일을 올려 주세요. (60초 이내 mp3·wav·m4a 권장)",
+        durErr: "10초 이상인 음성을 올려 주세요."
+      },
+      sum: { clone: "내 목소리 복제", myVoice: "내 목소리(복제)" },
+      hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5초 / 10초 / 15초 / 30초" },
+      meta: {
+        desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 5·10·15·30초로. AI 보이스·의상·표정 커스텀.",
+        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5·10·15·30초, PayPal 1편 결제."
+      },
+      len: {
+        "5": { name: "짧은 한마디", chars: "약 25자" },
+        "10": { name: "가벼운 안부", chars: "약 50자" },
+        "15": { name: "감정 담은 인사", chars: "약 75자" },
+        "30": { name: "진심 담은 편지", chars: "약 150자" },
+        recommended: "추천",
+        custom: { name: "직접 설정한 길이" },
+        cloneNote: "내 목소리로 만들면 목소리 복제 +$2.49가 더해져요."
+      },
+      clen: { h: "직접 설정 (5~60초)", chars: "권장 약", charsUnit: "자" },
+      rec: {
+        h: "지금 바로 녹음하기",
+        sub: "마이크로 10초 이상, 60초 이내로 읽어 주세요. 목소리 결이 그대로 살아나요.",
+        start: "🎙️ 지금 바로 녹음하기",
+        stop: "■ 녹음 정지",
+        again: "다시 녹음",
+        recording: "녹음 중",
+        done: "녹음 완료 · {s}초",
+        preview: "녹음 미리듣기",
+        denied: "마이크 사용이 허용되지 않았어요. 주소창 왼쪽의 자물쇠 아이콘에서 마이크를 허용하거나, 아래에서 음성 파일을 올려 주세요.",
+        noSupport: "이 브라우저는 녹음을 지원하지 않아요. 음성 파일을 올려 주세요.",
+        fail: "녹음을 시작하지 못했어요. 잠시 후 다시 시도하거나 음성 파일을 올려 주세요.",
+        tooShort: "10초 이상 녹음해 주세요. (지금 {s}초)"
+      },
+      guide: {
+        h: "감정 담아 읽기 · 샘플 대본",
+        sub: "마음에 드는 대본을 소리 내어 읽으며 녹음해 보세요. 감정이 살아 있는 목소리가 영상에 그대로 담겨요.",
+        use: "이 대본을 대사로 넣기",
+        useDone: "대사 칸에 넣었어요.",
+        longing: { t: "그리움 · 따뜻함", s: "오랜만이야. 잘 지내고 있지? 네가 웃던 모습이 자꾸 생각나서 목소리 남겨." },
+        flutter: { t: "설렘 · 다정함", s: "오늘따라 네가 유난히 보고 싶네. 하루 끝날 때쯤 내 목소리 들으면서 푹 쉬어." },
+        cheer: { t: "밝음 · 응원", s: "정말 고생 많았어! 네가 해낼 줄 알았어. 오늘만큼은 마음껏 웃고 행복하자." },
+        teary: { t: "진심 · 뭉클함", s: "그때 미처 다 전하지 못한 말이 있었어. 정말 고마웠고, 늘 응원하고 있을게." }
+      },
+      gen: {
+        title: "영상을 만들고 있어요",
+        s1: "음성 합성",
+        s2: "영상 생성",
+        s3: "완성",
+        waiting: "보통 30초~3분 걸려요. 이 화면을 닫아도 주문 번호로 다시 확인할 수 있어요.",
+        download: "MP4 다운로드",
+        downloadHint: "영상 링크는 일정 기간 뒤 만료될 수 있어요. 받은 뒤 기기에 저장해 주세요.",
+        fail: "영상을 만들지 못했어요.",
+        netFail: "연결이 끊겨 진행 상황을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
+        timeout: "생성이 예상보다 오래 걸리고 있어요. 잠시 후 이 화면을 새로고침하면 이어서 확인할 수 있어요.",
+        retry: "다시 확인",
+        done: "영상이 완성됐어요!",
+        queued: "대기 중",
+        processing: "영상 생성 중",
+        synth: "음성 합성 중",
+        failed: "생성 실패",
+        pending: "결제 확인됨 · 제작 준비 중",
+        copyLink: "영상 링크 복사",
+        copied: "영상 링크를 복사했어요.",
+        copyFail: "링크를 복사하지 못했어요. 다운로드 버튼을 이용해 주세요.",
+        noCredit: "지금은 생성 엔진 사용량이 소진되어 영상을 만들 수 없어요. 주문 번호와 함께 운영자에게 알려 주세요."
+      },
+      script: {
+        tooLong: "{n}자까지 담을 수 있어요. 지금 {cur}자예요 — 조금만 줄여 주세요.",
+        tooShort: "이 길이에는 {n}자 이상 필요해요. 지금 {cur}자예요 — 조금만 더 적어 주세요."
+      },
+      receipt: {
+        engine: "fal.ai 엔진 연결됨 — 결제 후 자동으로 영상이 만들어져요.",
+        engineDesc: "결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요."
+      },
+      faq: {
+        a1: "결제 후 사진과 음성은 영상 생성(fal.ai)에만 쓰이고, 생성이 끝나면 원본은 파기돼요. 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
+        a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요."
+      }
+    },
+
+    en: {
+      photo: {
+        note: "Your photo is used only to generate the video (fal.ai) and isn't kept afterwards. Nothing is stored in this browser."
+      },
+      voice: {
+        note: "The audio you upload or record is used only for voice cloning and video generation, then discarded.",
+        cloneFee: "Voice cloning +$2.49",
+        cloneFeeNote: "Using your own voice adds the $2.49 voice cloning fee to the total.",
+        sizeErr: "Please upload an audio file under 6MB (mp3, wav or m4a, up to 60 seconds).",
+        durErr: "Please upload audio that is at least 10 seconds long."
+      },
+      sum: { clone: "Voice cloning", myVoice: "My voice (cloned)" },
+      hero: { note: "One photo + a few lines + AI voice · videos of 5 / 10 / 15 / 30 seconds" },
+      meta: {
+        desc: "One photo and a few lines give a voice to the face you miss. 5, 10, 15 and 30-second AI video messages with custom outfit, expression and voice.",
+        ogDesc: "AI video messages that give a voice to the face you miss. 5, 10, 15 or 30 seconds, paid per video with PayPal."
+      },
+      len: {
+        "5": { name: "A few words", chars: "about 25 chars" },
+        "10": { name: "A light hello", chars: "about 50 chars" },
+        "15": { name: "A heartfelt greeting", chars: "about 75 chars" },
+        "30": { name: "A sincere letter", chars: "about 150 chars" },
+        recommended: "Recommended",
+        custom: { name: "Custom length" },
+        cloneNote: "Using your own voice adds +$2.49 for voice cloning."
+      },
+      clen: { h: "Custom length (5–60s)", chars: "about", charsUnit: "chars" },
+      rec: {
+        h: "Record right now",
+        sub: "Read for 10 to 60 seconds with your microphone. The voice you record is what the video speaks with.",
+        start: "🎙️ Record right now",
+        stop: "■ Stop recording",
+        again: "Record again",
+        recording: "Recording",
+        done: "Recorded · {s}s",
+        preview: "Preview your recording",
+        denied: "Microphone access was blocked. Allow the mic from the lock icon in the address bar, or upload an audio file below.",
+        noSupport: "This browser can't record audio. Please upload an audio file instead.",
+        fail: "Couldn't start recording. Try again in a moment, or upload an audio file.",
+        tooShort: "Please record at least 10 seconds. ({s}s so far)"
+      },
+      guide: {
+        h: "Read with feeling · sample scripts",
+        sub: "Read a script aloud while you record. The emotion in your voice carries straight into the video.",
+        use: "Use this script",
+        useDone: "Added to your script.",
+        longing: { t: "Longing · warmth", s: "It's been a while. Are you doing okay? I keep picturing your smile, so I'm leaving you my voice." },
+        flutter: { t: "Butterflies · tenderness", s: "I miss you more than usual today. Listen to my voice at the end of the day and rest well." },
+        cheer: { t: "Bright · cheering you on", s: "You worked so hard! I knew you'd make it. Today, laugh as much as you like and be happy." },
+        teary: { t: "Sincere · tearful", s: "There was something I never got to say back then. Thank you, truly — I'll always be cheering for you." }
+      },
+      gen: {
+        title: "Making your video",
+        s1: "Voice",
+        s2: "Video",
+        s3: "Done",
+        waiting: "This usually takes 30 seconds to 3 minutes. You can come back with your order number even if you close this page.",
+        download: "Download MP4",
+        downloadHint: "The video link can expire after a while — save the file once you download it.",
+        fail: "We couldn't make the video.",
+        netFail: "The connection dropped before we could confirm progress. Please try again in a moment.",
+        timeout: "This is taking longer than expected. Reload this page in a few minutes to check again.",
+        retry: "Check again",
+        done: "Your video is ready!",
+        queued: "In queue",
+        processing: "Rendering video",
+        synth: "Synthesizing voice",
+        failed: "Generation failed",
+        pending: "Payment confirmed · getting ready",
+        copyLink: "Copy video link",
+        copied: "Video link copied.",
+        copyFail: "Couldn't copy the link. Please use the download button.",
+        noCredit: "The generation engine is out of credit right now, so the video can't be made. Please send your order number to the operator."
+      },
+      script: {
+        tooLong: "Up to {n} characters for this length. You have {cur} — please trim a little.",
+        tooShort: "This length needs at least {n} characters. You have {cur} — please add a little."
+      },
+      receipt: {
+        engine: "fal.ai engine connected — your video is made automatically after payment.",
+        engineDesc: "Once payment is done, voice synthesis and video generation run in order, and the finished video with an MP4 download button appears in this card."
+      },
+      faq: {
+        a1: "After payment, your photo and recording are used only to generate the video (fal.ai), and the originals are discarded when it's done. They are not stored in this browser.",
+        a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4."
+      }
+    },
+
+    ja: {
+      photo: {
+        note: "写真は映像生成（fal.ai）にのみ使われ、生成後に元データは残りません。このブラウザには保存されません。"
+      },
+      voice: {
+        note: "アップロード・録音した音声は声の複製と映像生成にのみ使われ、生成後に破棄されます。",
+        cloneFee: "自分の声の複製 +$2.49",
+        cloneFeeNote: "自分の声で作る場合、声の複製料金 +$2.49 が合計金額に加算されます。",
+        sizeErr: "6MB以下の音声ファイルをアップロードしてください（60秒以内のmp3・wav・m4a推奨）。",
+        durErr: "10秒以上の音声をアップロードしてください。"
+      },
+      sum: { clone: "自分の声の複製", myVoice: "自分の声（複製）" },
+      hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5秒 / 10秒 / 15秒 / 30秒" },
+      meta: {
+        desc: "写真1枚と短いセリフで、会いたい人の顔に声を吹き込みます。5・10・15・30秒のAI映像メッセージ。声・衣装・表情のカスタム。",
+        ogDesc: "会いたい人の顔に声を吹き込むAI映像メッセージ。5・10・15・30秒、PayPalで1本ずつ決済。"
+      },
+      len: {
+        "5": { name: "ひと言", chars: "約25字" },
+        "10": { name: "軽いあいさつ", chars: "約50字" },
+        "15": { name: "気持ちを込めたあいさつ", chars: "約75字" },
+        "30": { name: "真心の手紙", chars: "約150字" },
+        recommended: "おすすめ",
+        custom: { name: "直接設定した長さ" },
+        cloneNote: "自分の声を使う場合は声の複製 +$2.49 が加算されます。"
+      },
+      clen: { h: "直接設定（5〜60秒）", chars: "約", charsUnit: "字" },
+      rec: {
+        h: "今すぐ録音する",
+        sub: "マイクで10秒以上、60秒以内で読んでください。声の雰囲気がそのまま映像に残ります。",
+        start: "🎙️ 今すぐ録音する",
+        stop: "■ 録音を停止",
+        again: "録り直す",
+        recording: "録音中",
+        done: "録音完了 · {s}秒",
+        preview: "録音を試聴",
+        denied: "マイクの使用が許可されていません。アドレスバー左の鍵アイコンからマイクを許可するか、下から音声ファイルをアップロードしてください。",
+        noSupport: "このブラウザは録音に対応していません。音声ファイルをアップロードしてください。",
+        fail: "録音を開始できませんでした。少ししてから再度お試しいただくか、音声ファイルをアップロードしてください。",
+        tooShort: "10秒以上録音してください。（現在 {s}秒）"
+      },
+      guide: {
+        h: "感情を込めて読む · サンプル台本",
+        sub: "気に入った台本を声に出して読みながら録音してみてください。感情のこもった声がそのまま映像に入ります。",
+        use: "この台本をセリフに入れる",
+        useDone: "セリフ欄に入れました。",
+        longing: { t: "恋しさ · 温かさ", s: "久しぶり。元気にしてる？ 笑ってた姿が何度も浮かんで、声を残しておくね。" },
+        flutter: { t: "ときめき · 優しさ", s: "今日はいつもより会いたいな。一日の終わりに私の声を聴いて、ゆっくり休んでね。" },
+        cheer: { t: "明るく · 応援", s: "本当にお疲れさま！ できると思ってたよ。今日は思いきり笑って幸せでいよう。" },
+        teary: { t: "本気 · じんわり", s: "あのとき言えなかった言葉があるの。本当にありがとう。ずっと応援しているよ。" }
+      },
+      gen: {
+        title: "映像を作っています",
+        s1: "音声合成",
+        s2: "映像生成",
+        s3: "完成",
+        waiting: "通常30秒〜3分かかります。この画面を閉じても注文番号で確認できます。",
+        download: "MP4をダウンロード",
+        downloadHint: "映像リンクは一定期間で失効することがあります。受け取ったら端末に保存してください。",
+        fail: "映像を作成できませんでした。",
+        netFail: "通信が切れて進行状況を確認できませんでした。少ししてから再度お試しください。",
+        timeout: "生成に時間がかかっています。数分後にこの画面を再読み込みすると続きを確認できます。",
+        retry: "再確認",
+        done: "映像が完成しました！",
+        queued: "待機中",
+        processing: "映像を生成中",
+        synth: "音声を合成中",
+        failed: "生成に失敗",
+        pending: "決済確認済み · 準備中",
+        copyLink: "映像リンクをコピー",
+        copied: "映像リンクをコピーしました。",
+        copyFail: "リンクをコピーできませんでした。ダウンロードボタンをお使いください。",
+        noCredit: "現在、生成エンジンの利用枠が尽きているため映像を作成できません。注文番号を添えて運営者にご連絡ください。"
+      },
+      script: {
+        tooLong: "この長さでは{n}文字までです。現在{cur}文字 — 少し短くしてください。",
+        tooShort: "この長さには{n}文字以上必要です。現在{cur}文字 — 少し足してください。"
+      },
+      receipt: {
+        engine: "fal.ai エンジン接続済み — 決済後すぐに自動で映像を作ります。",
+        engineDesc: "決済が終わると音声合成 → 映像生成の順に進み、完成した映像とMP4ダウンロードボタンがこのカードに表示されます。"
+      },
+      faq: {
+        a1: "決済後、写真と音声は映像生成（fal.ai）にのみ使われ、生成が終わると元データは破棄されます。ブラウザの保存領域には残しません。",
+        a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。"
+      }
+    },
+
+    es: {
+      photo: {
+        note: "Tu foto solo se usa para generar el vídeo (fal.ai) y no se conserva después. No se guarda en este navegador."
+      },
+      voice: {
+        note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo, y se descarta al terminar.",
+        cloneFee: "Clonar tu voz +$2.49",
+        cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +$2.49 al total.",
+        sizeErr: "Sube un archivo de audio de menos de 6 MB (mp3, wav o m4a, hasta 60 segundos).",
+        durErr: "Sube un audio de al menos 10 segundos."
+      },
+      sum: { clone: "Clonar tu voz", myVoice: "Mi voz (clonada)" },
+      hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 / 10 / 15 / 30 segundos" },
+      meta: {
+        desc: "Una foto y unas líneas dan voz a la cara que echas de menos. Mensajes en vídeo con IA de 5, 10, 15 y 30 segundos, con ropa, expresión y voz personalizadas.",
+        ogDesc: "Mensajes en vídeo con IA que dan voz a la cara que echas de menos. 5, 10, 15 o 30 segundos, pago por vídeo con PayPal."
+      },
+      len: {
+        "5": { name: "Unas palabras", chars: "unos 25 car." },
+        "10": { name: "Un saludo ligero", chars: "unos 50 car." },
+        "15": { name: "Un saludo sentido", chars: "unos 75 car." },
+        "30": { name: "Una carta sincera", chars: "unos 150 car." },
+        recommended: "Recomendado",
+        custom: { name: "Duración personalizada" },
+        cloneNote: "Con tu propia voz se añaden +$2.49 por clonación."
+      },
+      clen: { h: "Duración personalizada (5–60 s)", chars: "aprox.", charsUnit: "car." },
+      rec: {
+        h: "Grabar ahora mismo",
+        sub: "Lee entre 10 y 60 segundos con el micrófono. Tu voz es la que hablará en el vídeo.",
+        start: "🎙️ Grabar ahora mismo",
+        stop: "■ Detener grabación",
+        again: "Grabar de nuevo",
+        recording: "Grabando",
+        done: "Grabado · {s} s",
+        preview: "Escuchar la grabación",
+        denied: "El micrófono está bloqueado. Permítelo desde el candado de la barra de direcciones o sube un archivo de audio abajo.",
+        noSupport: "Este navegador no puede grabar audio. Sube un archivo de audio.",
+        fail: "No se pudo iniciar la grabación. Inténtalo de nuevo en un momento o sube un archivo de audio.",
+        tooShort: "Graba al menos 10 segundos. ({s} s hasta ahora)"
+      },
+      guide: {
+        h: "Leer con emoción · guiones de ejemplo",
+        sub: "Lee un guion en voz alta mientras grabas. La emoción de tu voz pasa tal cual al vídeo.",
+        use: "Usar este guion",
+        useDone: "Añadido a tu guion.",
+        longing: { t: "Nostalgia · calidez", s: "Cuánto tiempo sin verte. ¿Estás bien? Me acuerdo de tu sonrisa, así que te dejo mi voz." },
+        flutter: { t: "Ilusión · ternura", s: "Hoy te echo de menos más que nunca. Escucha mi voz al final del día y descansa." },
+        cheer: { t: "Alegría · ánimo", s: "¡Te esforzaste muchísimo! Sabía que lo lograrías. Hoy ríe todo lo que quieras y sé feliz." },
+        teary: { t: "Sinceridad · emoción", s: "Hubo algo que no pude decirte entonces. Gracias de verdad; siempre estaré animándote." }
+      },
+      gen: {
+        title: "Creando tu vídeo",
+        s1: "Voz",
+        s2: "Vídeo",
+        s3: "Listo",
+        waiting: "Suele tardar entre 30 segundos y 3 minutos. Puedes volver con tu número de pedido aunque cierres esta página.",
+        download: "Descargar MP4",
+        downloadHint: "El enlace del vídeo puede caducar con el tiempo: guarda el archivo al descargarlo.",
+        fail: "No pudimos crear el vídeo.",
+        netFail: "Se cortó la conexión antes de confirmar el progreso. Inténtalo de nuevo en un momento.",
+        timeout: "Está tardando más de lo esperado. Recarga esta página en unos minutos para ver el estado.",
+        retry: "Comprobar de nuevo",
+        done: "¡Tu vídeo está listo!",
+        queued: "En cola",
+        processing: "Generando vídeo",
+        synth: "Sintetizando voz",
+        failed: "Error de generación",
+        pending: "Pago confirmado · preparando",
+        copyLink: "Copiar enlace del vídeo",
+        copied: "Enlace del vídeo copiado.",
+        copyFail: "No se pudo copiar el enlace. Usa el botón de descarga.",
+        noCredit: "El motor de generación no tiene saldo ahora mismo, así que el vídeo no se puede crear. Envía tu número de pedido al operador."
+      },
+      script: {
+        tooLong: "Hasta {n} caracteres para esta duración. Tienes {cur}: recorta un poco.",
+        tooShort: "Esta duración necesita al menos {n} caracteres. Tienes {cur}: añade un poco."
+      },
+      receipt: {
+        engine: "Motor fal.ai conectado: el vídeo se crea automáticamente tras el pago.",
+        engineDesc: "Al terminar el pago se ejecutan en orden la síntesis de voz y la generación del vídeo, y el vídeo final con botón de descarga MP4 aparece en esta tarjeta."
+      },
+      faq: {
+        a1: "Tras el pago, tu foto y tu grabación se usan solo para generar el vídeo (fal.ai) y los originales se descartan al terminar. No se guardan en este navegador.",
+        a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4."
+      }
+    },
+
+    zh: {
+      photo: {
+        note: "照片仅用于生成视频（fal.ai），生成结束后不会保留，也不会保存在此浏览器中。"
+      },
+      voice: {
+        note: "上传或录制的音频仅用于声音克隆和视频生成，生成后即销毁。",
+        cloneFee: "克隆我的声音 +$2.49",
+        cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +$2.49。",
+        sizeErr: "请上传 6MB 以下的音频文件（建议 60 秒内的 mp3、wav、m4a）。",
+        durErr: "请上传 10 秒以上的音频。"
+      },
+      sum: { clone: "克隆我的声音", myVoice: "我的声音（克隆）" },
+      hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5 / 10 / 15 / 30 秒" },
+      meta: {
+        desc: "一张照片和一段短台词，为想念的脸庞配上声音。5、10、15、30 秒的 AI 视频信息，可定制服装、表情与声音。",
+        ogDesc: "为想念的脸庞配上声音的 AI 视频信息。5、10、15 或 30 秒，PayPal 按条支付。"
+      },
+      len: {
+        "5": { name: "简短一句话", chars: "约 25 字" },
+        "10": { name: "轻松问候", chars: "约 50 字" },
+        "15": { name: "带感情的问候", chars: "约 75 字" },
+        "30": { name: "真心书信", chars: "约 150 字" },
+        recommended: "推荐",
+        custom: { name: "自定义时长" },
+        cloneNote: "使用你自己的声音会加收 +$2.49 的声音克隆费。"
+      },
+      clen: { h: "自定义时长（5~60 秒）", chars: "约", charsUnit: "字" },
+      rec: {
+        h: "立即录音",
+        sub: "用麦克风朗读 10~60 秒，你的声音会直接用在视频里。",
+        start: "🎙️ 立即录音",
+        stop: "■ 停止录音",
+        again: "重新录音",
+        recording: "录音中",
+        done: "录音完成 · {s} 秒",
+        preview: "试听录音",
+        denied: "麦克风权限被拒绝。请在地址栏左侧的锁形图标中允许麦克风，或在下方上传音频文件。",
+        noSupport: "此浏览器不支持录音，请上传音频文件。",
+        fail: "无法开始录音。请稍后重试，或上传音频文件。",
+        tooShort: "请录制 10 秒以上。（当前 {s} 秒）"
+      },
+      guide: {
+        h: "带感情朗读 · 示例台词",
+        sub: "一边朗读喜欢的台词一边录音吧。你声音里的感情会原样留在视频里。",
+        use: "把这段台词填入",
+        useDone: "已填入台词框。",
+        longing: { t: "思念 · 温暖", s: "好久不见，你过得好吗？总想起你笑起来的样子，所以留下我的声音。" },
+        flutter: { t: "心动 · 温柔", s: "今天格外想你。一天结束时听着我的声音好好休息吧。" },
+        cheer: { t: "明亮 · 加油", s: "你真的辛苦了！我就知道你能做到。今天就尽情地笑、好好幸福吧。" },
+        teary: { t: "真心 · 动容", s: "那时候有些话没来得及说。真的很感谢你，我会一直为你加油。" }
+      },
+      gen: {
+        title: "正在制作视频",
+        s1: "语音合成",
+        s2: "视频生成",
+        s3: "完成",
+        waiting: "通常需要 30 秒到 3 分钟。即使关闭此页面，也可以用订单号再次查看。",
+        download: "下载 MP4",
+        downloadHint: "视频链接可能在一段时间后失效，下载后请保存到设备。",
+        fail: "视频生成失败。",
+        netFail: "连接中断，未能确认进度。请稍后再试。",
+        timeout: "生成时间比预期更长。几分钟后刷新本页面即可继续查看。",
+        retry: "重新查看",
+        done: "视频已完成！",
+        queued: "排队中",
+        processing: "正在生成视频",
+        synth: "正在合成语音",
+        failed: "生成失败",
+        pending: "已确认付款 · 正在准备",
+        copyLink: "复制视频链接",
+        copied: "已复制视频链接。",
+        copyFail: "无法复制链接，请使用下载按钮。",
+        noCredit: "生成引擎的使用额度已用完，暂时无法生成视频。请把订单号告知运营者。"
+      },
+      script: {
+        tooLong: "该时长最多 {n} 字。现在是 {cur} 字，请稍微精简。",
+        tooShort: "该时长至少需要 {n} 字。现在是 {cur} 字，请再补充一些。"
+      },
+      receipt: {
+        engine: "fal.ai 引擎已连接 —— 付款后自动开始生成视频。",
+        engineDesc: "付款完成后会依次进行语音合成和视频生成，完成的视频和 MP4 下载按钮会显示在这张卡片上。"
+      },
+      faq: {
+        a1: "付款后，照片和录音只用于生成视频（fal.ai），生成完成后原始文件会被销毁，不会保存在此浏览器中。",
+        a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。"
+      }
+    }
+  };
+
+  function merge(dst, src) {
+    for (var k in src) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      var v = src[k];
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        if (!dst[k] || typeof dst[k] !== "object" || Array.isArray(dst[k])) dst[k] = {};
+        merge(dst[k], v);
+      } else {
+        dst[k] = v;
+      }
+    }
+    return dst;
+  }
+
+  ["ko", "en", "ja", "es", "zh"].forEach(function (l) {
+    if (I.STR[l]) merge(I.STR[l], EXTRA[l] || EXTRA.en);
+  });
+
+  try { I.apply(); } catch (e) {}
+})(window);

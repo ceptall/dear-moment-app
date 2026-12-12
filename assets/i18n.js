@@ -1202,6 +1202,7 @@
 
   window.I18N = {
     langs: LANGS,
+    STR: STR,
     get lang() { return lang; },
     detect: detect,
     t: t,

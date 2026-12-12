@@ -21,33 +21,70 @@
     outfit: "original",
     customOutfit: "",
     expr: "warm",
-    voice: { tab: "ai", preset: "warmMale", file: null },
+    voice: { tab: "ai", preset: "warmMale", file: null, dataUrl: "", seconds: 0, source: "" },
     script: "",
-    len: "30",
+    len: "15",
     consent: false,
     orders: [],
     lastOrder: null,
     demoOpen: false,
     playing: false,
-    capIndex: 0
+    capIndex: 0,
+    job: null,
+    guide: ""
   };
 
+  function basePrice(len) {
+    var c = CFG.custom || {};
+    var per = isFinite(parseFloat(c.perSec)) ? parseFloat(c.perSec) : 0.2;
+    var base = isFinite(parseFloat(c.base)) ? parseFloat(c.base) : 0.99;
+    var sec = Number(len) || 0;
+    return +(sec * per + base).toFixed(2);
+  }
+  function cloneAddon() {
+    if (state.voice.tab !== "mine") return 0;
+    var a = parseFloat(CFG.cloneAddon);
+    return isFinite(a) ? a : 0;
+  }
   function price(len) {
-    var p = (CFG.prices || {})[String(len)];
-    return p || "0.00";
+    return priceWithAddon(len);
   }
   function priceText(len) {
-    var p = (CFG.priceText || {})[String(len)];
-    return p || ("$" + price(len));
+    return "$" + priceWithAddon(len);
+  }
+  function priceWithAddon(len) {
+    return (basePrice(len) + cloneAddon()).toFixed(2);
   }
   function recoChars(len) {
-    var r = (CFG.recommendedChars || {})[String(len)];
-    return r || 150;
+    var exact = (CFG.recommendedChars || {})[String(len)];
+    var sec = Number(len) || 0;
+    if (exact) return exact;
+    return Math.max(5, Math.round(sec * 5));
+  }
+  function maxChars(len) {
+    var exact = (CFG.maxChars || {})[String(len)];
+    var sec = Number(len) || 0;
+    if (exact) return exact;
+    return Math.max(10, Math.round(sec * 7.5));
+  }
+  function minChars(len) {
+    var exact = (CFG.minChars || {})[String(len)];
+    var sec = Number(len) || 0;
+    if (exact) return exact;
+    return Math.max(8, Math.round(sec * 3));
+  }
+  function clampSec(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = 15;
+    var lo = (CFG.custom || {}).min || 5;
+    var hi = (CFG.custom || {}).max || 60;
+    return Math.min(hi, Math.max(lo, n));
   }
   function modeName(m) { return T("mode." + (m || state.mode) + ".name"); }
   function lengthLabel(len) {
     var l = String(len || state.len);
-    return l + T("unit.sec") + " · " + T("len." + l + ".name");
+    var nm = T("len." + l + ".name") || T("len.custom.name");
+    return l + T("unit.sec") + " · " + nm;
   }
   function photoLabel() {
     if (!state.photo) return T("sum.photoNone");
@@ -120,6 +157,14 @@
     $("#sum-price").textContent = priceText(state.len);
     var amt = $("#pp-amount");
     if (amt) amt.textContent = priceText(state.len);
+    var cr = $("#sum-clone-row");
+    if (cr) cr.hidden = state.voice.tab !== "mine";
+    $$("#len-grid .len").forEach(function (b) {
+      var p = b.querySelector(".l-price");
+      if (!p) return;
+      var sec = b.getAttribute("data-len");
+      p.textContent = "$" + (basePrice(sec) + cloneAddon()).toFixed(2);
+    });
   }
 
   function renderAll() {
@@ -275,29 +320,84 @@
     var err = $("#voice-err");
     err.textContent = "";
     if (!file) return;
-    if (!/\.(mp3|wav|m4a)$/i.test(file.name) && !/^audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|m4a)$/i.test(file.type)) {
+    if (!/\.(mp3|wav|m4a|ogg)$/i.test(file.name) && !/^audio\//i.test(file.type || "")) {
       err.textContent = T("voice.typeErr");
       return;
     }
-    if (file.size > 20 * 1024 * 1024) {
+    if (file.size > 6 * 1024 * 1024) {
       err.textContent = T("voice.sizeErr");
       return;
     }
-    state.voice.file = { name: file.name, size: file.size };
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || "");
+      measureAudio(dataUrl, function (sec) {
+        if (sec && sec < 9.5) {
+          err.textContent = T("voice.durErr");
+          state.voice.file = null;
+          state.voice.dataUrl = "";
+          setName("");
+          renderSummary();
+          return;
+        }
+        acceptVoice({ name: file.name, dataUrl: dataUrl, seconds: sec, source: "upload" });
+      });
+    };
+    reader.onerror = function () { err.textContent = T("voice.typeErr"); };
+    reader.readAsDataURL(file);
+  }
+
+  function measureAudio(src, cb) {
+    try {
+      var a = new Audio();
+      a.preload = "metadata";
+      a.onloadedmetadata = function () { cb(isFinite(a.duration) ? a.duration : 0); };
+      a.onerror = function () { cb(0); };
+      a.src = src;
+    } catch (e) { cb(0); }
+  }
+
+  function setName(txt) {
     var el = $("#voice-name");
+    if (!el) return;
+    if (!txt) { el.hidden = true; el.textContent = ""; return; }
     el.hidden = false;
-    el.textContent = file.name;
+    el.textContent = txt;
+  }
+
+  function acceptVoice(v) {
+    state.voice.file = { name: v.name, size: v.size || 0, seconds: v.seconds || 0 };
+    state.voice.dataUrl = v.dataUrl || "";
+    state.voice.seconds = v.seconds || 0;
+    state.voice.source = v.source || "upload";
+    setName((v.name || T("sum.myVoice")) + (state.voice.seconds ? " · " + Math.round(state.voice.seconds) + T("unit.sec") : ""));
+    var err = $("#voice-err");
+    if (err) err.textContent = "";
     renderSummary();
+    renderGate();
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
   }
 
   /* ---------- 길이 ---------- */
   function setLength(l) {
-    state.len = String(l);
+    var sec = clampSec(l);
+    state.len = String(sec);
+    var isPreset = ["5", "10", "15", "30"].indexOf(state.len) >= 0;
     $$("#len-grid .len").forEach(function (b) {
       var on = b.getAttribute("data-len") === state.len;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    var wrap = $("#custom-len");
+    if (wrap) wrap.classList.toggle("is-on", !isPreset);
+    var rng = $("#clen-range");
+    if (rng && String(rng.value) !== state.len) rng.value = state.len;
+    var num = $("#clen-num");
+    if (num && String(num.value) !== state.len) num.value = state.len;
+    var cp = $("#clen-price");
+    if (cp) cp.textContent = priceText(state.len);
+    var cc = $("#clen-chars");
+    if (cc) cc.textContent = String(recoChars(state.len));
     renderSummary();
     renderCounter();
     renderPlayerLabels();
@@ -374,7 +474,7 @@
   }
 
   function validate() {
-    fieldError("#photo-err"); fieldError("#script-err"); fieldError("#voice-err");
+    fieldError("#photo-err"); fieldError("#script-err"); fieldError("#voice-err"); fieldError("#rec-err");
     var ok = true;
     var first = null;
     if (!state.photoSrc) {
@@ -382,13 +482,24 @@
       first = first || $("#step-photo");
       ok = false;
     }
-    if (state.voice.tab === "mine" && !state.voice.file) {
+    if (state.voice.tab === "mine" && (!state.voice.file || !state.voice.dataUrl)) {
       fieldError("#voice-err", T("voice.req"));
       first = first || $("#step-voice");
       ok = false;
     }
-    if (!charCount(state.script)) {
+    var n = charCount(state.script);
+    var max = maxChars(state.len);
+    var min = minChars(state.len);
+    if (!n) {
       fieldError("#script-err", T("script.req"));
+      first = first || $("#step-script");
+      ok = false;
+    } else if (n > max) {
+      fieldError("#script-err", T("script.tooLong", { n: max, cur: n }));
+      first = first || $("#step-script");
+      ok = false;
+    } else if (n < min) {
+      fieldError("#script-err", T("script.tooShort", { n: min, cur: n }));
       first = first || $("#step-script");
       ok = false;
     }
@@ -471,13 +582,7 @@
               saveOrder(order);
               showReceipt(order);
               payNote("ok", T("pay.done"));
-              sendWebhook(order, {
-                outfit: state.outfit,
-                outfitCustom: state.outfit === "custom" ? state.customOutfit : "",
-                expression: state.expr,
-                voice: state.voice.tab === "mine" ? "custom-sample" : state.voice.preset,
-                script: state.script
-              });
+              startGeneration(order);
             }).catch(function () {
               payNote("err", T("pay.captureFail"));
             });
@@ -526,10 +631,10 @@
     state.lastOrder = order;
   }
 
-  function sendWebhook(order, extra) {
-    var url = (CFG.n8nWebhookUrl || "").trim();
-    if (!url) { setWebhook("skip"); return; }
-    var payload = {
+  /* ---------- 생성 요청 · 진행률 · 결과 ---------- */
+  function buildPayload(order) {
+    var isMine = state.voice.tab === "mine";
+    return {
       type: "dear_moment.order",
       orderId: order.orderId,
       captureId: order.captureId,
@@ -537,26 +642,198 @@
       amount: order.amount,
       currency: order.currency,
       lengthSec: order.lengthSec,
+      durationSec: order.lengthSec,
       mode: order.mode,
-      outfit: extra.outfit,
-      outfitCustom: extra.outfitCustom,
-      expression: extra.expression,
-      voice: extra.voice,
-      script: extra.script,
+      outfit: state.outfit,
+      outfitCustom: state.outfit === "custom" ? state.customOutfit : "",
+      expression: state.expr,
+      voiceMode: isMine ? (state.voice.source === "record" ? "record" : "upload") : "preset",
+      voicePreset: state.voice.preset,
+      script: state.script,
       lang: I.lang,
+      imageDataUrl: state.photoSrc,
+      audioDataUrl: isMine ? (state.voice.dataUrl || "") : "",
       engine: (CFG.engine && CFG.engine.provider) || "fal.ai",
       engineConnected: !!(CFG.engine && CFG.engine.connected),
       createdAt: order.at
     };
-    try {
-      fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then(function (r) { setWebhook(r && r.ok ? "sent" : "fail"); })
-        .catch(function () { setWebhook("fail"); });
-    } catch (e) { setWebhook("fail"); }
   }
+
+  function saveJobToOrder(job, videoUrl) {
+    if (!job) return;
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i].orderId === job.orderId) {
+        state.orders[i].jobId = job.jobId;
+        if (videoUrl) {
+          state.orders[i].videoUrl = videoUrl;
+          state.orders[i].videoAt = new Date().toISOString();
+        }
+      }
+    }
+    try {
+      window.localStorage.setItem(CFG.storageKey || "dear_moment_orders_v1", JSON.stringify(state.orders));
+    } catch (e) {}
+  }
+
+  function genEl(id) { return $("#" + id); }
+  function setGenBar(pct) {
+    var b = genEl("gen-bar"), t = genEl("gen-pct");
+    if (b) b.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    if (t) t.textContent = Math.round(pct) + "%";
+  }
+  function setGenErr(msg) { var e = genEl("gen-err"); if (e) e.textContent = msg || ""; }
+  function setGenNote(msg) { var n = genEl("gen-note"); if (n) n.textContent = msg || T("gen.waiting"); }
+  function genStage(stage) {
+    var p = genEl("gen-panel"); if (p) p.hidden = false;
+    var ttl = genEl("gen-title");
+    var s = [genEl("gen-s1"), genEl("gen-s2"), genEl("gen-s3")];
+    for (var i = 0; i < 3; i++) {
+      if (!s[i]) continue;
+      s[i].className = (i + 1 < stage) ? "is-done" : (i + 1 === stage ? "is-on" : "");
+    }
+    if (ttl) ttl.textContent = stage >= 3 ? T("gen.done") : (stage === 2 ? T("gen.processing") : T("gen.synth"));
+    if (stage === 1) setGenBar(12);
+    if (stage === 2) setGenBar(45);
+    if (stage === 3) setGenBar(100);
+  }
+  function genReset() {
+    var p = genEl("gen-panel"); if (p) p.hidden = false;
+    var r = genEl("gen-result"); if (r) r.hidden = true;
+    var v = genEl("gen-video");
+    if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); if (v.load) { try { v.load(); } catch (e) {} } }
+    var rw = genEl("gen-retry-wrap"); if (rw) rw.hidden = true;
+    setGenErr("");
+    setGenNote(T("gen.waiting"));
+    setGenBar(0);
+  }
+  function genFail(msg, detail) {
+    var ttl = genEl("gen-title"); if (ttl) ttl.textContent = T("gen.failed");
+    setGenErr(msg || T("gen.fail"));
+    setGenNote("");
+    var rw = genEl("gen-retry-wrap"); if (rw) rw.hidden = false;
+    if (detail) { try { console.warn("dear-moment engine:", detail); } catch (e) {} }
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+  function engineMessage(d) {
+    var s = JSON.stringify(d || {}).toLowerCase();
+    if (s.indexOf("balance") >= 0 || s.indexOf("credit") >= 0 || s.indexOf("quota") >= 0) return T("gen.noCredit");
+    return T("gen.fail");
+  }
+  function onJobDone(videoUrl) {
+    genStage(3);
+    setGenErr("");
+    setGenNote(T("gen.downloadHint"));
+    var r = genEl("gen-result"); if (r) r.hidden = false;
+    var v = genEl("gen-video"); if (v) v.src = videoUrl;
+    var a = genEl("gen-dl");
+    if (a) {
+      a.href = videoUrl;
+      a.setAttribute("download", "dear-moment-" + ((state.job && state.job.orderId) || "video") + ".mp4");
+    }
+    if (state.job) {
+      state.job.videoUrl = videoUrl;
+      saveJobToOrder(state.job, videoUrl);
+    }
+    if (state.lastOrder) state.lastOrder.videoUrl = videoUrl;
+    renderOrders();
+    try { if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  function startGeneration(order) {
+    var url = (CFG.n8nWebhookUrl || "").trim();
+    genReset();
+    if (!url) { genFail(T("receipt.webhookSkip")); return; }
+    genStage(1);
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 180000);
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildPayload(order)),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = {};
+        try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = {}; }
+        return { ok: r.ok, data: j };
+      });
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      var d = (res && res.data) || {};
+      if (d.ok === true && d.jobId) {
+        state.job = { jobId: d.jobId, orderId: order.orderId, startedAt: Date.now(), videoUrl: "", stage: "video" };
+        setWebhook("sent");
+        saveJobToOrder(state.job);
+        genStage(2);
+        pollJob(0);
+        return;
+      }
+      setWebhook("fail");
+      genFail(engineMessage(d), d);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      setWebhook("fail");
+      genFail(T("gen.netFail"));
+    });
+  }
+
+  function pollJob(attempt) {
+    var job = state.job;
+    if (!job || !job.jobId) return;
+    var base = (CFG.n8nStatusUrl || "").trim();
+    if (!base) return;
+    var url = base + (base.indexOf("?") >= 0 ? "&" : "?") + "jobId=" + encodeURIComponent(job.jobId);
+    fetch(url, { method: "GET" })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        d = d || {};
+        if (d.status === "completed" && d.videoUrl) { onJobDone(d.videoUrl); return; }
+        if (d.status === "failed") { genFail(T("gen.failed"), d); return; }
+        if (Date.now() - job.startedAt > (CFG.statusTimeoutMs || 600000)) { genFail(T("gen.timeout"), d); return; }
+        var pct = 45 + Math.min(45, attempt * 3);
+        setGenBar(pct);
+        if (d.status === "queued") setGenNote(T("gen.waiting"));
+        setTimeout(function () { pollJob(attempt + 1); }, CFG.statusPollMs || 5000);
+      })
+      .catch(function () {
+        if (Date.now() - job.startedAt > (CFG.statusTimeoutMs || 600000)) { genFail(T("gen.timeout")); return; }
+        setTimeout(function () { pollJob(attempt + 1); }, Math.min(15000, (CFG.statusPollMs || 5000) * 2));
+      });
+  }
+
+  function downloadVideo(e) {
+    var url = (state.job && state.job.videoUrl) || (state.lastOrder && state.lastOrder.videoUrl) || "";
+    if (!url) return;
+    if (e) e.preventDefault();
+    var name = "dear-moment-" + ((state.job && state.job.orderId) || (state.lastOrder && state.lastOrder.orderId) || "video") + ".mp4";
+    fetch(url, { mode: "cors" }).then(function (r) { return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b);
+      var a = document.createElement("a");
+      a.href = u;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 5000);
+    }).catch(function () {
+      try { window.open(url, "_blank", "noopener"); } catch (err) {}
+    });
+  }
+
+  function copyVideoLink() {
+    var url = (state.job && state.job.videoUrl) || (state.lastOrder && state.lastOrder.videoUrl) || "";
+    if (!url) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { payNote("ok", T("gen.copied")); }, function () { payNote("err", T("gen.copyFail")); });
+        return;
+      }
+    } catch (e) {}
+    payNote("err", T("gen.copyFail"));
+  }
+
   function setWebhook(st) {
     if (state.lastOrder) state.lastOrder.webhook = st;
     var msg = st === "sent" ? T("receipt.webhookSent") : st === "fail" ? T("receipt.webhookFail") : T("receipt.webhookSkip");
@@ -600,8 +877,12 @@
     ul.innerHTML = state.orders.map(function (o) {
       var mode = T("mode." + (o.mode || "mourn") + ".name");
       var line = T("orders.item", { len: o.lengthSec, mode: mode, price: "$" + o.amount });
+      var play = o.videoUrl
+        ? '<a class="o-play" href="' + esc(o.videoUrl) + '" target="_blank" rel="noopener" aria-label="MP4">▶</a>'
+        : "";
       return '<li><span class="o-len">' + esc(o.lengthSec) + "<small>" + esc(T("unit.sec")) + "</small></span>" +
         '<span class="o-body"><b>' + esc(mode) + "</b><span>" + esc(line) + " · " + esc(I.dateLabel(o.at)) + "</span></span>" +
+        play +
         '<span class="o-amt">$' + esc(o.amount) + "</span></li>";
     }).join("");
     var empty = $("#orders-empty");
@@ -699,6 +980,204 @@
     state.demoOpen = false;
     $("#demo-card").hidden = true;
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  /* ---------- 내 목소리 녹음 ---------- */
+  var rec = { mr: null, stream: null, chunks: [], timer: null, sec: 0 };
+
+  function recErr(msg) {
+    var e = $("#rec-err");
+    if (e) e.textContent = msg || "";
+  }
+  function fmtSec(n) {
+    var s = Math.max(0, Math.round(n));
+    return (s < 60 ? "00:" : "01:") + (s % 60 < 10 ? "0" : "") + (s % 60);
+  }
+  function micOk() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+  function pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var list = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < list.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+    }
+    return "";
+  }
+  function recUI(mode) {
+    var start = $("#rec-start"), stop = $("#rec-stop"), again = $("#rec-again"), live = $("#rec-live");
+    if (start) start.hidden = mode === "recording";
+    if (stop) stop.hidden = mode !== "recording";
+    if (again) again.hidden = !(mode === "ready" || mode === "stopped");
+    if (live) live.hidden = mode !== "recording";
+  }
+  function showRecAudio(url) {
+    var a = $("#rec-audio");
+    if (!a || !url) return;
+    a.src = url;
+    a.hidden = false;
+  }
+  function startRec() {
+    recErr("");
+    if (!micOk()) { recErr(T("rec.noSupport")); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      rec.stream = stream;
+      var mr;
+      var mime = pickMime();
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { recErr(T("rec.fail")); return; } }
+      rec.mr = mr;
+      rec.chunks = [];
+      rec.sec = 0;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      mr.onstop = finishRec;
+      try { mr.start(250); } catch (e) { recErr(T("rec.fail")); return; }
+      rec.timer = setInterval(tickRec, 1000);
+      tickRec();
+      recUI("recording");
+      if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+    }).catch(function (err) {
+      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError" || err.name === "PermissionDeniedError");
+      recErr(denied ? T("rec.denied") : T("rec.fail"));
+    });
+  }
+  function tickRec() {
+    rec.sec += 1;
+    var t = $("#rec-time");
+    if (t) t.textContent = fmtSec(rec.sec);
+    if (rec.sec >= 60) stopRec();
+  }
+  function stopRec() {
+    if (rec.timer) { clearInterval(rec.timer); rec.timer = null; }
+    var mr = rec.mr;
+    if (mr && mr.state !== "inactive") { try { mr.stop(); } catch (e) {} }
+    recUI("stopped");
+  }
+  function finishRec() {
+    try { if (rec.stream) rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    rec.stream = null;
+    rec.mr = null;
+    var blob = new Blob(rec.chunks, { type: (rec.chunks[0] && rec.chunks[0].type) || "audio/webm" });
+    rec.chunks = [];
+    var sec = rec.sec;
+    if (!blob.size) { recErr(T("rec.fail")); return; }
+    decodeToWav(blob).then(function (res) {
+      if (!res || !res.dataUrl) { recErr(T("rec.fail")); recUI("ready"); return; }
+      var dur = res.seconds || sec;
+      showRecAudio(res.dataUrl);
+      if (dur < 9.5) {
+        recErr(T("rec.tooShort", { s: Math.round(dur) }));
+        recUI("ready");
+        return;
+      }
+      recErr("");
+      acceptVoice({ name: "recording.wav", dataUrl: res.dataUrl, seconds: dur, source: "record" });
+      recUI("ready");
+    }).catch(function () { recErr(T("rec.fail")); recUI("ready"); });
+  }
+  function mixToMono(buf) {
+    var n = buf.length, chs = buf.numberOfChannels || 1;
+    var out = new Float32Array(n);
+    for (var c = 0; c < chs; c++) {
+      var d = buf.getChannelData(c);
+      for (var i = 0; i < n; i++) out[i] += d[i] / chs;
+    }
+    return out;
+  }
+  function resampleTo(data, from, to) {
+    if (!from || from === to) return data;
+    var ratio = to / from;
+    var len = Math.max(1, Math.round(data.length * ratio));
+    var out = new Float32Array(len);
+    for (var i = 0; i < len; i++) {
+      var pos = i / ratio;
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(data.length - 1, i0 + 1);
+      var f = pos - i0;
+      out[i] = (data[i0] || 0) * (1 - f) + (data[i1] || 0) * f;
+    }
+    return out;
+  }
+  function abToBase64(buf) {
+    var bytes = new Uint8Array(buf), bin = "", step = 0x8000;
+    for (var i = 0; i < bytes.length; i += step) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    }
+    return window.btoa(bin);
+  }
+  function toWavDataUrl(data, rate) {
+    var n = data.length;
+    var buf = new ArrayBuffer(44 + n * 2);
+    var view = new DataView(buf);
+    var put = function (off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    put(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); put(8, "WAVE");
+    put(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    put(36, "data"); view.setUint32(40, n * 2, true);
+    var off = 44;
+    for (var i = 0; i < n; i++, off += 2) {
+      var s = Math.max(-1, Math.min(1, data[i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return "data:audio/wav;base64," + abToBase64(buf);
+  }
+  function decodeToWav(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { reject(new Error("no-audio-context")); return; }
+        var ctx = new AC();
+        var done = function () { try { ctx.close(); } catch (e) {} };
+        try {
+          ctx.decodeAudioData(fr.result.slice(0), function (buf) {
+            try {
+              var mono = mixToMono(buf);
+              var res = resampleTo(mono, buf.sampleRate, 16000);
+              resolve({ dataUrl: toWavDataUrl(res, 16000), seconds: buf.duration });
+            } catch (e) { reject(e); }
+            done();
+          }, function (e) { reject(e); done(); });
+        } catch (e) { reject(e); done(); }
+      };
+      fr.onerror = function () { reject(new Error("read-fail")); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+
+  /* ---------- 감정 샘플 대본 ---------- */
+  function selectGuide(k) {
+    state.guide = k;
+    $$("#guide-list .guide").forEach(function (b) {
+      var on = b.getAttribute("data-guide") === k;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function useGuide() {
+    if (!state.guide) return;
+    var txt = T("guide." + state.guide + ".s");
+    if (!txt) return;
+    state.script = txt;
+    var ta = $("#script");
+    if (ta) ta.value = txt;
+    var se = $("#script-err"); if (se) se.textContent = "";
+    var ok = $("#guide-ok");
+    if (ok) { ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 2600); }
+    renderCounter();
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  /* ---------- 이어서 확인 ---------- */
+  function maybeResume() {
+    var o = state.orders[0];
+    if (!o || !o.jobId || o.videoUrl) return;
+    if (Date.now() - new Date(o.at).getTime() > 6 * 3600 * 1000) return;
+    state.lastOrder = o;
+    showReceipt(o);
+    state.job = { jobId: o.jobId, orderId: o.orderId, startedAt: Date.now() - 30000, videoUrl: "" };
+    genStage(2);
+    pollJob(0);
   }
 
   /* ---------- 바인딩 ---------- */
@@ -819,6 +1298,48 @@
     $("#demo-close").addEventListener("click", closeDemo);
     $("#demo-card").addEventListener("mouseenter", function () { if (state.playing) return; });
 
+    // 내 목소리 녹음
+    $("#rec-start").addEventListener("click", function () { startRec(); });
+    $("#rec-stop").addEventListener("click", function () { stopRec(); });
+    $("#rec-again").addEventListener("click", function () {
+      recErr("");
+      var a = $("#rec-audio"); if (a) { a.hidden = true; a.removeAttribute("src"); }
+      startRec();
+    });
+
+    // 감정 샘플 대본
+    $$("#guide-list .guide").forEach(function (b) {
+      b.addEventListener("click", function () { selectGuide(b.getAttribute("data-guide")); });
+    });
+    $("#guide-use").addEventListener("click", useGuide);
+
+    // 직접 설정(초) 슬라이더 · 숫자 입력
+    var rng = $("#clen-range");
+    if (rng) rng.addEventListener("input", function (e) { setLength(e.target.value); });
+    var num = $("#clen-num");
+    if (num) {
+      num.addEventListener("input", function (e) {
+        var v = e.target.value;
+        if (v === "") return;
+        setLength(v);
+      });
+      num.addEventListener("blur", function (e) {
+        var v = clampSec(e.target.value);
+        e.target.value = v;
+        setLength(v);
+      });
+    }
+
+    // 결과물 · 다시 확인
+    var gr = $("#gen-retry");
+    if (gr) gr.addEventListener("click", function () {
+      if (state.job && state.job.jobId) { setGenErr(""); genStage(2); pollJob(0); }
+    });
+    var gd = $("#gen-dl");
+    if (gd) gd.addEventListener("click", downloadVideo);
+    var gc = $("#gen-copy");
+    if (gc) gc.addEventListener("click", copyVideoLink);
+
     // 언어
     I.onChange(function () {
       renderAll();
@@ -848,6 +1369,7 @@
       state.lastOrder = null;
     }
     mountPayPal();
+    maybeResume();
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {
         try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
