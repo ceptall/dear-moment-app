@@ -9,6 +9,8 @@
   "use strict";
 
   var I = window.I18N;
+  /* ?test=pay 로만 열리는 결제 검증 모드($0.10) */
+  var TEST = /(?:^|[?&])test=pay(?:&|=|$)/.test(String(window.location.search || ""));
   var CFG = window.DEAR_MOMENT_CONFIG || {};
   var T = function (k, v) { return I.t(k, v); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -21,6 +23,7 @@
     outfit: "original",
     customOutfit: "",
     expr: "warm",
+    exprCustom: "",
     voice: { tab: "ai", preset: "softFemale", file: null, dataUrl: "", seconds: 0, source: "" },
     script: "",
     len: "15",
@@ -35,11 +38,12 @@
   };
 
   function basePrice(len) {
-    var c = CFG.custom || {};
-    var per = isFinite(parseFloat(c.perSec)) ? parseFloat(c.perSec) : 0.2;
-    var base = isFinite(parseFloat(c.base)) ? parseFloat(c.base) : 0.99;
-    var sec = Number(len) || 0;
-    return +(sec * per + base).toFixed(2);
+    var sec = Math.round(Number(len) || 0);
+    if (sec === 5) return 1.99;
+    if (sec === 10) return 3.49;
+    if (sec === 15) return 4.99;
+    if (sec === 30) return 8.99;
+    return +(1.99 + (sec - 5) * 0.28).toFixed(2);
   }
   function cloneAddon() {
     if (state.voice.tab !== "mine") return 0;
@@ -114,6 +118,12 @@
   }
 
   function renderCounter() {
+    if (state.expr === "custom" && !String(state.exprCustom || "").trim()) {
+      var xerr = $("#expr-err");
+      if (xerr) xerr.textContent = T("expr.req");
+      first = first || $("#step-style");
+      ok = false;
+    }
     var n = charCount(state.script);
     var reco = recoChars(state.len);
     var b = $("#count b");
@@ -151,7 +161,12 @@
     $("#sum-mode").textContent = modeName();
     $("#sum-photo").textContent = photoLabel();
     $("#sum-outfit").textContent = outfitLabel();
-    $("#sum-expr").textContent = T("expr." + state.expr);
+    var exLabel = T("expr." + state.expr);
+    if (state.expr === "custom") {
+      var ev = (state.exprCustom || "").trim();
+      exLabel = ev ? T("sum.custom", { v: ev }) : T("expr.custom");
+    }
+    $("#sum-expr").textContent = exLabel;
     $("#sum-voice").textContent = voiceLabel();
     $("#sum-length").textContent = lengthLabel();
     $("#sum-price").textContent = priceText(state.len);
@@ -294,6 +309,9 @@
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    var wrap = $("#expr-custom-wrap");
+    if (wrap) wrap.hidden = v !== "custom";
+    if (v === "custom") { try { $("#expr-custom").focus(); } catch (e) {} }
     renderSummary();
   }
 
@@ -501,6 +519,12 @@
       first = first || $("#step-voice");
       ok = false;
     }
+    if (state.expr === "custom" && !String(state.exprCustom || "").trim()) {
+      var xerr = $("#expr-err");
+      if (xerr) xerr.textContent = T("expr.req");
+      first = first || $("#step-style");
+      ok = false;
+    }
     var n = charCount(state.script);
     var max = maxChars(state.len);
     var min = minChars(state.len);
@@ -557,7 +581,7 @@
             return actions.resolve();
           },
           createOrder: function (data, actions) {
-            var amount = price(state.len);
+            var amount = TEST ? "0.10" : price(state.len);
             return actions.order.create({
               intent: "CAPTURE",
               application_context: {
@@ -586,7 +610,7 @@
                 captureId: captureIdOf(details),
                 payerId: (details && details.payer && details.payer.payer_id) || "",
                 status: "COMPLETED",
-                amount: price(state.len),
+                amount: TEST ? "0.10" : price(state.len),
                 currency: CFG.currency || "USD",
                 lengthSec: Number(state.len),
                 mode: state.mode,
@@ -661,12 +685,14 @@
       outfit: state.outfit,
       outfitCustom: state.outfit === "custom" ? state.customOutfit : "",
       expression: state.expr,
+      expressionCustom: state.expr === "custom" ? (state.exprCustom || "") : "",
       voiceMode: isMine ? (state.voice.source === "record" ? "record" : "upload") : "preset",
       voicePreset: state.voice.preset,
       script: state.script,
       lang: I.lang,
       imageDataUrl: state.photoSrc,
       audioDataUrl: isMine ? (state.voice.dataUrl || "") : "",
+      testMode: TEST || undefined,
       engine: (CFG.engine && CFG.engine.provider) || "fal.ai",
       engineConnected: !!(CFG.engine && CFG.engine.connected),
       createdAt: order.at
@@ -777,6 +803,14 @@
     }).then(function (res) {
       if (timer) clearTimeout(timer);
       var d = (res && res.data) || {};
+      if (d.ok === true && d.status === "completed" && d.videoUrl) {
+        setWebhook("sent");
+        state.job = { jobId: "test-" + order.orderId, orderId: order.orderId, videoUrl: "" };
+        var vurl = d.videoUrl;
+        try { vurl = new URL(vurl, window.location.href).href; } catch (e) {}
+        onJobDone(vurl);
+        return;
+      }
       if (d.ok === true && d.jobId) {
         state.job = { jobId: d.jobId, orderId: order.orderId, startedAt: Date.now(), videoUrl: "", stage: "video" };
         setWebhook("sent");
@@ -1182,6 +1216,14 @@
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
   }
 
+  function mountTestBadge() {
+    if (!TEST) return;
+    var b = document.createElement("div");
+    b.className = "test-badge";
+    b.textContent = "[결제 테스트 모드 · $0.10]";
+    document.body.appendChild(b);
+  }
+
   /* ---------- 이어서 확인 ---------- */
   function maybeResume() {
     var o = state.orders[0];
@@ -1235,6 +1277,14 @@
     $$("#expr-chips .chip").forEach(function (b) {
       b.addEventListener("click", function () { setExpr(b.getAttribute("data-expr")); });
     });
+    var exInput = $("#expr-custom");
+    if (exInput) {
+      exInput.addEventListener("input", function (e) {
+        state.exprCustom = e.target.value.slice(0, 80);
+        var ee = $("#expr-err"); if (ee) ee.textContent = "";
+        renderSummary();
+      });
+    }
 
     // 목소리
     $$(".seg-btn").forEach(function (b) {
@@ -1402,6 +1452,7 @@
       state.lastOrder = null;
     }
     mountPayPal();
+    mountTestBadge();
     maybeResume();
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {

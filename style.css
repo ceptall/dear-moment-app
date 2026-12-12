@@ -1284,3 +1284,20 @@ html.ceptall-embed .app { padding-top: 6px; }
 .hero-stage.is-playing .hs-wave,
 .hero-stage.is-playing .hs-play,
 .hero-stage.is-playing .hs-badge { display: none; }
+
+/* 결제 검증 테스트 모드 배지 (?test=pay 에서만) */
+.test-badge {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #241f2b;
+  color: #ffd9a8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}

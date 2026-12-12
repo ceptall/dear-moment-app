@@ -13,7 +13,12 @@
   var EXTRA = {
     ko: {
       photo: {
-        note: "사진은 영상 생성(fal.ai)에만 쓰이고, 생성이 끝나면 원본은 남지 않아요. 이 브라우저에는 저장되지 않습니다."
+        note: "사진은 AI 영상 생성에만 쓰이고, 생성이 끝나면 원본은 남지 않아요. 이 브라우저에는 저장되지 않습니다."
+      },
+      expr: {
+        custom: "직접 입력",
+        customPh: "원하는 표정을 적어 주세요 (예: 눈웃음 지으며 편안하게)",
+        req: "원하는 표정을 한 줄 적어 주세요."
       },
       voice: {
         note: "올린·녹음한 음성은 목소리 복제와 영상 생성에만 쓰이고, 생성 후 파기됩니다.",
@@ -90,18 +95,23 @@
         tooShort: "이 길이에는 {n}자 이상 필요해요. 지금 {cur}자예요 — 조금만 더 적어 주세요."
       },
       receipt: {
-        engine: "fal.ai 엔진 연결됨 — 결제 후 자동으로 영상이 만들어져요.",
+        engine: "AI 영상 엔진 연결됨 — 결제 후 자동으로 영상이 만들어져요.",
         engineDesc: "결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요."
       },
       faq: {
-        a1: "결제 후 사진과 음성은 영상 생성(fal.ai)에만 쓰이고, 생성이 끝나면 원본은 파기돼요. 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
+        a1: "결제 후 사진과 음성은 AI 영상 생성에만 쓰이고, 생성이 끝나면 원본은 파기돼요. 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
         a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요."
       }
     },
 
     en: {
       photo: {
-        note: "Your photo is used only to generate the video (fal.ai) and isn't kept afterwards. Nothing is stored in this browser."
+        note: "Your photo is used only to generate your AI video and isn't kept afterwards. Nothing is stored in this browser."
+      },
+      expr: {
+        custom: "Custom",
+        customPh: "Describe the expression (e.g. a soft eye smile, relaxed)",
+        req: "Please describe the expression in one line."
       },
       voice: {
         note: "The audio you upload or record is used only for voice cloning and video generation, then discarded.",
@@ -178,18 +188,23 @@
         tooShort: "This length needs at least {n} characters. You have {cur} — please add a little."
       },
       receipt: {
-        engine: "fal.ai engine connected — your video is made automatically after payment.",
+        engine: "AI video engine connected — your video is made automatically after payment.",
         engineDesc: "Once payment is done, voice synthesis and video generation run in order, and the finished video with an MP4 download button appears in this card."
       },
       faq: {
-        a1: "After payment, your photo and recording are used only to generate the video (fal.ai), and the originals are discarded when it's done. They are not stored in this browser.",
+        a1: "After payment, your photo and recording are used only to generate your AI video, and the originals are discarded when it's done. They are not stored in this browser.",
         a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4."
       }
     },
 
     ja: {
       photo: {
-        note: "写真は映像生成（fal.ai）にのみ使われ、生成後に元データは残りません。このブラウザには保存されません。"
+        note: "写真はAI映像の生成にのみ使われ、生成後に元データは残りません。このブラウザには保存されません。"
+      },
+      expr: {
+        custom: "直接入力",
+        customPh: "希望の表情を書いてください（例：目で笑ってリラックス）",
+        req: "希望の表情を一行で書いてください。"
       },
       voice: {
         note: "アップロード・録音した音声は声の複製と映像生成にのみ使われ、生成後に破棄されます。",
@@ -266,18 +281,23 @@
         tooShort: "この長さには{n}文字以上必要です。現在{cur}文字 — 少し足してください。"
       },
       receipt: {
-        engine: "fal.ai エンジン接続済み — 決済後すぐに自動で映像を作ります。",
+        engine: "AI映像エンジン接続済み — 決済後すぐに自動で映像を作ります。",
         engineDesc: "決済が終わると音声合成 → 映像生成の順に進み、完成した映像とMP4ダウンロードボタンがこのカードに表示されます。"
       },
       faq: {
-        a1: "決済後、写真と音声は映像生成（fal.ai）にのみ使われ、生成が終わると元データは破棄されます。ブラウザの保存領域には残しません。",
+        a1: "決済後、写真と音声はAI映像の生成にのみ使われ、生成が終わると元データは破棄されます。ブラウザの保存領域には残しません。",
         a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。"
       }
     },
 
     es: {
       photo: {
-        note: "Tu foto solo se usa para generar el vídeo (fal.ai) y no se conserva después. No se guarda en este navegador."
+        note: "Tu foto solo se usa para generar tu vídeo con IA y no se conserva después. No se guarda en este navegador."
+      },
+      expr: {
+        custom: "Personalizada",
+        customPh: "Describe la expresión (p. ej. sonrisa con los ojos, relajada)",
+        req: "Describe la expresión en una línea."
       },
       voice: {
         note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo, y se descarta al terminar.",
@@ -354,18 +374,23 @@
         tooShort: "Esta duración necesita al menos {n} caracteres. Tienes {cur}: añade un poco."
       },
       receipt: {
-        engine: "Motor fal.ai conectado: el vídeo se crea automáticamente tras el pago.",
+        engine: "Motor de vídeo con IA conectado: el vídeo se crea automáticamente tras el pago.",
         engineDesc: "Al terminar el pago se ejecutan en orden la síntesis de voz y la generación del vídeo, y el vídeo final con botón de descarga MP4 aparece en esta tarjeta."
       },
       faq: {
-        a1: "Tras el pago, tu foto y tu grabación se usan solo para generar el vídeo (fal.ai) y los originales se descartan al terminar. No se guardan en este navegador.",
+        a1: "Tras el pago, tu foto y tu grabación se usan solo para generar tu vídeo con IA y los originales se descartan al terminar. No se guardan en este navegador.",
         a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4."
       }
     },
 
     zh: {
       photo: {
-        note: "照片仅用于生成视频（fal.ai），生成结束后不会保留，也不会保存在此浏览器中。"
+        note: "照片仅用于生成 AI 视频，生成结束后不会保留，也不会保存在此浏览器中。"
+      },
+      expr: {
+        custom: "自定义",
+        customPh: "描述你想要的表情（例：眯眼微笑、放松自然）",
+        req: "请用一句话描述想要的表情。"
       },
       voice: {
         note: "上传或录制的音频仅用于声音克隆和视频生成，生成后即销毁。",
@@ -442,11 +467,11 @@
         tooShort: "该时长至少需要 {n} 字。现在是 {cur} 字，请再补充一些。"
       },
       receipt: {
-        engine: "fal.ai 引擎已连接 —— 付款后自动开始生成视频。",
+        engine: "AI 视频引擎已连接 —— 付款后自动开始生成视频。",
         engineDesc: "付款完成后会依次进行语音合成和视频生成，完成的视频和 MP4 下载按钮会显示在这张卡片上。"
       },
       faq: {
-        a1: "付款后，照片和录音只用于生成视频（fal.ai），生成完成后原始文件会被销毁，不会保存在此浏览器中。",
+        a1: "付款后，照片和录音只用于生成 AI 视频，生成完成后原始文件会被销毁，不会保存在此浏览器中。",
         a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。"
       }
     }

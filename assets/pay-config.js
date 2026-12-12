@@ -10,10 +10,10 @@
 
    2) prices / cloneAddon
       영상 길이별 1편 기본 가격 (AI 프리셋 보이스, USD).
-      5초 $1.99 / 10초 $2.99 / 15초 $3.99 / 30초 $6.99
+      5초 $1.99 / 10초 $3.49 / 15초 $4.99 / 30초 $8.99
+      직접 설정(5~60초)은 1.99 + (초-5) × 0.28 (5·10·15·30초는 위 고정가).
       바꾸면 index.html 의 길이 카드 표시 가격도 함께 바꿔 주세요.
       cloneAddon 은 '내 목소리'(업로드·녹음)로 목소리를 복제할 때 더해지는 금액입니다.
-      기본가 + $2.49 → 5초 $4.48 / 10초 $5.48 / 15초 $6.48 / 30초 $9.48.
       결제창 금액·주문 요약·n8n 금액 검증이 모두 이 값을 씁니다.
 
    3) n8nWebhookUrl / n8nStatusUrl
@@ -44,9 +44,9 @@ window.DEAR_MOMENT_CONFIG = {
   brandName: "ceptall",
   productName: "Dear Moment AI Video",
   itemDescPrefix: "ceptall Dear Moment AI video message",
-  custom: { min: 5, max: 60, perSec: 0.20, base: 0.99 },
-  prices: { "5": "1.99", "10": "2.99", "15": "3.99", "30": "6.99" },
-  priceText: { "5": "$1.99", "10": "$2.99", "15": "$3.99", "30": "$6.99" },
+  custom: { min: 5, max: 60, perSec: 0.28, base: 1.99 },
+  prices: { "5": "1.99", "10": "3.49", "15": "4.99", "30": "8.99" },
+  priceText: { "5": "$1.99", "10": "$3.49", "15": "$4.99", "30": "$8.99" },
   cloneAddon: "2.49",
   cloneAddonText: "+$2.49",
   recommendedChars: { "5": 25, "10": 50, "15": 75, "30": 150 },
