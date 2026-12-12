@@ -661,7 +661,7 @@
         remove: "Quitar",
         presetK: "Probar con un ejemplo",
         presetA: "Muestra A · ficticia",
-        presetB: "Muestra B · ficticio",
+        presetB: "Muestra B · ficticia",
         note: "Las fotos subidas se borran automáticamente al crear el vídeo. Aún no hay motor conectado, así que no se envían a ningún servidor y desaparecen al cerrar esta página.",
         typeErr: "Solo imágenes JPG, PNG o WEBP.",
         sizeErr: "Usa una foto de menos de 10 MB.",
@@ -950,7 +950,7 @@
       },
       pay: {
         h: "付款并制作视频",
-        sub: "用 PayPal 账户或银行卡逐支付款。",
+        sub: "用 PayPal 账户或银行卡逐笔付款。",
         loading: "正在加载 PayPal 按钮…",
         sdkFail: "无法加载 PayPal 按钮，请检查网络后刷新。",
         noRender: "此浏览器无法显示 PayPal 按钮，请换一个浏览器打开。",
