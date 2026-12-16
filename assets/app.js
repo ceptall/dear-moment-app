@@ -16,6 +16,31 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ceptall 자체 분석 — 부모 페이지(ceptall.co.kr)로 전환 이벤트만 전달한다.
+     사진·대사·주문번호 같은 개인 데이터는 싣지 않는다. */
+  function caTrack(kind, label) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: "ceptall-track",
+          target_type: kind,
+          target: "dear-moment-app",
+          label: String(label || "").slice(0, 80)
+        }, "https://ceptall.co.kr");
+      }
+    } catch (e) {}
+  }
+
+  /* 미리보기(샘플 영상) 재생 도달 — 페이지당 1회 */
+  var previewTracked = false;
+  function trackPreview(source) {
+    if (previewTracked) return;
+    previewTracked = true;
+    try { if (window.sessionStorage && sessionStorage.getItem("ceptall_dm_preview")) return; } catch (e) {}
+    try { window.sessionStorage.setItem("ceptall_dm_preview", "1"); } catch (e) {}
+    caTrack("app_complete", "preview/" + (source || "demo"));
+  }
+
   var state = {
     mode: "mourn",
     photo: null,          /* { kind:"upload", name } | { kind:"preset", key:"a" } */
@@ -659,6 +684,7 @@
             return actions.resolve();
           },
           createOrder: function (data, actions) {
+            caTrack("app_pay_click", "click");
             var amount = TEST ? "0.10" : price(state.len);
             return actions.order.create({
               intent: "CAPTURE",
@@ -682,6 +708,7 @@
                 payNote("err", T("pay.notCompleted", { status: st || "-", id: (details && details.id) || data.orderID || "-" }));
                 return;
               }
+              caTrack("app_pay_click", "completed");
               var order = {
                 provider: "paypal",
                 orderId: (details && details.id) || data.orderID || "",
@@ -1069,6 +1096,7 @@
 
   var capTimer = null;
   function startDemo() {
+    trackPreview("demo");
     var card = $("#demo-card");
     card.hidden = false;
     state.demoOpen = true;
@@ -1450,7 +1478,7 @@
     });
 
     // 데모
-    $("#pl-btn").addEventListener("click", function () { togglePlay(); });
+    $("#pl-btn").addEventListener("click", function () { trackPreview("player"); togglePlay(); });
     $("#demo-free").addEventListener("click", startDemo);
     $("#demo-close").addEventListener("click", closeDemo);
     $("#demo-card").addEventListener("mouseenter", function () { if (state.playing) return; });
@@ -1501,6 +1529,7 @@
     var hv = $("#hero-video"), hp = $("#hero-play"), hstage = $("#hero-stage");
     if (hv && hp && hstage) {
       hp.addEventListener("click", function () {
+        trackPreview("hero");
         hv.hidden = false;
         hstage.classList.add("is-playing");
         var p = hv.play();
