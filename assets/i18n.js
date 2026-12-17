@@ -149,7 +149,14 @@
         error: "결제 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
         notCompleted: "결제가 아직 완료되지 않았어요(상태 {status}). 주문 ID {id}",
         captureFail: "결제는 진행됐지만 확인에 실패했어요. PayPal 활동 내역의 주문 ID로 확인해 주세요.",
-        secure: "결제는 PayPal에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요."
+        secure: "결제는 PayPal에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요.",
+        missing: "{items} — 이 칸을 먼저 채운 뒤 다시 눌러 주세요.",
+        needPhoto: "1단계 사진 올리기",
+        needExpr: "2단계 표정 직접 입력",
+        needVoice: "3단계 내 목소리 올리기",
+        needScript: "4단계 대사 입력",
+        needScriptFix: "4단계 대사 글자 수 맞추기",
+        needConsent: "동의 체크"
       },
       receipt: {
         h: "주문이 접수됐어요",
@@ -368,7 +375,14 @@
         error: "Something went wrong during payment. Please try again shortly.",
         notCompleted: "The payment isn't complete yet (status {status}). Order ID {id}",
         captureFail: "The payment went through but confirmation failed. Check the order ID in your PayPal activity.",
-        secure: "Payment is handled securely by PayPal; card details are never stored on this site."
+        secure: "Payment is handled securely by PayPal; card details are never stored on this site.",
+        missing: "{items} — please complete this first, then tap again.",
+        needPhoto: "Step 1: add a photo",
+        needExpr: "Step 2: type the expression",
+        needVoice: "Step 3: add your voice sample",
+        needScript: "Step 4: enter the script",
+        needScriptFix: "Step 4: adjust the script length",
+        needConsent: "consent checkbox"
       },
       receipt: {
         h: "Your order is in",
@@ -587,7 +601,14 @@
         error: "決済中に問題が発生しました。しばらくして再度お試しください。",
         notCompleted: "お支払いがまだ完了していません（状態 {status}）。注文ID {id}",
         captureFail: "決済は行われましたが確認に失敗しました。PayPalのアクティビティで注文IDをご確認ください。",
-        secure: "決済はPayPalで安全に処理され、カード情報はこのサイトに保存されません。"
+        secure: "決済はPayPalで安全に処理され、カード情報はこのサイトに保存されません。",
+        missing: "{items} — 先に入力してから、もう一度押してください。",
+        needPhoto: "ステップ1 写真を追加",
+        needExpr: "ステップ2 表情を入力",
+        needVoice: "ステップ3 自分の声を追加",
+        needScript: "ステップ4 セリフを入力",
+        needScriptFix: "ステップ4 セリフの文字数を調整",
+        needConsent: "同意にチェック"
       },
       receipt: {
         h: "ご注文を受け付けました",
@@ -806,7 +827,14 @@
         error: "Hubo un problema con el pago. Inténtalo de nuevo en un momento.",
         notCompleted: "El pago aún no está completo (estado {status}). ID {id}",
         captureFail: "El pago se realizó pero falló la confirmación. Revisa el ID en tu actividad de PayPal.",
-        secure: "PayPal procesa el pago de forma segura; los datos de la tarjeta no se guardan aquí."
+        secure: "PayPal procesa el pago de forma segura; los datos de la tarjeta no se guardan aquí.",
+        missing: "{items} — completa esto primero y vuelve a pulsar.",
+        needPhoto: "Paso 1: añade una foto",
+        needExpr: "Paso 2: escribe la expresión",
+        needVoice: "Paso 3: añade tu voz",
+        needScript: "Paso 4: escribe el guion",
+        needScriptFix: "Paso 4: ajusta la longitud del guion",
+        needConsent: "casilla de consentimiento"
       },
       receipt: {
         h: "Pedido recibido",
@@ -1025,7 +1053,14 @@
         error: "付款时出现问题，请稍后重试。",
         notCompleted: "付款尚未完成（状态 {status}）。订单号 {id}",
         captureFail: "付款已发生但确认失败，请在 PayPal 记录中核对订单号。",
-        secure: "付款由 PayPal 安全处理，本站不保存银行卡信息。"
+        secure: "付款由 PayPal 安全处理，本站不保存银行卡信息。",
+        missing: "{items} — 请先填写这些内容，再点一次。",
+        needPhoto: "第1步 上传照片",
+        needExpr: "第2步 填写表情",
+        needVoice: "第3步 上传你的声音",
+        needScript: "第4步 输入台词",
+        needScriptFix: "第4步 调整台词字数",
+        needConsent: "勾选同意"
       },
       receipt: {
         h: "订单已受理",

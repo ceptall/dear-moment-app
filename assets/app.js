@@ -170,12 +170,6 @@
   }
 
   function renderCounter() {
-    if (state.expr === "custom" && !String(state.exprCustom || "").trim()) {
-      var xerr = $("#expr-err");
-      if (xerr) xerr.textContent = T("expr.req");
-      first = first || $("#step-style");
-      ok = false;
-    }
     var n = charCount(state.script);
     var reco = recoChars(state.len);
     var b = $("#count b");
@@ -294,6 +288,7 @@
       b.classList.toggle("is-on", !!(state.photo && state.photo.kind === "preset" && state.photo.key === b.getAttribute("data-preset")));
     });
     $("#photo-err").textContent = "";
+    clearValidationNote();
     renderSummary();
   }
 
@@ -381,6 +376,8 @@
     });
     var wrap = $("#expr-custom-wrap");
     if (wrap) wrap.hidden = v !== "custom";
+    var xerr = $("#expr-err"); if (xerr && v !== "custom") xerr.textContent = "";
+    if (v !== "custom") clearValidationNote();
     if (v === "custom") { try { $("#expr-custom").focus(); } catch (e) {} }
     renderSummary();
   }
@@ -520,6 +517,7 @@
     setName((v.name || T("sum.myVoice")) + (state.voice.seconds ? " · " + Math.round(state.voice.seconds) + T("unit.sec") : ""));
     var err = $("#voice-err");
     if (err) err.textContent = "";
+    clearValidationNote();
     renderSummary();
     renderGate();
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
@@ -619,50 +617,105 @@
     if (el) el.textContent = msg || "";
   }
 
+  /* ceptall.co.kr 페이지 안 iframe으로 붙었을 때는 부모 페이지가 스크롤을 하도록 알린다.
+     (iOS Safari는 iframe 안 scrollIntoView로 바깥 페이지를 움직이지 않는다) */
+  function scrollToTarget(el) {
+    if (!el) return;
+    var embedded = false;
+    try { embedded = !!(window.parent && window.parent !== window); } catch (e) { embedded = false; }
+    if (embedded) {
+      var y = 0;
+      try {
+        var r = el.getBoundingClientRect();
+        y = Math.max(0, Math.round(r.top + (window.pageYOffset || document.documentElement.scrollTop || 0)));
+      } catch (e) { y = 0; }
+      try { window.parent.postMessage({ type: "ceptall-scroll", y: y, id: el.id || "" }, "*"); } catch (e) {}
+      return;
+    }
+    try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+  }
+
+  var missTimer = null;
+  function markMissing(els) {
+    $$(".is-missing").forEach(function (e) { e.classList.remove("is-missing"); });
+    for (var i = 0; i < els.length; i++) {
+      if (!els[i]) continue;
+      els[i].classList.remove("is-missing");
+      void els[i].offsetWidth;
+      els[i].classList.add("is-missing");
+    }
+    clearTimeout(missTimer);
+    missTimer = setTimeout(function () {
+      $$(".is-missing").forEach(function (e) { e.classList.remove("is-missing"); });
+    }, 2800);
+  }
+
+  /* 결제 버튼 아래 '빠진 칸' 안내는 해당 칸을 채우기 시작하면 지운다 */
+  var validationNote = false;
+  function clearValidationNote() {
+    if (!validationNote) return;
+    validationNote = false;
+    payNote("", "");
+  }
+
   function validate() {
     fieldError("#photo-err"); fieldError("#script-err"); fieldError("#voice-err"); fieldError("#rec-err");
+    var xe = $("#expr-err"); if (xe) xe.textContent = "";
     var ok = true;
     var first = null;
-    if (!state.photoSrc) {
-      fieldError("#photo-err", T("photo.req"));
-      first = first || $("#step-photo");
+    var cards = [];
+    var miss = [];
+    function mark(sel, cardSel, msg) {
+      fieldError(sel, msg);
+      var c = cardSel ? $(cardSel) : null;
+      if (c) { cards.push(c); first = first || c; }
       ok = false;
+    }
+    if (!state.photoSrc) {
+      mark("#photo-err", "#step-photo", T("photo.req"));
+      miss.push(T("pay.needPhoto"));
     }
     if (state.voice.tab === "mine" && (!state.voice.file || !state.voice.dataUrl)) {
-      fieldError("#voice-err", T("voice.req"));
-      first = first || $("#step-voice");
-      ok = false;
+      mark("#voice-err", "#step-voice", T("voice.req"));
+      miss.push(T("pay.needVoice"));
     }
     if (state.expr === "custom" && !String(state.exprCustom || "").trim()) {
-      var xerr = $("#expr-err");
-      if (xerr) xerr.textContent = T("expr.req");
-      first = first || $("#step-style");
-      ok = false;
+      mark("#expr-err", "#step-style", T("expr.req"));
+      miss.push(T("pay.needExpr"));
     }
     var n = charCount(state.script);
     var max = maxChars(state.len);
     var min = minChars(state.len);
     if (!n) {
-      fieldError("#script-err", T("script.req"));
-      first = first || $("#step-script");
-      ok = false;
+      mark("#script-err", "#step-script", T("script.req"));
+      miss.push(T("pay.needScript"));
     } else if (n > max) {
-      fieldError("#script-err", T("script.tooLong", { n: max, cur: n }));
-      first = first || $("#step-script");
-      ok = false;
+      mark("#script-err", "#step-script", T("script.tooLong", { n: max, cur: n }));
+      miss.push(T("pay.needScriptFix"));
     } else if (n < min) {
-      fieldError("#script-err", T("script.tooShort", { n: min, cur: n }));
-      first = first || $("#step-script");
-      ok = false;
+      mark("#script-err", "#step-script", T("script.tooShort", { n: min, cur: n }));
+      miss.push(T("pay.needScriptFix"));
     }
     if (!state.consent) {
       var w = $("#consent-wrap");
-      if (w) { w.classList.add("is-shake"); setTimeout(function () { w.classList.remove("is-shake"); }, 700); }
-      payNote("", T("consent.need"));
-      first = first || $("#consent-wrap");
+      if (w) {
+        w.classList.add("is-shake");
+        setTimeout(function () { w.classList.remove("is-shake"); }, 700);
+        cards.push(w);
+        first = first || w;
+      }
+      miss.push(T("pay.needConsent"));
       ok = false;
     }
-    if (first) { try { first.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { first.scrollIntoView(); } }
+    if (miss.length) {
+      validationNote = true;
+      payNote("err", T("pay.missing", { items: miss.join(" · ") }));
+      markMissing(cards);
+      scrollToTarget(first);
+    } else {
+      validationNote = false;
+      payNote("", "");
+    }
     return ok;
   }
 
@@ -1400,6 +1453,7 @@
       exInput.addEventListener("input", function (e) {
         state.exprCustom = e.target.value.slice(0, 80);
         var ee = $("#expr-err"); if (ee) ee.textContent = "";
+        clearValidationNote();
         renderSummary();
       });
     }
@@ -1438,6 +1492,7 @@
     $("#script").addEventListener("input", function (e) {
       state.script = e.target.value.slice(0, 1200);
       $("#script-err").textContent = "";
+      clearValidationNote();
       renderCounter();
       if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
     });
@@ -1458,11 +1513,15 @@
     $("#consent").addEventListener("change", function (e) {
       state.consent = !!e.target.checked;
       renderGate();
-      if (state.consent) payNote("", "");
+      clearValidationNote();
     });
     $("#pp-gate").addEventListener("click", function () {
       var w = $("#consent-wrap");
-      if (w) { w.classList.add("is-shake"); setTimeout(function () { w.classList.remove("is-shake"); }, 700); try { w.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {} }
+      if (w) w.classList.add("is-shake");
+      setTimeout(function () { if (w) w.classList.remove("is-shake"); }, 700);
+      validationNote = true;
+      payNote("err", T("consent.need"));
+      if (w) { markMissing([w]); scrollToTarget(w); }
     });
 
     // 영수증
