@@ -47,7 +47,9 @@ manifest.json, sw.js  PWA
    연결 시에는 사전 서명 URL(S3/R2)로 올리고, 생성 완료 후 원본 자동 삭제.
 3. 모델 선택: 이미지→영상(fal.ai Kling/Veo 계열 등) + 보이스 클론/TTS. 15·30·60초 길이별 파라미터.
 4. 결과 저장 → 이메일(또는 다운로드 링크) 발송 → 주문 상태 갱신(선택: Supabase/Sheets)
-5. 영상 하단 AI 생성 표시와 워터마크는 결과 합성 단계에서도 유지.
+5. AI 생성 표시: 현재 파이프라인은 후처리 없이 생성 엔진 원본을 그대로 전달하므로 영상 화면에는 표시가 없다.
+   대신 원본 mp4 파일 메타데이터(C2PA Content Credentials, `digitalSourceType=trainedAlgorithmicMedia`)에 AI 생성 기록이 남는다.
+   화면에 보이는 표시를 넣으려면 합성 단계에서 오버레이를 추가해야 한다.
 
 ## WordPress 연결
 
