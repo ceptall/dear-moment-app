@@ -178,7 +178,7 @@
         pause: "일시정지",
         try: "결제 없이 데모 프리뷰 보기",
         close: "접기",
-        note: "데모 화면에는 실제 영상과 같은 위치에 AI 생성 표시가 들어갑니다.",
+        note: "데모 화면의 ‘AI 생성’ 표시는 화면 안내용이에요. 실제 영상은 화면에 표시를 넣지 않고, 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함됩니다.",
         aiLabel: "AI 생성"
       },
       orders: {
@@ -192,7 +192,7 @@
         q1: "사진과 음성은 어디로 가나요?",
         a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 영상 제작을 위해 서버로 전송되고, 이 브라우저에는 사진과 음성을 저장하지 않습니다.",
         q2: "AI로 만든 영상이라는 표시가 있나요?",
-        a2: "네. 결과 영상에는 작게 AI 생성 표시를 넣고, 주문 화면에서도 안내해요.",
+        a2: "영상 화면에 워터마크는 넣지 않아요. 대신 생성된 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함되고, 주문할 때 AI로 만든 영상임을 확인하고 동의해요.",
         q3: "누구의 사진까지 쓸 수 있나요?",
         a3: "본인 사진, 또는 권리자·유족의 동의를 받은 사진만 쓸 수 있어요. 타인의 사진을 허락 없이 쓰면 법적 문제가 될 수 있어요.",
         q4: "결제한 영상은 어떻게 받나요?",
@@ -200,7 +200,7 @@
       },
       footer: {
         line: "ceptall이 만드는 작은 도구들",
-        note: "AI로 생성된 영상에는 표시가 들어갑니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.",
+        note: "생성된 영상 파일 정보(메타데이터)에는 AI 생성 기록이 포함됩니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.",
         mbti: "MBTI",
         ideal: "이상형 도감",
         tarot: "타로·사주",
@@ -397,7 +397,7 @@
         pause: "Pause",
         try: "Preview the demo without paying",
         close: "Close",
-        note: "In the real video the AI-generated label appears in the same spot.",
+        note: "The “AI generated” badge here is a screen label for this demo. Real videos have no on-screen mark — the AI record is stored in the video file's metadata.",
         aiLabel: "AI generated"
       },
       orders: {
@@ -411,7 +411,7 @@
         q1: "Where do my photo and voice go?",
         a1: "After payment, your photo and voice are used only to create your AI video and for no other purpose. They are sent to our server to make the video and aren't saved in this browser.",
         q2: "Is the video marked as AI-generated?",
-        a2: "Yes. A small AI-generated label is added to the video and noted on the order screen.",
+        a2: "We don't add a watermark to the picture. Instead, the generated video file's metadata records that it was AI-generated, and you confirm and agree that it is an AI video when ordering.",
         q3: "Whose photo can I use?",
         a3: "Only your own photo, or one used with the consent of the rights holder or bereaved family. Using someone else's photo without permission can be illegal.",
         q4: "How do I get the video I paid for?",
@@ -419,7 +419,7 @@
       },
       footer: {
         line: "Small tools by ceptall",
-        note: "AI-generated videos carry a label. You can't use someone else's photo or voice without consent.",
+        note: "Generated video files record the AI generation in their metadata. You can't use someone else's photo or voice without consent.",
         mbti: "MBTI",
         ideal: "Ideal Type",
         tarot: "Tarot & Saju",
@@ -616,7 +616,7 @@
         pause: "一時停止",
         try: "支払わずにデモを見る",
         close: "閉じる",
-        note: "実際の映像でも同じ位置にAI生成の表示が入ります。",
+        note: "デモ画面の「AI生成」表示は画面用の案内です。実際の映像には画面表示を入れず、映像ファイルの情報（メタデータ）にAI生成の記録が含まれます。",
         aiLabel: "AI生成"
       },
       orders: {
@@ -630,7 +630,7 @@
         q1: "写真と音声はどこへ行きますか？",
         a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サービス目的以外には使用しません。映像制作のためサーバーへ送信され、このブラウザには保存されません。",
         q2: "AI生成の表示はありますか？",
-        a2: "はい。映像に小さくAI生成の表示を入れ、注文画面でもお知らせします。",
+        a2: "映像にウォーターマークは入れません。代わりに、生成された映像ファイルの情報（メタデータ）にAI生成の記録が含まれ、注文時にAI生成の映像であることを確認して同意します。",
         q3: "誰の写真まで使えますか？",
         a3: "ご本人の写真、または権利者・遺族の同意を得た写真のみ使えます。無断使用は法的問題になる場合があります。",
         q4: "支払った映像はどう受け取りますか？",
@@ -638,7 +638,7 @@
       },
       footer: {
         line: "ceptallの小さなツール",
-        note: "AI生成の映像には表示が入ります。他人の写真・音声は同意なく使えません。",
+        note: "生成された映像ファイルの情報（メタデータ）にはAI生成の記録が含まれます。他人の写真・音声は同意なく使えません。",
         mbti: "MBTI",
         ideal: "理想のタイプ",
         tarot: "タロット・四柱推命",
@@ -835,7 +835,7 @@
         pause: "Pausa",
         try: "Ver demo sin pagar",
         close: "Cerrar",
-        note: "En el vídeo real, la etiqueta de IA aparece en el mismo sitio.",
+        note: "La etiqueta «IA» de esta demo es solo una indicación en pantalla. Los vídeos reales no llevan marca visible: el registro de IA queda en los metadatos del archivo de vídeo.",
         aiLabel: "Generado con IA"
       },
       orders: {
@@ -848,8 +848,8 @@
         h: "Bueno saberlo",
         q1: "¿A dónde van mi foto y mi voz?",
         a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y para ningún otro fin. Se envían a nuestro servidor para crear el vídeo y no se guardan en este navegador.",
-        q2: "¿El vídeo indica que es IA?",
-        a2: "Sí. El vídeo lleva una pequeña etiqueta de IA y se indica en el pedido.",
+        q2: "¿El vídeo lleva alguna marca de IA?",
+        a2: "No añadimos marca de agua a la imagen. En cambio, los metadatos del archivo de vídeo generado incluyen el registro de que es IA, y al pedir confirmas que sabes que el vídeo se genera con IA.",
         q3: "¿De quién puedo usar la foto?",
         a3: "Solo tu foto, o una con permiso del titular o la familia. Usar la foto de otra persona sin permiso puede ser ilegal.",
         q4: "¿Cómo recibo el vídeo que pagué?",
@@ -857,7 +857,7 @@
       },
       footer: {
         line: "Pequeñas herramientas de ceptall",
-        note: "Los vídeos con IA llevan etiqueta. No puedes usar la foto o voz de otra persona sin permiso.",
+        note: "Los archivos de vídeo generados incluyen el registro de IA en sus metadatos. No puedes usar la foto o voz de otra persona sin permiso.",
         mbti: "MBTI",
         ideal: "Tipos ideales",
         tarot: "Tarot y Saju",
@@ -1054,7 +1054,7 @@
         pause: "暂停",
         try: "免付款查看演示",
         close: "收起",
-        note: "实际视频会在相同位置标注 AI 生成。",
+        note: "演示画面的「AI 生成」标记只是屏幕提示。实际视频画面上没有标记，AI 生成记录包含在视频文件信息（元数据）中。",
         aiLabel: "AI 生成"
       },
       orders: {
@@ -1068,7 +1068,7 @@
         q1: "照片和声音会到哪里？",
         a1: "付款后，照片和音频仅用于 AI 视频生成，不用于服务目的以外的用途。为制作视频会发送到服务器，不会保存在此浏览器中。",
         q2: "视频会标注是 AI 生成吗？",
-        a2: "会。视频中会有小幅 AI 生成标注，订单页面也会说明。",
+        a2: "视频画面不加注水印。生成后的视频文件信息（元数据）中包含 AI 生成记录，下单时也会确认并同意该视频为 AI 生成。",
         q3: "可以用谁的照片？",
         a3: "只能使用本人，或经权利人、家属同意的照片。未经允许使用他人照片可能涉及法律责任。",
         q4: "付款后怎么收到视频？",
@@ -1076,7 +1076,7 @@
       },
       footer: {
         line: "ceptall 的小工具",
-        note: "AI 生成的视频会带有标注。未经同意不得使用他人的照片或声音。",
+        note: "生成的视频文件信息（元数据）中包含 AI 生成记录。未经同意不得使用他人的照片或声音。",
         mbti: "MBTI",
         ideal: "理想型图鉴",
         tarot: "塔罗·四柱",
