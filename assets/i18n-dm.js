@@ -13,7 +13,7 @@
   var EXTRA = {
     ko: {
       photo: {
-        note: "사진은 AI 영상 생성에만 쓰이고, 생성이 끝나면 원본은 남지 않아요. 이 브라우저에는 저장되지 않습니다."
+        note: "사진은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 이 브라우저에는 사진을 저장하지 않습니다."
       },
       expr: {
         custom: "직접 입력",
@@ -21,7 +21,7 @@
         req: "원하는 표정을 한 줄 적어 주세요."
       },
       voice: {
-        note: "올린·녹음한 음성은 목소리 복제와 영상 생성에만 쓰이고, 생성 후 파기됩니다.",
+        note: "올린·녹음한 음성은 목소리 복제와 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다.",
         cloneFee: "내 목소리 복제 +$2.49",
         cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +$2.49가 결제 금액에 더해져요.",
         sizeErr: "6MB 이하 음성 파일을 올려 주세요. (60초 이내 mp3·wav·m4a 권장)",
@@ -99,7 +99,7 @@
         engineDesc: "결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요."
       },
       faq: {
-        a1: "결제 후 사진과 음성은 AI 영상 생성에만 쓰이고, 생성이 끝나면 원본은 파기돼요. 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
+        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 영상 제작을 위해 서버로 전송되고, 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
         a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요.",
         q5: "결제한 영상을 다시 받을 수 있나요?",
         a5: "완성 영상은 화면에서 바로 재생되고, MP4로 내려받거나 영상 링크를 복사해 공유할 수 있어요. 창을 닫더라도 같은 브라우저에서 6시간 이내에 다시 열면 미완료 주문이 자동으로 복구되고, 하단 '주문 내역'에서 다시 재생하거나 MP4로 저장할 수 있어요. (영상 링크는 일정 기간 뒤 만료될 수 있으니 받은 뒤 저장해 두세요.)",
@@ -119,7 +119,7 @@
 
     en: {
       photo: {
-        note: "Your photo is used only to generate your AI video and isn't kept afterwards. Nothing is stored in this browser."
+        note: "Your photo is used only to create your AI video and for no other purpose. It isn't saved in this browser."
       },
       expr: {
         custom: "Custom",
@@ -127,7 +127,7 @@
         req: "Please describe the expression in one line."
       },
       voice: {
-        note: "The audio you upload or record is used only for voice cloning and video generation, then discarded.",
+        note: "The audio you upload or record is used only for voice cloning and AI video generation and for no other purpose.",
         cloneFee: "Voice cloning +$2.49",
         cloneFeeNote: "Using your own voice adds the $2.49 voice cloning fee to the total.",
         sizeErr: "Please upload an audio file under 6MB (mp3, wav or m4a, up to 60 seconds).",
@@ -205,7 +205,7 @@
         engineDesc: "Once payment is done, voice synthesis and video generation run in order, and the finished video with an MP4 download button appears in this card."
       },
       faq: {
-        a1: "After payment, your photo and recording are used only to generate your AI video, and the originals are discarded when it's done. They are not stored in this browser.",
+        a1: "After payment, your photo and voice are used only to create your AI video and for no other purpose. They are sent to our server to make the video and aren't kept in this browser's storage.",
         a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4.",
         q5: "Can I get my video again later?",
         a5: "The finished video plays right on the page, and you can download it as MP4 or copy and share the video link. If you close the window, reopening this page in the same browser within 6 hours restores an unfinished order automatically, and you can play or save the MP4 again from 'Order history' below. (Video links can expire after a while, so save the file once you have it.)",
@@ -225,7 +225,7 @@
 
     ja: {
       photo: {
-        note: "写真はAI映像の生成にのみ使われ、生成後に元データは残りません。このブラウザには保存されません。"
+        note: "写真はAI映像の生成にのみ使用し、サービス目的以外には使用しません。このブラウザには保存されません。"
       },
       expr: {
         custom: "直接入力",
@@ -233,7 +233,7 @@
         req: "希望の表情を一行で書いてください。"
       },
       voice: {
-        note: "アップロード・録音した音声は声の複製と映像生成にのみ使われ、生成後に破棄されます。",
+        note: "アップロード・録音した音声は声の複製とAI映像の生成にのみ使用し、サービス目的以外には使用しません。",
         cloneFee: "自分の声の複製 +$2.49",
         cloneFeeNote: "自分の声で作る場合、声の複製料金 +$2.49 が合計金額に加算されます。",
         sizeErr: "6MB以下の音声ファイルをアップロードしてください（60秒以内のmp3・wav・m4a推奨）。",
@@ -311,7 +311,7 @@
         engineDesc: "決済が終わると音声合成 → 映像生成の順に進み、完成した映像とMP4ダウンロードボタンがこのカードに表示されます。"
       },
       faq: {
-        a1: "決済後、写真と音声はAI映像の生成にのみ使われ、生成が終わると元データは破棄されます。ブラウザの保存領域には残しません。",
+        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サービス目的以外には使用しません。映像制作のためサーバーへ送信され、ブラウザの保存領域には残しません。",
         a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。",
         q5: "購入した映像をもう一度受け取れますか？",
         a5: "完成した映像はこの画面ですぐ再生でき、MP4でのダウンロードや映像リンクのコピー・共有もできます。画面を閉じても、同じブラウザで6時間以内に開き直せば未完了の注文が自動で復元され、下の「注文履歴」からいつでも再生・保存できます。（映像リンクは一定期間で失効することがあるので、受け取ったら保存してください。）",
@@ -331,7 +331,7 @@
 
     es: {
       photo: {
-        note: "Tu foto solo se usa para generar tu vídeo con IA y no se conserva después. No se guarda en este navegador."
+        note: "Tu foto se usa solo para crear tu vídeo con IA y para ningún otro fin. No se guarda en este navegador."
       },
       expr: {
         custom: "Personalizada",
@@ -339,7 +339,7 @@
         req: "Describe la expresión en una línea."
       },
       voice: {
-        note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo, y se descarta al terminar.",
+        note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo con IA, y para ningún otro fin.",
         cloneFee: "Clonar tu voz +$2.49",
         cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +$2.49 al total.",
         sizeErr: "Sube un archivo de audio de menos de 6 MB (mp3, wav o m4a, hasta 60 segundos).",
@@ -417,7 +417,7 @@
         engineDesc: "Al terminar el pago se ejecutan en orden la síntesis de voz y la generación del vídeo, y el vídeo final con botón de descarga MP4 aparece en esta tarjeta."
       },
       faq: {
-        a1: "Tras el pago, tu foto y tu grabación se usan solo para generar tu vídeo con IA y los originales se descartan al terminar. No se guardan en este navegador.",
+        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y para ningún otro fin. Se envían a nuestro servidor para crear el vídeo y no se guardan en el almacenamiento de este navegador.",
         a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4.",
         q5: "¿Puedo recuperar mi vídeo más tarde?",
         a5: "El vídeo terminado se reproduce en esta misma página y puedes descargarlo en MP4 o copiar y compartir el enlace. Aunque cierres la ventana, si vuelves a abrir esta página en el mismo navegador dentro de 6 horas el pedido sin terminar se restaura automáticamente, y puedes volver a reproducirlo o guardarlo cuando quieras desde «Historial de pedidos», abajo. (Los enlaces pueden caducar con el tiempo, así que guarda el archivo al recibirlo.)",
@@ -437,7 +437,7 @@
 
     zh: {
       photo: {
-        note: "照片仅用于生成 AI 视频，生成结束后不会保留，也不会保存在此浏览器中。"
+        note: "照片仅用于 AI 视频生成，不用于服务目的以外的用途，也不会保存在此浏览器中。"
       },
       expr: {
         custom: "自定义",
@@ -445,7 +445,7 @@
         req: "请用一句话描述想要的表情。"
       },
       voice: {
-        note: "上传或录制的音频仅用于声音克隆和视频生成，生成后即销毁。",
+        note: "上传或录制的音频仅用于声音克隆和 AI 视频生成，不用于服务目的以外的用途。",
         cloneFee: "克隆我的声音 +$2.49",
         cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +$2.49。",
         sizeErr: "请上传 6MB 以下的音频文件（建议 60 秒内的 mp3、wav、m4a）。",
@@ -523,7 +523,7 @@
         engineDesc: "付款完成后会依次进行语音合成和视频生成，完成的视频和 MP4 下载按钮会显示在这张卡片上。"
       },
       faq: {
-        a1: "付款后，照片和录音只用于生成 AI 视频，生成完成后原始文件会被销毁，不会保存在此浏览器中。",
+        a1: "付款后，照片和音频仅用于 AI 视频生成，不用于服务目的以外的用途。为制作视频会发送到服务器，不会保存在此浏览器的存储中。",
         a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。",
         q5: "之后还能再次获取视频吗？",
         a5: "完成的视频可直接在页面上播放，也能下载 MP4，或复制、分享视频链接。即使关闭窗口，只要在同一浏览器中于 6 小时内重新打开，未完成的订单会自动恢复，并可在下方「订单记录」中随时重新播放或保存 MP4。（视频链接可能在一段时间后失效，请收到后及时保存。）",

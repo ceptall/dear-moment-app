@@ -1,6 +1,6 @@
 /* Dear Moment — PWA shell cache (network first, cache fallback) */
-var CACHE = "dear-moment-v7";
-var CORE = ["./", "./index.html", "./style.css", "./assets/app.js", "./assets/i18n.js", "./assets/pay-config.js", "./manifest.json", "./images/sample-a.jpg", "./images/sample-b.jpg", "./images/favicon.svg", "./images/icon-192.png"];
+var CACHE = "dear-moment-v8";
+var CORE = ["./", "./index.html", "./style.css", "./assets/app.js", "./assets/i18n.js", "./assets/i18n-dm.js", "./assets/pay-config.js", "./manifest.json", "./images/sample-a.jpg", "./images/sample-b.jpg", "./images/favicon.svg", "./images/icon-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
 });

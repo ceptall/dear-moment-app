@@ -44,7 +44,7 @@
         presetK: "샘플로 체험",
         presetA: "샘플 A · 가상 인물",
         presetB: "샘플 B · 가상 인물",
-        note: "업로드한 사진은 영상 생성 후 자동 파기됩니다. 지금은 엔진 연결 전이라 서버로 전송되지 않고, 이 화면을 닫으면 사라져요.",
+        note: "사진은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 이 브라우저에는 사진을 저장하지 않습니다.",
         typeErr: "JPG · PNG · WEBP 이미지만 올릴 수 있어요.",
         sizeErr: "10MB 이하 사진을 올려 주세요.",
         req: "사진을 올리거나 샘플을 선택해 주세요."
@@ -92,7 +92,7 @@
         ageNote: "성별과 연령대를 고르고 ▶ 로 목소리를 미리 들어 보세요.",
         upload: "음성 파일 올리기",
         drop: "mp3 · wav · m4a / 60초 이내 샘플",
-        note: "올린 음성은 목소리 복제에만 쓰이고 영상 생성 후 파기됩니다.",
+        note: "음성은 목소리 복제와 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다.",
         typeErr: "mp3 · wav · m4a 파일만 올릴 수 있어요.",
         sizeErr: "20MB 이하 파일을 올려 주세요.",
         req: "내 목소리로 만들려면 음성 파일을 올려 주세요."
@@ -164,9 +164,9 @@
         statusPaid: "결제 완료",
         engine: "AI 영상 엔진 연결됨 — 결제 후 자동으로 영상이 만들어져요.",
         engineDesc: "결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요.",
-        webhookSent: "제작 요청을 n8n으로 보냈어요.",
-        webhookSkip: "n8n Webhook이 아직 설정되지 않아 주문만 저장했어요.",
-        webhookFail: "n8n 전송에 실패했어요. 주문은 저장되어 있어요.",
+        webhookSent: "영상 제작 요청을 보냈어요.",
+        webhookSkip: "제작 서버 연결 전이라 주문만 저장했어요.",
+        webhookFail: "제작 요청 전송에 실패했어요. 주문은 저장되어 있어요.",
         demo: "데모 프리뷰 보기",
         new: "새 영상 만들기"
       },
@@ -190,13 +190,13 @@
       faq: {
         h: "알아두면 좋아요",
         q1: "사진과 음성은 어디로 가나요?",
-        a1: "지금은 엔진 연결 전이라 서버로 전송되지 않아요. 연결 후에는 영상 생성에만 쓰이고, 생성이 끝나면 원본 사진·음성은 파기되도록 설계했어요.",
+        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 영상 제작을 위해 서버로 전송되고, 이 브라우저에는 사진과 음성을 저장하지 않습니다.",
         q2: "AI로 만든 영상이라는 표시가 있나요?",
         a2: "네. 결과 영상에는 작게 AI 생성 표시를 넣고, 주문 화면에서도 안내해요.",
         q3: "누구의 사진까지 쓸 수 있나요?",
         a3: "본인 사진, 또는 권리자·유족의 동의를 받은 사진만 쓸 수 있어요. 타인의 사진을 허락 없이 쓰면 법적 문제가 될 수 있어요.",
         q4: "결제한 영상은 어떻게 받나요?",
-        a4: "지금은 주문 번호와 데모 프리뷰가 남아요. 엔진 연결 뒤에는 이메일이나 다운로드 링크로 받을 수 있게 붙일 예정이에요."
+        a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요."
       },
       footer: {
         line: "ceptall이 만드는 작은 도구들",
@@ -263,7 +263,7 @@
         presetK: "Try a sample",
         presetA: "Sample A · fictional",
         presetB: "Sample B · fictional",
-        note: "Uploaded photos are deleted automatically after the video is made. The engine isn't connected yet, so nothing is sent to a server — the photo disappears when you close this page.",
+        note: "Your photo is used only to create your AI video and for no other purpose. It isn't saved in this browser.",
         typeErr: "Only JPG, PNG or WEBP images.",
         sizeErr: "Please use a photo under 10 MB.",
         req: "Upload a photo or choose a sample."
@@ -311,7 +311,7 @@
         ageNote: "Pick a gender and age, then tap ▶ to hear the voice.",
         upload: "Upload a voice file",
         drop: "mp3 · wav · m4a / up to 60 seconds",
-        note: "Your recording is used only to clone the voice and deleted after the video is made.",
+        note: "Your voice is used only for voice cloning and AI video generation and for no other purpose.",
         typeErr: "Only mp3, wav or m4a files.",
         sizeErr: "Please use a file under 20 MB.",
         req: "Upload a voice file to use your own voice."
@@ -383,9 +383,9 @@
         statusPaid: "Paid",
         engine: "AI video engine connected — your video is made automatically after payment.",
         engineDesc: "Once payment is done, voice synthesis and video generation run in order, and the finished video with an MP4 download button appears in this card.",
-        webhookSent: "Production request sent to n8n.",
-        webhookSkip: "The n8n webhook isn't set yet, so only the order was saved.",
-        webhookFail: "Sending to n8n failed. Your order is saved.",
+        webhookSent: "Production request sent.",
+        webhookSkip: "The production server isn't connected yet, so only the order was saved.",
+        webhookFail: "Sending the production request failed. Your order is saved.",
         demo: "See the demo preview",
         new: "Start another"
       },
@@ -409,13 +409,13 @@
       faq: {
         h: "Good to know",
         q1: "Where do my photo and voice go?",
-        a1: "The engine isn't connected yet, so nothing is sent to a server. Once it is, they are used only to make the video, and the original photo and recording are deleted when it's done.",
+        a1: "After payment, your photo and voice are used only to create your AI video and for no other purpose. They are sent to our server to make the video and aren't saved in this browser.",
         q2: "Is the video marked as AI-generated?",
         a2: "Yes. A small AI-generated label is added to the video and noted on the order screen.",
         q3: "Whose photo can I use?",
         a3: "Only your own photo, or one used with the consent of the rights holder or bereaved family. Using someone else's photo without permission can be illegal.",
         q4: "How do I get the video I paid for?",
-        a4: "For now you get an order ID and the demo preview. Once the engine is connected, videos will arrive by email or download link."
+        a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4."
       },
       footer: {
         line: "Small tools by ceptall",
@@ -482,7 +482,7 @@
         presetK: "サンプルで試す",
         presetA: "サンプルA・架空の人物",
         presetB: "サンプルB・架空の人物",
-        note: "アップロードした写真は映像生成後に自動で削除されます。現在はエンジン未接続のためサーバーには送信されず、この画面を閉じると消えます。",
+        note: "写真はAI映像の生成にのみ使用し、サービス目的以外には使用しません。このブラウザには保存されません。",
         typeErr: "JPG・PNG・WEBPのみ対応しています。",
         sizeErr: "10MB以下の写真にしてください。",
         req: "写真をアップロードするか、サンプルを選んでください。"
@@ -530,7 +530,7 @@
         ageNote: "性別と年代を選び、▶で声を試聴できます。",
         upload: "音声ファイルをアップロード",
         drop: "mp3・wav・m4a／60秒以内",
-        note: "アップロードした音声は声の複製にのみ使い、生成後に削除します。",
+        note: "音声は声の複製とAI映像の生成にのみ使用し、サービス目的以外には使用しません。",
         typeErr: "mp3・wav・m4aのみ対応しています。",
         sizeErr: "20MB以下のファイルにしてください。",
         req: "自分の声で作るには音声ファイルをアップロードしてください。"
@@ -602,9 +602,9 @@
         statusPaid: "支払い完了",
         engine: "AI映像エンジン接続済み — 決済後すぐに自動で映像を作ります。",
         engineDesc: "決済が終わると音声合成 → 映像生成の順に進み、完成した映像とMP4ダウンロードボタンがこのカードに表示されます。",
-        webhookSent: "制作リクエストをn8nに送りました。",
-        webhookSkip: "n8n Webhookが未設定のため、注文のみ保存しました。",
-        webhookFail: "n8nへの送信に失敗しました。注文は保存されています。",
+        webhookSent: "映像制作のリクエストを送りました。",
+        webhookSkip: "制作サーバー未接続のため、注文のみ保存しました。",
+        webhookFail: "制作リクエストの送信に失敗しました。注文は保存されています。",
         demo: "デモプレビューを見る",
         new: "別の映像をつくる"
       },
@@ -628,13 +628,13 @@
       faq: {
         h: "知っておきたいこと",
         q1: "写真と音声はどこへ行きますか？",
-        a1: "現在はエンジン未接続のためサーバーに送信されません。接続後は映像生成にのみ使い、生成が終わると元の写真・音声は削除する設計です。",
+        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サービス目的以外には使用しません。映像制作のためサーバーへ送信され、このブラウザには保存されません。",
         q2: "AI生成の表示はありますか？",
         a2: "はい。映像に小さくAI生成の表示を入れ、注文画面でもお知らせします。",
         q3: "誰の写真まで使えますか？",
         a3: "ご本人の写真、または権利者・遺族の同意を得た写真のみ使えます。無断使用は法的問題になる場合があります。",
         q4: "支払った映像はどう受け取りますか？",
-        a4: "今は注文番号とデモプレビューが残ります。エンジン接続後はメールやダウンロードリンクで受け取れるようにします。"
+        a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。"
       },
       footer: {
         line: "ceptallの小さなツール",
@@ -701,7 +701,7 @@
         presetK: "Probar con un ejemplo",
         presetA: "Muestra A · ficticia",
         presetB: "Muestra B · ficticia",
-        note: "Las fotos subidas se borran automáticamente al crear el vídeo. Aún no hay motor conectado, así que no se envían a ningún servidor y desaparecen al cerrar esta página.",
+        note: "Tu foto se usa solo para crear tu vídeo con IA y para ningún otro fin. No se guarda en este navegador.",
         typeErr: "Solo imágenes JPG, PNG o WEBP.",
         sizeErr: "Usa una foto de menos de 10 MB.",
         req: "Sube una foto o elige una muestra."
@@ -749,7 +749,7 @@
         ageNote: "Elige sexo y edad, y toca ▶ para escuchar la voz.",
         upload: "Subir un archivo de voz",
         drop: "mp3 · wav · m4a / hasta 60 segundos",
-        note: "Tu grabación se usa solo para clonar la voz y se borra al crear el vídeo.",
+        note: "Tu voz se usa solo para clonar la voz y generar el vídeo con IA, y para ningún otro fin.",
         typeErr: "Solo archivos mp3, wav o m4a.",
         sizeErr: "Usa un archivo de menos de 20 MB.",
         req: "Sube un archivo de voz para usar tu propia voz."
@@ -821,9 +821,9 @@
         statusPaid: "Pagado",
         engine: "Motor de vídeo con IA conectado: el vídeo se crea automáticamente tras el pago.",
         engineDesc: "Al terminar el pago se ejecutan en orden la síntesis de voz y la generación del vídeo, y el vídeo final con botón de descarga MP4 aparece en esta tarjeta.",
-        webhookSent: "Solicitud de producción enviada a n8n.",
-        webhookSkip: "El webhook de n8n aún no está configurado; solo se guardó el pedido.",
-        webhookFail: "Falló el envío a n8n. El pedido está guardado.",
+        webhookSent: "Solicitud de producción enviada.",
+        webhookSkip: "El servidor de producción aún no está conectado; solo se guardó el pedido.",
+        webhookFail: "Falló el envío de la solicitud de producción. El pedido está guardado.",
         demo: "Ver la vista previa",
         new: "Crear otro"
       },
@@ -847,13 +847,13 @@
       faq: {
         h: "Bueno saberlo",
         q1: "¿A dónde van mi foto y mi voz?",
-        a1: "Aún no hay motor conectado, así que no se envían a ningún servidor. Cuando lo haya, se usarán solo para crear el vídeo y la foto y la voz originales se borrarán al terminar.",
+        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y para ningún otro fin. Se envían a nuestro servidor para crear el vídeo y no se guardan en este navegador.",
         q2: "¿El vídeo indica que es IA?",
         a2: "Sí. El vídeo lleva una pequeña etiqueta de IA y se indica en el pedido.",
         q3: "¿De quién puedo usar la foto?",
         a3: "Solo tu foto, o una con permiso del titular o la familia. Usar la foto de otra persona sin permiso puede ser ilegal.",
         q4: "¿Cómo recibo el vídeo que pagué?",
-        a4: "Por ahora recibes un ID de pedido y la vista previa. Al conectar el motor, el vídeo llegará por email o enlace."
+        a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4."
       },
       footer: {
         line: "Pequeñas herramientas de ceptall",
@@ -920,7 +920,7 @@
         presetK: "用示例体验",
         presetA: "示例 A · 虚构人物",
         presetB: "示例 B · 虚构人物",
-        note: "上传的照片会在视频生成后自动删除。目前引擎尚未接入，不会发送到服务器，关闭页面即消失。",
+        note: "照片仅用于 AI 视频生成，不用于服务目的以外的用途，也不会保存在此浏览器中。",
         typeErr: "仅支持 JPG、PNG、WEBP 图片。",
         sizeErr: "请使用 10MB 以下的照片。",
         req: "请上传照片或选择示例。"
@@ -968,7 +968,7 @@
         ageNote: "选择性别和年龄段，点 ▶ 试听声音。",
         upload: "上传音频文件",
         drop: "mp3 · wav · m4a / 60 秒以内",
-        note: "上传的音频只用于复制声音，视频生成后即删除。",
+        note: "音频仅用于声音克隆和 AI 视频生成，不用于服务目的以外的用途。",
         typeErr: "仅支持 mp3、wav、m4a 文件。",
         sizeErr: "请使用 20MB 以下的文件。",
         req: "要用自己的声音，请上传音频文件。"
@@ -1040,9 +1040,9 @@
         statusPaid: "已付款",
         engine: "AI 视频引擎已连接 —— 付款后自动开始生成视频。",
         engineDesc: "付款完成后会依次进行语音合成和视频生成，完成的视频和 MP4 下载按钮会显示在这张卡片上。",
-        webhookSent: "已把制作请求发送到 n8n。",
-        webhookSkip: "n8n Webhook 尚未配置，仅保存了订单。",
-        webhookFail: "发送到 n8n 失败，订单已保存。",
+        webhookSent: "已发送制作请求。",
+        webhookSkip: "制作服务器尚未连接，仅保存了订单。",
+        webhookFail: "发送制作请求失败，订单已保存。",
         demo: "查看演示预览",
         new: "再做一支"
       },
@@ -1066,13 +1066,13 @@
       faq: {
         h: "需要了解",
         q1: "照片和声音会到哪里？",
-        a1: "目前引擎尚未接入，不会发送到服务器。接入后只用于生成视频，生成完成后原始照片和音频会被删除。",
+        a1: "付款后，照片和音频仅用于 AI 视频生成，不用于服务目的以外的用途。为制作视频会发送到服务器，不会保存在此浏览器中。",
         q2: "视频会标注是 AI 生成吗？",
         a2: "会。视频中会有小幅 AI 生成标注，订单页面也会说明。",
         q3: "可以用谁的照片？",
         a3: "只能使用本人，或经权利人、家属同意的照片。未经允许使用他人照片可能涉及法律责任。",
         q4: "付款后怎么收到视频？",
-        a4: "目前会保留订单号和演示预览。引擎接入后，将通过邮件或下载链接发送视频。"
+        a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。"
       },
       footer: {
         line: "ceptall 的小工具",
