@@ -12,6 +12,17 @@
   /* ?test=pay 로만 열리는 결제 검증 모드($0.10) */
   var TEST = /(?:^|[?&])test=pay(?:&|=|$)/.test(String(window.location.search || ""));
   var CFG = window.DEAR_MOMENT_CONFIG || {};
+  /* ?mode= 로 랜딩에서 첫 모드를 고정한다 (memory·mourn → 추모, celebrate·avatar → 커스텀 아바타) */
+  var MODE_ALIAS = {
+    memory: "mourn", mourn: "mourn", memorial: "mourn", remember: "mourn",
+    celebrate: "avatar", celebration: "avatar", avatar: "avatar", gift: "avatar", wish: "avatar",
+    love: "love"
+  };
+  var MODE = (function () {
+    var m = "";
+    try { m = String(new URLSearchParams(String(window.location.search || "")).get("mode") || ""); } catch (e) { m = ""; }
+    return MODE_ALIAS[m.toLowerCase()] || "";
+  })();
   var T = function (k, v) { return I.t(k, v); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -42,7 +53,7 @@
   }
 
   var state = {
-    mode: "mourn",
+    mode: MODE || "mourn",
     photo: null,          /* { kind:"upload", name } | { kind:"preset", key:"a" } */
     photoSrc: "",
     outfit: "original",
