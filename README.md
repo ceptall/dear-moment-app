@@ -34,6 +34,7 @@ manifest.json, sw.js  PWA
 
 ## 결제 흐름
 
+0. 결제 전 확인(`onClick` → `validate`): 사진·대사·동의 등 빠진 칸이 있으면 결제창을 열지 않고 `#pp-note`에 빠진 항목을 안내하며 해당 카드(`.is-missing`)로 스크롤·강조한다.
 1. 길이 선택 → `createOrder`가 선택 금액으로 PayPal 주문 생성 (`custom_id`에 길이·시각 기록)
 2. `onApprove` → `actions.order.capture()` → `status === "COMPLETED"` 확인
 3. 주문 내역을 브라우저에 저장 → 영수증 카드(주문 ID·금액·길이·시각) 표시
@@ -54,6 +55,7 @@ manifest.json, sw.js  PWA
 ## WordPress 연결
 
 - 페이지 본문: `ca-app` 래퍼 + iframe(`https://ceptall.github.io/dear-moment-app/`) + `ceptall-resize` 높이 동기화
+- 앱→부모 스크롤: 결제 버튼을 빈 칸 상태로 누르면 앱이 `{type:'ceptall-scroll', y}` postMessage를 보내고, 부모 래퍼(Ceptall App Fullscreen 플러그인 `ceptall-app-view.php`)가 그 위치로 스크롤한다. iOS Safari는 iframe 안 `scrollIntoView`로 바깥 페이지를 움직이지 않기 때문.
 - 전체화면 셸: WPCode 스니펫 `12105`가 `ceptall_app_view_slugs` 필터에 `dear-moment` 추가
   (기존 `12097` personal-color 스니펫은 수정하지 않음)
 - Rank Math: SEO 제목 "디어 모먼트 | AI 보이스·무빙 메시지", 메타 설명 "사진 한 장으로 만드는 AI 보이스 비디오 메시지. 15·30·60초, PayPal 결제."
