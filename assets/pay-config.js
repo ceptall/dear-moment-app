@@ -43,7 +43,7 @@
       rate 값만 고치면 됩니다. en 은 실제 결제 통화라 표시하지 않습니다.
    ========================================================= */
 window.DEAR_MOMENT_CONFIG = {
-  clientId: "BAAeTO2wh0AOvZnensGcDulQF-lwOSKzJBvh9-LALhnGeVCalm7EO4eif_Hh4KZat4m03_AT6GLWE3zRik",
+  clientId: "BAAhWMnj3F-7lK3XD2uChQgVbsAqW4N4ECWYLSSU6K8ZDZ2lce8xOSP62zB-HBtouhyWErNajdXvT86VVA",
   currency: "USD",
   intent: "capture",
   brandName: "ceptall",
