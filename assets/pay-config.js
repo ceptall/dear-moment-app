@@ -5,8 +5,11 @@
       PayPal 개발자 대시보드 > Apps & Credentials > Live 의 Client ID.
       · Client ID 는 공개 값이라 프론트엔드에 두어도 됩니다.
       · Secret key 는 절대 이 파일이나 GitHub 에 넣지 마세요.
-      · ceptall 의 기존 유료 앱(mbti-test · ideal-type · tarot-card-reader)과
-        같은 Live 앱(ceptall-tools · cept2all@gmail.com)을 그대로 씁니다.
+      · 한국 비즈니스 PayPal(cept2all@gmail.com)의 Live 앱입니다.
+        ceptall 의 기존 유료 앱(mbti-test · ideal-type · tarot-card-reader)과
+        같은 앱(ceptall-tools · cept2all@gmail.com)을 그대로 씁니다.
+      · 2026-12-19 미국 계정(shinejay.us@gmail.com)이 영구 제한되어 한국 계정으로 되돌림.
+        미국 계정 Client ID(BAAhWMnj3F-…)로 다시 바꾸지 마세요.
 
    2) prices / cloneAddon
       영상 길이별 1편 기본 가격 (AI 프리셋 보이스, USD).
@@ -43,7 +46,7 @@
       rate 값만 고치면 됩니다. en 은 실제 결제 통화라 표시하지 않습니다.
    ========================================================= */
 window.DEAR_MOMENT_CONFIG = {
-  clientId: "BAAhWMnj3F-7lK3XD2uChQgVbsAqW4N4ECWYLSSU6K8ZDZ2lce8xOSP62zB-HBtouhyWErNajdXvT86VVA",
+  clientId: "BAAeTO2wh0AOvZnensGcDulQF-lwOSKzJBvh9-LALhnGeVCalm7EO4eif_Hh4KZat4m03_AT6GLWE3zRik",
   currency: "USD",
   intent: "capture",
   brandName: "ceptall",
