@@ -73,4 +73,19 @@ window.DEAR_MOMENT_CONFIG = {
     es: { rate: 0.92, round: 0.1, decimals: 2, prefix: "~", suffix: "€", group: ".", dec: "," },
     zh: { rate: 7.2, round: 1, decimals: 0, prefix: "约¥", suffix: "", group: "," }
   }
+  ,
+  /* 8) dodo ── Dodo Payments 결제 전환 스위치
+     · ?pay=dodo 를 한 번 붙여 열면 이 브라우저는 Dodo 결제(?pay=paypal 로 되돌림)
+     · dodo.default = true → 방문자 전부 Dodo로 결제 (라이브 전환 1줄)
+     · dodo.cloneAddonEnabled = false → Dodo "No voice cloning" 정책상 '내 목소리' 복제 옵션을 숨긴다.
+       (허용되면 true 로 바꾸면 $2.49 애드온이 다시 붙는다)
+     · API 키·상품 ID 는 n8n 안에만 있고 이 파일에는 없다. */
+  dodo: {
+    enabled: true,
+    default: false,
+    payParam: "pay",
+    checkoutUrl: "https://n8n.ceptall.co.kr/webhook/dear-moment-dodo-checkout",
+    verifyUrl: "https://n8n.ceptall.co.kr/webhook/dodo-verify",
+    cloneAddonEnabled: false
+  }
 };

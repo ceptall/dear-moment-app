@@ -67,3 +67,21 @@ manifest.json, sw.js  PWA
 - n8n Webhook 실제 전송은 주소가 비어 있어 미검증.
 - PayPal 버튼 문구는 PayPal SDK가 브라우저 로케일을 따라간다(앱 언어와 별개). 필요하면 SDK `locale` 파라미터를 붙인다.
 - 모바일 실기기(iPhone) 확인은 390px 미리보기로 레이아웃만 확인했다.
+
+
+## Dodo Payments 전환 준비 (2026-12-20 · 테스트 모드)
+
+기본 결제는 지금처럼 PayPal 이고, **`?pay=dodo` 로 열 때만** Dodo Payments 로 결제합니다.
+(`?pay=dodo` 한 번 열면 그 브라우저는 Dodo 로 고정, `?pay=paypal` 로 되돌림. `assets/pay-config.js` 의 `dodo` 블록)
+
+| 항목 | 값 |
+| --- | --- |
+| 상품 (test mode) | `Dear Moment AI Video` · `pdt_0NuTbPJ1Lr1oMdsRWR5qG` · Pay-What-You-Want (최소 $1.99, 권장 $4.99) |
+| 금액 | 길이별 `product_cart[0].amount` (cents): 5s 199 · 10s 349 · 15s 499 · 30s 899 · 그 외 `199 + (초-5)×28` (60s 1739) |
+| 체크아웃 세션 | n8n `POST https://n8n.ceptall.co.kr/webhook/dear-moment-dodo-checkout` `{kind:"dear-moment", lengthSec, cloneAddon:false, mode, lang, returnUrl, country}` |
+| 결제 확인 | n8n `GET https://n8n.ceptall.co.kr/webhook/dodo-verify?payment_id=pay_...&app=dear-moment` |
+| 복귀 후 | sessionStorage `dear_moment_dodo_pending_v1` 의 입력값(사진·음성·대사)을 복원한 뒤 기존 `dear-moment-order` 웹훅으로 영상 생성 시작 |
+| 내 목소리 복제 | Dodo 정책(`No voice cloning`)으로 `dodo.cloneAddonEnabled:false` → '내 목소리' 탭 숨김(애드온 `Dear Moment Voice Clone` `adn_0NuTbdWvHyN7SQgjdiKDG` $2.49 는 상품에 연결만 해 둠). 허용되면 `true` 로 바꾸면 다시 붙습니다 |
+
+- **라이브 전환**: n8n `apiBase` → `https://live.dodopayments.com`, 라이브 상품 ID, 라이브 API 키 크레덴셜로 바꾼 뒤 `pay-config.js` 의 `dodo.default` 를 `true` 로 한 줄만 바꾸면 됩니다.
+- `?test=pay` 와 함께 쓰면 n8n 이 엔진 호출 없이 데모 영상으로 완료 응답합니다(테스트 결제 금액은 $0.10 이 아니라 정상 단가).

@@ -820,6 +820,280 @@
     });
   }
 
+
+  /* =========================================================
+     Dodo Payments (Checkout Session · n8n 경유)
+     · ?pay=dodo → 이 브라우저는 Dodo 결제 (?pay=paypal 로 되돌림)
+     · CFG.dodo.default = true → 모든 방문자 Dodo (라이브 전환 1줄)
+     · 결제 전 입력값(사진·음성·대사)은 sessionStorage 에 잠시 두고
+       돌아오면 검증 후 그대로 이어서 영상 생성을 시작한다.
+     ========================================================= */
+  var DODO_FLAG_KEY = "ceptall_pay_provider_v1";
+  var DODO_PENDING_KEY = "dear_moment_dodo_pending_v1";
+  var dodoBusy = false;
+
+  function dodoConf() { return CFG.dodo || {}; }
+  function dodoActive() {
+    var D = dodoConf();
+    var p = "";
+    try { p = String(new URLSearchParams(String(window.location.search || "")).get(D.payParam || "pay") || "").toLowerCase(); } catch (e) {}
+    if (p === "dodo" && D.enabled) { try { localStorage.setItem(DODO_FLAG_KEY, "dodo"); } catch (e) {} return true; }
+    if (p === "paypal") { try { localStorage.removeItem(DODO_FLAG_KEY); } catch (e) {} return false; }
+    if (D.enabled && D.default) return true;
+    try { return !!(D.enabled && localStorage.getItem(DODO_FLAG_KEY) === "dodo"); } catch (e) { return false; }
+  }
+  function dodoCloneEnabled() { return dodoConf().cloneAddonEnabled === true; }
+
+  function mountPay() {
+    if (dodoActive()) mountDodo();
+    else mountPayPal();
+  }
+
+  function dodoReturnUrl() {
+    var u = location.origin + location.pathname + "?pay=dodo";
+    if (TEST) u += "&test=pay";
+    var lg = I.lang || "ko";
+    if (lg !== "ko") u += "&lang=" + encodeURIComponent(lg);
+    return u;
+  }
+
+  function saveDodoPending() {
+    try {
+      sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify({
+        v: 1,
+        len: String(state.len),
+        mode: state.mode,
+        outfit: state.outfit,
+        customOutfit: state.customOutfit || "",
+        expr: state.expr,
+        exprCustom: state.exprCustom || "",
+        photo: state.photo,
+        photoSrc: state.photoSrc,
+        voice: {
+          tab: state.voice.tab,
+          preset: state.voice.preset,
+          dataUrl: state.voice.dataUrl || "",
+          seconds: state.voice.seconds || 0,
+          source: state.voice.source || ""
+        },
+        script: state.script,
+        testMode: TEST,
+        lang: I.lang || "ko",
+        at: Date.now()
+      }));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function readDodoPending() {
+    try {
+      var raw = sessionStorage.getItem(DODO_PENDING_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && p.v === 1) ? p : null;
+    } catch (e) { return null; }
+  }
+  function clearDodoPending() { try { sessionStorage.removeItem(DODO_PENDING_KEY); } catch (e) {} }
+
+  function cleanDodoQuery() {
+    try {
+      var u = new URL(location.href);
+      ["payment_id", "subscription_id", "status", "license_key", "email"].forEach(function (k) { u.searchParams.delete(k); });
+      var qs = u.searchParams.toString();
+      history.replaceState(null, "", u.pathname + (qs ? "?" + qs : "") + (u.hash || ""));
+    } catch (e) {}
+  }
+
+  function applyDodoCopy() {
+    var sub = $('[data-i18n="pay.sub"]');
+    if (sub) { sub.setAttribute("data-i18n", "pay.dodoSub"); sub.textContent = T("pay.dodoSub"); }
+    var sec = $('[data-i18n="pay.secure"]');
+    if (sec) { sec.setAttribute("data-i18n", "pay.dodoSecure"); sec.textContent = T("pay.dodoSecure"); }
+    var gate = $("#pp-gate span[data-i18n]");
+    if (gate) { gate.setAttribute("data-i18n", "pay.dodoGate"); gate.textContent = T("pay.dodoGate"); }
+  }
+
+  /* Dodo "No voice cloning" — 복제 옵션을 끄면 '내 목소리' 탭을 숨긴다 */
+  function applyClonePolicy() {
+    if (dodoCloneEnabled()) return;
+    var tab = $('.seg-btn[data-voice-tab="mine"]');
+    var pane = $("#voice-pane-mine");
+    if (tab) tab.hidden = true;
+    if (pane) pane.hidden = true;
+    if (state.voice.tab === "mine") { state.voice.tab = "ai"; renderSummary(); }
+    if (!document.getElementById("dodo-clone-note")) {
+      var note = document.createElement("p");
+      note.id = "dodo-clone-note";
+      note.className = "dodo-clone-note";
+      note.textContent = T("voice.dodoNoClone");
+      var host = tab && tab.parentNode ? tab.parentNode : null;
+      if (host && host.parentNode) host.parentNode.insertBefore(note, host.nextSibling);
+    }
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  function mountDodo() {
+    var host = $("#pp-host");
+    if (!host) return;
+    applyDodoCopy();
+    applyClonePolicy();
+    if (ppBtn) { try { ppBtn.close(); } catch (e) {} ppBtn = null; }
+    if (!dodoConf().checkoutUrl) { payNote("err", T("pay.dodoFail")); return; }
+    host.innerHTML = "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dodo-pay";
+    btn.innerHTML = '<span aria-hidden="true">💳</span><span>' + esc(T("pay.dodoBtn")) + "</span>";
+    btn.addEventListener("click", function () {
+      if (dodoBusy) return;
+      if (!validate()) return;
+      dodoBusy = true;
+      btn.disabled = true;
+      btn.classList.add("is-busy");
+      payNote("", T("pay.dodoPreparing"));
+      caTrack("app_pay_click", "click");
+      if (!saveDodoPending()) {
+        dodoBusy = false; btn.disabled = false; btn.classList.remove("is-busy");
+        payNote("err", T("pay.dodoStoreFail"));
+        return;
+      }
+      var body = {
+        kind: "dear-moment",
+        lengthSec: Number(state.len),
+        cloneAddon: state.voice.tab === "mine" && dodoCloneEnabled(),
+        mode: state.mode,
+        lang: I.lang || "ko",
+        returnUrl: dodoReturnUrl()
+      };
+      fetch(dodoConf().checkoutUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = {}; }
+          return { ok: r.ok, d: j };
+        });
+      }).then(function (res) {
+        var url = res.d && (res.d.checkout_url || res.d.checkoutUrl || "");
+        if (!res.ok || !url) {
+          dodoBusy = false; btn.disabled = false; btn.classList.remove("is-busy");
+          clearDodoPending();
+          payNote("err", (res.d && res.d.error) ? String(res.d.error) : T("pay.dodoFail"));
+          return;
+        }
+        /* 같은 탭에서 결제 페이지로 이동 → 복귀 시 sessionStorage 의 대기 주문으로 이어서 생성 */
+        try { (window.top || window).location.href = url; } catch (e) { window.location.href = url; }
+      }).catch(function () {
+        dodoBusy = false; btn.disabled = false; btn.classList.remove("is-busy");
+        payNote("err", T("pay.dodoFail"));
+      });
+    });
+    host.appendChild(btn);
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  function restoreDodoPending(p) {
+    if (!p) return false;
+    state.len = String(p.len || state.len);
+    state.mode = p.mode || state.mode;
+    state.outfit = p.outfit || state.outfit;
+    state.customOutfit = p.customOutfit || "";
+    state.expr = p.expr || state.expr;
+    state.exprCustom = p.exprCustom || "";
+    state.photo = p.photo || null;
+    state.photoSrc = p.photoSrc || "";
+    state.script = p.script || "";
+    state.consent = true;
+    state.voice = {
+      tab: (p.voice && p.voice.tab) || "ai",
+      preset: (p.voice && p.voice.preset) || state.voice.preset,
+      file: null,
+      dataUrl: (p.voice && p.voice.dataUrl) || "",
+      seconds: (p.voice && p.voice.seconds) || 0,
+      source: (p.voice && p.voice.source) || ""
+    };
+    if (state.voice.tab === "mine" && !dodoCloneEnabled()) state.voice.tab = "ai";
+    var ta = $("#script"); if (ta) ta.value = state.script;
+    var oc = $("#outfit-custom"); if (oc) oc.value = state.customOutfit;
+    var ec = $("#expr-custom"); if (ec) ec.value = state.exprCustom;
+    var chk = $("#consent"); if (chk) chk.checked = true;
+    setMode(state.mode);
+    setOutfit(state.outfit);
+    setExpr(state.expr);
+    setVoiceTab(state.voice.tab);
+    setVoicePresetSilent(state.voice.preset);
+    setLength(state.len);
+    renderPhoto();
+    renderCounter();
+    renderGate();
+    renderAll();
+    return true;
+  }
+
+  function handleDodoReturn() {
+    var q = null;
+    try { q = new URLSearchParams(String(window.location.search || "")); } catch (e) { return; }
+    var pid = q.get("payment_id") || "";
+    if (!pid) return;
+    var st = String(q.get("status") || "").toLowerCase();
+    cleanDodoQuery();
+    if (st && st !== "succeeded") {
+      clearDodoPending();
+      payNote("err", T("pay.dodoNotPaid", { status: st || "-" }));
+      return;
+    }
+    var base = (dodoConf().verifyUrl || "").trim();
+    if (!base) { payNote("err", T("pay.dodoVerifyFail")); return; }
+    payNote("", T("pay.dodoVerifying"));
+    var vurl = base + (base.indexOf("?") >= 0 ? "&" : "?") +
+      "payment_id=" + encodeURIComponent(pid) + "&app=dear-moment";
+    fetch(vurl, { method: "GET" }).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) {}
+        return j;
+      });
+    }).then(function (d) {
+      if (!d || d.paid !== true) {
+        payNote("err", T("pay.dodoVerifyFail"));
+        return;
+      }
+      var pend = readDodoPending();
+      clearDodoPending();
+      var len = Number((pend && pend.len) || d.length_sec || state.len) || Number(state.len);
+      var usd = (d.amount_usd != null && d.amount_usd !== "") ? String(d.amount_usd) : price(len);
+      var at = d.created_at ? new Date(d.created_at) : new Date();
+      if (isNaN(at.getTime())) at = new Date();
+      var order = {
+        provider: "dodo",
+        orderId: "DM" + len + "-" + Date.now().toString(36),
+        captureId: pid,
+        payerId: "",
+        status: "COMPLETED",
+        amount: usd,
+        currency: "USD",
+        lengthSec: len,
+        mode: (pend && pend.mode) || state.mode,
+        at: at.toISOString(),
+        webhook: "skip",
+        dodoPaymentId: pid
+      };
+      if (!pend) {
+        saveOrder(order);
+        showReceipt(order);
+        payNote("err", T("pay.dodoNoPending"));
+        return;
+      }
+      restoreDodoPending(pend);
+      saveOrder(order);
+      showReceipt(order);
+      payNote("ok", T("pay.dodoVerified"));
+      startGeneration(order);
+    }).catch(function () {
+      payNote("err", T("pay.dodoVerifyFail"));
+    });
+  }
+
   /* ---------- 주문 저장 · Webhook ---------- */
   function loadOrders() {
     try {
@@ -1391,7 +1665,7 @@
     if (!TEST) return;
     var b = document.createElement("div");
     b.className = "test-badge";
-    b.textContent = "[결제 테스트 모드 · $0.10]";
+    b.textContent = dodoActive() ? "[결제 테스트 모드]" : "[결제 테스트 모드 · $0.10]";
     document.body.appendChild(b);
   }
 
@@ -1643,9 +1917,10 @@
       /* 이전 주문은 영수증 카드에 자동으로 띄우지 않는다 (새 결제 흐름을 가리지 않도록) */
       state.lastOrder = null;
     }
-    mountPayPal();
+    mountPay();
     mountTestBadge();
     maybeResume();
+    handleDodoReturn();
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {
         try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}

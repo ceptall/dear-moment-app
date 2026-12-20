@@ -1353,3 +1353,20 @@ html.ceptall-embed .app { padding-top: 6px; }
 .pay-refund { color: #8a6a34; }
 .rc-refund { margin-top: 8px; }
 .rc-refund a, .faq a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+
+
+/* Dodo Payments (?pay=dodo / CFG.dodo.default) */
+.dodo-pay {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 48px; height: 48px; padding: 0 16px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: #191919; color: #fff; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em;
+  box-shadow: 0 2px 8px rgba(0,0,0,.14);
+  transition: background .15s ease, opacity .15s ease;
+}
+.dodo-pay:hover { background: #2b2b2b; }
+.dodo-pay:disabled, .dodo-pay.is-busy { opacity: .6; cursor: default; }
+.dodo-clone-note {
+  margin: 8px 0 0; padding: 9px 11px; border-radius: 11px;
+  background: #f4f4f5; color: #555; font-size: 11.5px; line-height: 1.55;
+}
