@@ -42,6 +42,16 @@
     } catch (e) {}
   }
 
+  /* 셸 페이지(ceptall.co.kr)에 현재 앱 언어를 알린다.
+     셸의 한국어 안내 글(.cept-guide)은 앱 안에서 언어를 바꾸면 같이 숨겨지도록 dm-lang 메시지를 받는다. */
+  function notifyParentLang(lang) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "dm-lang", lang: String(lang || (window.I18N && window.I18N.lang) || "ko") }, "*");
+      }
+    } catch (e) {}
+  }
+
   /* 미리보기(샘플 영상) 재생 도달 — 페이지당 1회 */
   var previewTracked = false;
   function trackPreview(source) {
@@ -253,11 +263,13 @@
   }
 
   function setClenPrice() {
+    var isPA = payProvider() === "payapp";
+    var mine = state.voice.tab === "mine";
     var cp = $("#clen-price");
-    if (cp) cp.textContent = priceText(state.len);
+    if (cp) cp.textContent = isPA ? krwText(payappCost(state.len, mine)) : priceText(state.len);
     var ca = $("#clen-approx");
     if (ca) {
-      var a = approxMoney(price(state.len));
+      var a = isPA ? "" : approxMoney(price(state.len));
       ca.textContent = a ? " · " + a : "";
     }
   }
@@ -860,12 +872,13 @@
 
   /* =========================================================
      PayApp (국내 원화 결제 · WordPress dm-payapp REST 경유)
-     · 한국어(ko) 방문자 → 페이앱(원화 고정가 5·10·15·30초)
+     · 한국어(ko) 방문자 → 페이앱(원화 5~60초 · 고정 4종 + 직접 설정)
      · 해외(en·ja·es·zh) 방문자 → PayPal (USD)
      · ?pay=payapp / ?pay=paypal 로 이 브라우저에서만 수동 전환(테스트)
      · ?pay=dodo 는 기존처럼 Dodo Payments 테스트 분기 (payProvider 참고)
      · 금액 계산·결제 확인·피드백 웹훅은 ceptall.co.kr 의 dm-payapp REST 가 담당하고,
        키는 WordPress 옵션에만 있다. 이 파일에는 공개 URL·가격만 둔다.
+     · 원화 공식(WP dm-payapp/v1/create 백엔드와 동일): 2,900 + (초-5)×400 (5~60초), 복제 +3,500원
      ========================================================= */
   var PAYAPP_FLAG_KEY = "dm-pay-provider";
   var payappBusy = false;
@@ -873,22 +886,42 @@
 
   function payappConf() { return (CFG && CFG.payapp) || {}; }
   function krwText(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
-  function payappCost(len, withClone) {
+  /* 길이(초)별 기본 원화 가격(복제 추가금 제외) — 백엔드 dm-payapp 과 같은 식 */
+  function payappKrwBase(len) {
     var c = payappConf();
-    var krw = Number((c.krwPrices || {})[String(len)] || 0);
+    var cu = c.krwCustom || {};
+    var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
+    var sec = Math.round(Number(len));
+    if (!isFinite(sec) || sec < lo || sec > hi) return 0;
+    var fixed = Number((c.krwPrices || {})[String(sec)] || 0);
+    if (fixed) return fixed;
+    var base = cu.base != null ? Number(cu.base) : 2900;
+    var per = cu.perSec != null ? Number(cu.perSec) : 400;
+    return base + (sec - lo) * per;
+  }
+  function payappCost(len, withClone) {
+    var krw = payappKrwBase(len);
     if (!krw) return 0;
-    return krw + (withClone ? Number(c.cloneKrw || 3500) : 0);
+    return krw + (withClone ? Number(payappConf().cloneKrw || 3500) : 0);
   }
   function payappLenFromKrw(amountKrw) {
     var c = payappConf();
-    var prices = c.krwPrices || {};
+    var cu = c.krwCustom || {};
+    var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
+    var base = cu.base != null ? Number(cu.base) : 2900;
+    var per = cu.perSec != null ? Number(cu.perSec) : 400;
     var clone = Number(c.cloneKrw || 3500);
     var k = Number(amountKrw || 0);
-    var keys = Object.keys(prices);
-    var i;
-    for (i = 0; i < keys.length; i++) if (Number(prices[keys[i]]) === k) return keys[i];
-    for (i = 0; i < keys.length; i++) if (Number(prices[keys[i]]) + clone === k) return keys[i];
-    return "";
+    function solve(v) {
+      var d = v - base;
+      if (!(d >= 0) || !(per > 0) || d % per !== 0) return "";
+      var sec = lo + d / per;
+      return (sec >= lo && sec <= hi) ? String(sec) : "";
+    }
+    var hit = solve(k);
+    if (hit) return hit;
+    hit = solve(k - clone);
+    return hit || "";
   }
   function payappActive() {
     var c = payappConf();
@@ -1034,7 +1067,7 @@
       captureId: (d && d.mulNo) || payappOrderId || "",
       status: "COMPLETED",
       amount: Number((d && d.amountUsd) || price(len)).toFixed(2),
-      amountKrw: Number((d && d.amountKrw) || payappCost(len, false)),
+      amountKrw: Number((d && d.amountKrw) || payappCost(len, (pending && pending.voice && pending.voice.tab === "mine") || state.voice.tab === "mine")),
       currency: "USD",
       lengthSec: Number(len),
       mode: (pending && pending.mode) || state.mode,
@@ -1292,10 +1325,10 @@
     var note = document.getElementById("dodo-clone-note");
     if (visible && note) note.remove();
   }
-  /* PayApp 백엔드는 5·10·15·30초 고정가만 지원 — 페이앱 모드에서는 직접 설정 칸을 숨기고 고정 길이로 맞춘다 */
+  /* 직접 설정(5~60초) 칸 — 페이앱 백엔드도 5~60초를 받으므로 두 결제 수단 모두 항상 보여 준다 */
   function applyCustomLenVisibility(forPayApp) {
     var wrap = $("#custom-len");
-    if (wrap) wrap.hidden = !!forPayApp;
+    if (wrap) wrap.hidden = false;
     if (forPayApp && !payappCost(state.len, false)) setLength("15");
   }
 
@@ -1505,6 +1538,7 @@
       captureId: order.captureId,
       status: order.status,
       amount: order.amount,
+      amountKrw: order.amountKrw || undefined,
       currency: order.currency,
       lengthSec: order.lengthSec,
       durationSec: order.lengthSec,
@@ -2280,6 +2314,7 @@
 
     // 언어
     I.onChange(function () {
+      notifyParentLang(I.lang);
       renderAll();
       renderGate();
       if (state.lastOrder) renderReceipt();
@@ -2311,6 +2346,7 @@
     mountTestBadge();
     maybeResume();
     handleDodoReturn(); handlePayAppReturn();
+    notifyParentLang(I.lang);
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {
         try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}

@@ -91,16 +91,21 @@ window.DEAR_MOMENT_CONFIG = {
   }
 };
 /* 9) payapp ── PayApp (국내 원화 결제 · WordPress dm-payapp REST 경유)
-     · 한국어(ko) 방문자는 페이앱(원화 5·10·15·30초 고정가), 해외(en·ja·es·zh) 방문자는 PayPal(USD).
+     · 한국어(ko) 방문자는 페이앱(원화 5~60초), 해외(en·ja·es·zh) 방문자는 PayPal(USD).
      · ?pay=payapp / ?pay=paypal 로 이 브라우저에서 수동 전환(테스트). ?pay=dodo 는 Dodo 테스트 분기.
      · 금액·결제 확인(feedbackurl·verify)은 ceptall.co.kr WordPress 옵션의 키로 서버에서 검증한다.
        (키는 이 파일·GitHub에 없다. payapp.default=false 로 바꾸면 한국어 방문자도 PayPal 기본으로 돌아간다.)
-     · krwPrices: 페이앱 백엔드가 허용하는 4개 길이의 고정 원화 가격. cloneKrw 는 '내 목소리' 복제 추가금.
-     · 백엔드는 5·10·15·30초 외의 길이(직접 설정)를 받지 않으므로, 페이앱 모드에서는 직접 설정 칸을 숨긴다. */
+     · 원화 공식 (WP dm-payapp/v1/create 백엔드와 1원 단위로 동일 · 2026-12-24 확장):
+         2,900원 + (초 - 5) × 400원   (5~60초 정수)
+         5초 2,900 · 10초 4,900 · 15초 6,900 · 30초 12,900 · 60초 24,900원
+         내 목소리 복제는 길이와 관계없이 +3,500원 (cloneKrw).
+     · krwPrices: 대표 4개 길이의 고정 원화 가격(위 공식과 같은 값, 카드 표시용).
+     · krwCustom: 직접 설정(5~60초)을 포함한 원화 계산식. 백엔드 검증 범위는 5~60초 정수다. */
 window.DEAR_MOMENT_CONFIG.payapp = {
   enabled: true,
   default: true,
   krwPrices: { 5: 2900, 10: 4900, 15: 6900, 30: 12900 },
+  krwCustom: { min: 5, max: 60, base: 2900, perSec: 400 },
   cloneKrw: 3500,
   payParam: "pay",
   createUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/create",
