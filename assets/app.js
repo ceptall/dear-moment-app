@@ -203,7 +203,7 @@
   }
 
   /* ---------- 요약 ---------- */
-  function renderSummary() {
+  function renderSummary() { var paBtn=document.querySelector("#dm-payapp-host button"); if(paBtn){ var paKrw=((payappConf().krwPrices||{})[state.len]||0)+(state.voice.tab==="mine"?(payappConf().cloneKrw||3500):0); paBtn.innerHTML='<span aria-hidden="true">💳</span><span>페이앱으로 결제 · '+paKrw.toLocaleString("ko-KR")+'원</span>'; }
     $("#sum-mode").textContent = modeName();
     $("#sum-photo").textContent = photoLabel();
     $("#sum-outfit").textContent = outfitLabel();
