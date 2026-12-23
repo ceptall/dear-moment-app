@@ -41,9 +41,10 @@
       주문 내역을 보관하는 브라우저 저장소 키. 사진·음성은 저장하지 않습니다.
 
    7) approxFx
-      언어별 '참고 환산 통화'. 실제 결제는 언제나 currency(USD)로 하고,
+      언어별 '참고 환산 통화'. PayPal 결제(해외 방문자)는 언제나 USD로 결제하고,
       화면에만 "약 7,000원"처럼 작게 같이 보여 줍니다. 환율이 크게 움직이면
       rate 값만 고치면 됩니다. en 은 실제 결제 통화라 표시하지 않습니다.
+      한국어 방문자(페이앱 결제)는 price.payappNote 문구와 payapp.krwPrices 원화 가격을 그대로 보여 줍니다.
    ========================================================= */
 window.DEAR_MOMENT_CONFIG = {
   clientId: "BAAeTO2wh0AOvZnensGcDulQF-lwOSKzJBvh9-LALhnGeVCalm7EO4eif_Hh4KZat4m03_AT6GLWE3zRik",
@@ -89,5 +90,21 @@ window.DEAR_MOMENT_CONFIG = {
     cloneAddonEnabled: false
   }
 };
-/* 9) payapp - PayApp (domestic KRW). USD is the base price; the WP backend converts at the daily rate, rounded to nearest 100 KRW, and verifies the feedbackurl webhook (hash/linkval/amount) server-side. Secrets live only in WP options. ?pay=payapp activates in this browser, ?pay=paypal reverts. payapp.default=true makes PayApp the default for Korean (ko) visitors; overseas stays PayPal USD. */
-window.DEAR_MOMENT_CONFIG.payapp={enabled:true,default:false,krwPrices:{5:2900,10:4900,15:6900,30:12900},cloneKrw:3500,payParam:"pay",createUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/create",verifyUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/verify",healthUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/health",jsUrl:"https://lite.payapp.kr/public/api/v2/payapp-lite.js"};
+/* 9) payapp ── PayApp (국내 원화 결제 · WordPress dm-payapp REST 경유)
+     · 한국어(ko) 방문자는 페이앱(원화 5·10·15·30초 고정가), 해외(en·ja·es·zh) 방문자는 PayPal(USD).
+     · ?pay=payapp / ?pay=paypal 로 이 브라우저에서 수동 전환(테스트). ?pay=dodo 는 Dodo 테스트 분기.
+     · 금액·결제 확인(feedbackurl·verify)은 ceptall.co.kr WordPress 옵션의 키로 서버에서 검증한다.
+       (키는 이 파일·GitHub에 없다. payapp.default=false 로 바꾸면 한국어 방문자도 PayPal 기본으로 돌아간다.)
+     · krwPrices: 페이앱 백엔드가 허용하는 4개 길이의 고정 원화 가격. cloneKrw 는 '내 목소리' 복제 추가금.
+     · 백엔드는 5·10·15·30초 외의 길이(직접 설정)를 받지 않으므로, 페이앱 모드에서는 직접 설정 칸을 숨긴다. */
+window.DEAR_MOMENT_CONFIG.payapp = {
+  enabled: true,
+  default: true,
+  krwPrices: { 5: 2900, 10: 4900, 15: 6900, 30: 12900 },
+  cloneKrw: 3500,
+  payParam: "pay",
+  createUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/create",
+  verifyUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/verify",
+  healthUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/health",
+  jsUrl: "https://lite.payapp.kr/public/api/v2/payapp-lite.js"
+};

@@ -1,7 +1,7 @@
 /* =========================================================
    Dear Moment — 앱 로직
    · 3가지 모드 / 사진(업로드·샘플) / 의상·표정 / 목소리(내 샘플·AI 프리셋)
-     / 대사 글자 수 안내 / 15·30·60초 길이별 PayPal 1편 결제
+     / 대사 글자 수 안내 / 길이별 1편 결제 (한국어=페이앱 원화 · 해외=PayPal USD)
    · 결제 완료 → 주문 기록(localStorage) → n8n Webhook(설정 시) → 데모 프리뷰
    · 사진·음성 원본은 브라우저 저장소에 남기지 않는다.
    ========================================================= */
@@ -203,7 +203,13 @@
   }
 
   /* ---------- 요약 ---------- */
-  function renderSummary() { var paBtn=document.querySelector("#dm-payapp-host button"); if(paBtn){ var paKrw=((payappConf().krwPrices||{})[state.len]||0)+(state.voice.tab==="mine"?(payappConf().cloneKrw||3500):0); paBtn.innerHTML='<span aria-hidden="true">💳</span><span>페이앱으로 결제 · '+paKrw.toLocaleString("ko-KR")+'원</span>'; }
+  function renderSummary() {
+    var isPA = payProvider() === "payapp";
+    var mine = state.voice.tab === "mine";
+    var paBtn = document.querySelector("#pp-host .dodo-pay");
+    if (paBtn && isPA) {
+      paBtn.innerHTML = '<span aria-hidden="true">💳</span><span>' + esc(T("pay.payappBtn", { amount: krwText(payappCost(state.len, mine)) })) + "</span>";
+    }
     $("#sum-mode").textContent = modeName();
     $("#sum-photo").textContent = photoLabel();
     $("#sum-outfit").textContent = outfitLabel();
@@ -215,24 +221,32 @@
     $("#sum-expr").textContent = exLabel;
     $("#sum-voice").textContent = voiceLabel();
     $("#sum-length").textContent = lengthLabel();
+    var priceHtml = isPA ? esc(krwText(payappCost(state.len, mine))) : esc(priceText(state.len)) + approxInline(price(state.len));
     var sp = $("#sum-price");
-    if (sp) sp.innerHTML = esc(priceText(state.len)) + approxInline(price(state.len));
+    if (sp) sp.innerHTML = priceHtml;
     var amt = $("#pp-amount");
-    if (amt) amt.innerHTML = esc(priceText(state.len)) + approxInline(price(state.len));
+    if (amt) amt.innerHTML = priceHtml;
     var cr = $("#sum-clone-row");
     if (cr) cr.hidden = state.voice.tab !== "mine";
+    var addon = $("#sum-clone-addon");
+    if (addon) addon.textContent = isPA ? ("+" + krwText(payappConf().cloneKrw || 3500)) : (CFG.cloneAddonText || "+$2.49");
     $$("#len-grid .len").forEach(function (b) {
       var sec = b.getAttribute("data-len");
-      var usd = (basePrice(sec) + cloneAddon()).toFixed(2);
       var p = b.querySelector(".l-amt");
-      if (p) p.textContent = "$" + usd;
       var ap = b.querySelector(".l-approx");
+      if (isPA) {
+        if (p) p.textContent = krwText(payappCost(sec, mine));
+        if (ap) ap.textContent = "";
+        return;
+      }
+      var usd = (basePrice(sec) + cloneAddon()).toFixed(2);
+      if (p) p.textContent = "$" + usd;
       if (ap) ap.textContent = approxMoney(usd);
     });
     setClenPrice();
     var note = $("#approx-note");
     if (note) {
-      var nt = T("price.approxNote");
+      var nt = T(note.getAttribute("data-i18n") || "price.approxNote");
       note.textContent = nt;
       note.hidden = !nt;
     }
@@ -844,9 +858,329 @@
   }
   function dodoCloneEnabled() { return dodoConf().cloneAddonEnabled === true; }
 
-  /* PayApp (domestic KRW) — USD base price, WP backend converts at daily rate rounded to 100 KRW and verifies feedbackurl webhook server-side. PayPal USD stays default overseas. */ function payappConf(){ return (CFG && CFG.payapp) || {}; } function payappActive(){   var c=payappConf(); if(!c.enabled) return false;   var payParam=c.payParam||"pay";   try{     var q=new URLSearchParams(location.search); var v=(q.get(payParam)||"").toLowerCase();     if(v==="payapp"){ try{sessionStorage.setItem("dm-pay-provider","payapp");}catch(e){} return true; }     if(v==="paypal"||v==="dodo"){ try{sessionStorage.removeItem("dm-pay-provider");}catch(e){} return false; }     if(sessionStorage.getItem("dm-pay-provider")==="payapp") return true;   }catch(e){}   return !!(c.default && (I.lang||"ko")==="ko"); } var payappBusy=false; function loadPayAppJs(){   return new Promise(function(resolve,reject){     if(window.PayApp) return resolve();     var s=document.createElement("script"); s.src=payappConf().jsUrl||"https://lite.payapp.kr/public/api/v2/payapp-lite.js";     s.onload=function(){resolve();}; s.onerror=function(){reject(new Error("payapp js"));};     document.head.appendChild(s);   }); } function mountPayApp(hostEl){   var host=hostEl||$("#pp-host"); if(!host) return;   if(!hostEl&&ppBtn){ try{ppBtn.close();}catch(e){} ppBtn=null; }   host.innerHTML="";   var btn=document.createElement("button"); btn.type="button"; btn.className="dodo-pay";   btn.innerHTML='<span aria-hidden="true">💳</span><span>페이앱으로 결제 · '+(((payappConf().krwPrices||{})[state.len]||0)+(state.voice.tab==="mine"?(payappConf().cloneKrw||3500):0)).toLocaleString("ko-KR")+'원</span>';   btn.addEventListener("click",function(){     if(payappBusy) return; if(!validate()) return;     payappBusy=true; btn.disabled=true; btn.classList.add("is-busy");     payNote("","페이앱 결제를 준비하고 있어요…"); caTrack("app_pay_click","click");     if(!saveDodoPending()){ payappBusy=false; btn.disabled=false; btn.classList.remove("is-busy"); payNote("err",T("pay.dodoStoreFail")); return; }     var body={seconds:Number(state.len),clone:state.voice.tab==="mine",returnUrl:(function(){try{return (window.top&&window.top!==window)?window.top.location.href:location.href;}catch(e){return location.href;}})()};     fetch(payappConf().createUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})     .then(function(r){return r.text().then(function(txt){var j={};try{j=txt?JSON.parse(txt):{};}catch(e){}return{ok:r.ok,d:j};});})     .then(function(res){       var d=res.d||{};       if(!res.ok||!d.orderId){ throw new Error(d.message||"payapp create failed"); }       return loadPayAppJs().then(function(){         PayApp.setParam("userid",d.userid);         PayApp.setParam("shopname",d.shopname||"Dear Moment");         PayApp.setParam("goodname",d.goodname||"Dear Moment");         PayApp.setParam("price",String(d.amountKrw));         PayApp.setParam("feedbackurl",d.feedbackurl);         PayApp.setParam("returnurl",d.returnurl);         PayApp.setParam("var1",d.orderId);         PayApp.setParam("var2",d.token);         PayApp.setParam("smsuse","n");         PayApp.setParam("checkretry","y");         PayApp.setParam("skip_cstpage","y");         PayApp.payrequest();       });     }).catch(function(){       payappBusy=false; btn.disabled=false; btn.classList.remove("is-busy"); clearDodoPending();       payNote("err","페이앱 결제를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");     });   });   host.appendChild(btn); } function handlePayAppReturn(){   var q; try{q=new URLSearchParams(location.search);}catch(e){return false;}   var order=q.get("payapp_order"), token=q.get("payapp_token");   if(!order||!token) return false;   var pending=readDodoPending();   if(!pending){ payNote("err",T("pay.dodoFail")); return true; }   restoreDodoPending(pending);   payNote("","결제 결과를 확인하고 있어요…");   var tries=0;   function check(){     tries++;     fetch(payappConf().verifyUrl+"?orderId="+encodeURIComponent(order)+"&token="+encodeURIComponent(token))     .then(function(r){return r.json();})     .then(function(d){       if(d && d.paid){         clearDodoPending();         if(pending.voice&&pending.voice.tab){state.voice.tab=pending.voice.tab;try{setVoiceTab(state.voice.tab);}catch(e){}} var orderRec={provider:"payapp",orderId:"DM"+Date.now().toString(36).toUpperCase(),captureId:d.mulNo||order,status:"COMPLETED",amount:Number(d.amountUsd||price(pending.len)).toFixed(2),amountKrw:Number(d.amountKrw||0),currency:"USD",lengthSec:pending.len,mode:pending.mode,at:new Date().toISOString(),webhook:CFG.n8nWebhookUrl?"pending":"skip"}; saveOrder(orderRec); showReceipt(orderRec);         caTrack("app_purchase","purchase");         startGeneration(orderRec);       } else if(tries<10){ setTimeout(check,3000); }       else { payNote("err","결제 확인이 지연되고 있어요. 잠시 후 다시 시도해 주세요."); }     }).catch(function(){ if(tries<10) setTimeout(check,3000); else payNote("err",T("pay.dodoFail")); });   }   check();   return true; } function mountPay() {
-    if (dodoActive()) mountDodo(); else { mountPayPal(); var oldPa=document.getElementById("dm-payapp-host"); if(oldPa) oldPa.remove(); if(payappConf().enabled && (I.lang||"ko")==="ko"){ var paHost=document.createElement("div"); paHost.id="dm-payapp-host"; paHost.style.marginTop="10px"; var ppHost=$("#pp-host"); if(ppHost&&ppHost.parentNode){ ppHost.parentNode.insertBefore(paHost,ppHost.nextSibling); mountPayApp(paHost); } } }    /* dodo handled in mountPay logic above */
-    /* PayPal default; PayApp option added above for Korean visitors */
+  /* =========================================================
+     PayApp (국내 원화 결제 · WordPress dm-payapp REST 경유)
+     · 한국어(ko) 방문자 → 페이앱(원화 고정가 5·10·15·30초)
+     · 해외(en·ja·es·zh) 방문자 → PayPal (USD)
+     · ?pay=payapp / ?pay=paypal 로 이 브라우저에서만 수동 전환(테스트)
+     · ?pay=dodo 는 기존처럼 Dodo Payments 테스트 분기 (payProvider 참고)
+     · 금액 계산·결제 확인·피드백 웹훅은 ceptall.co.kr 의 dm-payapp REST 가 담당하고,
+       키는 WordPress 옵션에만 있다. 이 파일에는 공개 URL·가격만 둔다.
+     ========================================================= */
+  var PAYAPP_FLAG_KEY = "dm-pay-provider";
+  var payappBusy = false;
+  var payappCompleted = {};
+
+  function payappConf() { return (CFG && CFG.payapp) || {}; }
+  function krwText(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+  function payappCost(len, withClone) {
+    var c = payappConf();
+    var krw = Number((c.krwPrices || {})[String(len)] || 0);
+    if (!krw) return 0;
+    return krw + (withClone ? Number(c.cloneKrw || 3500) : 0);
+  }
+  function payappLenFromKrw(amountKrw) {
+    var c = payappConf();
+    var prices = c.krwPrices || {};
+    var clone = Number(c.cloneKrw || 3500);
+    var k = Number(amountKrw || 0);
+    var keys = Object.keys(prices);
+    var i;
+    for (i = 0; i < keys.length; i++) if (Number(prices[keys[i]]) === k) return keys[i];
+    for (i = 0; i < keys.length; i++) if (Number(prices[keys[i]]) + clone === k) return keys[i];
+    return "";
+  }
+  function payappActive() {
+    var c = payappConf();
+    if (!c.enabled) return false;
+    var payParam = c.payParam || "pay";
+    try {
+      var v = String(new URLSearchParams(window.location.search || "").get(payParam) || "").toLowerCase();
+      if (v === "payapp") {
+        try { sessionStorage.setItem(PAYAPP_FLAG_KEY, "payapp"); localStorage.removeItem(DODO_FLAG_KEY); } catch (e) {}
+        return true;
+      }
+      if (v === "paypal" || v === "dodo") {
+        try { sessionStorage.removeItem(PAYAPP_FLAG_KEY); } catch (e) {}
+        return false;
+      }
+      if (sessionStorage.getItem(PAYAPP_FLAG_KEY) === "payapp") return true;
+    } catch (e) {}
+    return !!(c.default && (I.lang || "ko") === "ko");
+  }
+  /* 지금 이 방문자가 쓸 결제 수단: dodo(테스트 플래그) > payapp(한국어 방문자) > paypal(그 외) */
+  function payProvider() {
+    if (dodoActive()) return "dodo";
+    if (payappActive()) return "payapp";
+    return "paypal";
+  }
+
+  function loadPayAppJs() {
+    return new Promise(function (resolve, reject) {
+      if (window.PayApp) return resolve();
+      var s = document.createElement("script");
+      s.src = payappConf().jsUrl || "https://lite.payapp.kr/public/api/v2/payapp-lite.js";
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("payapp js")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function setPendingPayApp(info) {
+    try {
+      var raw = sessionStorage.getItem(DODO_PENDING_KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (p && p.v === 1) { p.payapp = info; sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify(p)); }
+    } catch (e) {}
+  }
+  function clearPendingPayApp() {
+    try {
+      var raw = sessionStorage.getItem(DODO_PENDING_KEY);
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (p && p.v === 1 && p.payapp) { delete p.payapp; sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify(p)); }
+    } catch (e) {}
+  }
+
+  function cleanPayAppQuery() {
+    try {
+      var u = new URL(location.href);
+      ["payapp_order", "payapp_token"].forEach(function (k) { u.searchParams.delete(k); });
+      var qs = u.searchParams.toString();
+      history.replaceState(null, "", u.pathname + (qs ? "?" + qs : "") + (u.hash || ""));
+    } catch (e) {}
+  }
+
+  function payappButtonState(busy) {
+    var b = $("#pp-host .dodo-pay");
+    if (!b) return;
+    b.disabled = !!busy;
+    b.classList.toggle("is-busy", !!busy);
+  }
+
+  /* PayApp 결제 확인 폴링 — 결제는 PayAppWindow 팝업에서 진행되고,
+     WP 피드백 웹훅이 주문을 paid 로 바꾸면 이 창에서 이어서 영상 생성을 시작한다.
+     (복귀 URL이 ceptall.co.kr 셸 페이지라 iframe에 파라미터가 닿지 않아도 결제가 이어진다) */
+  function watchPayAppOrder(orderId, token, opts) {
+    opts = opts || {};
+    var tries = 0;
+    var max = opts.max || 100;
+    var closedSeen = 0;
+    function stop() {
+      payappBusy = false;
+      payappButtonState(false);
+      if (opts.onStop) { try { opts.onStop(); } catch (e) {} }
+    }
+    function check() {
+      tries++;
+      fetch(payappConf().verifyUrl + "?orderId=" + encodeURIComponent(orderId) + "&token=" + encodeURIComponent(token))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.paid) {
+            var pending = readDodoPending();
+            if (pending) restoreDodoPending(pending);
+            completePayAppOrder(d, pending, orderId);
+            if (opts.win) { try { if (!opts.win.closed) opts.win.close(); } catch (e) {} }
+            stop();
+            return;
+          }
+          var st = String((d && d.status) || "").toLowerCase();
+          if (/(cancel|fail|expire|refund)/.test(st)) {
+            clearPendingPayApp();
+            stop();
+            payNote("", opts.quiet ? "" : T("pay.payappCancel"));
+            return;
+          }
+          if (opts.win) {
+            var closed = false;
+            try { closed = !!opts.win.closed; } catch (e) { closed = false; }
+            if (closed) {
+              closedSeen++;
+              if (closedSeen >= 2) {
+                stop();
+                payNote("", opts.quiet ? "" : T("pay.payappCancel"));
+                return;
+              }
+            } else {
+              closedSeen = 0;
+            }
+          }
+          if (tries < max) { setTimeout(check, 3000); return; }
+          stop();
+          if (opts.quiet) { clearPendingPayApp(); payNote("", ""); }
+          else payNote("err", T("pay.payappSlow"));
+        })
+        .catch(function () {
+          if (tries < max) { setTimeout(check, 3000); return; }
+          stop();
+          if (opts.quiet) payNote("", "");
+          else payNote("err", T("pay.payappVerifyFail"));
+        });
+    }
+    check();
+  }
+
+  function completePayAppOrder(d, pending, payappOrderId) {
+    var key = String(payappOrderId || (d && d.mulNo) || "");
+    if (key && payappCompleted[key]) return null;
+    if (key) payappCompleted[key] = 1;
+    clearDodoPending();
+    cleanPayAppQuery();
+    var len = String((pending && pending.len) || payappLenFromKrw(d && d.amountKrw) || state.len);
+    var rec = {
+      provider: "payapp",
+      orderId: "DM" + Date.now().toString(36).toUpperCase(),
+      captureId: (d && d.mulNo) || payappOrderId || "",
+      status: "COMPLETED",
+      amount: Number((d && d.amountUsd) || price(len)).toFixed(2),
+      amountKrw: Number((d && d.amountKrw) || payappCost(len, false)),
+      currency: "USD",
+      lengthSec: Number(len),
+      mode: (pending && pending.mode) || state.mode,
+      at: new Date().toISOString(),
+      webhook: CFG.n8nWebhookUrl ? "pending" : "skip"
+    };
+    saveOrder(rec);
+    showReceipt(rec);
+    caTrack("app_purchase", "purchase");
+    if (pending) {
+      payNote("ok", T("pay.payappVerified"));
+      startGeneration(rec);
+    } else if (window.opener) {
+      payNote("ok", T("pay.payappOtherWindow"));
+    } else {
+      payNote("err", T("pay.payappNoPending"));
+    }
+    return rec;
+  }
+
+  function mountPayApp() {
+    var host = $("#pp-host");
+    if (!host) return;
+    if (ppBtn) { try { ppBtn.close(); } catch (e) {} ppBtn = null; }
+    host.innerHTML = "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dodo-pay";
+    btn.innerHTML = '<span aria-hidden="true">💳</span><span>' + esc(T("pay.payappBtn", { amount: krwText(payappCost(state.len, state.voice.tab === "mine")) })) + "</span>";
+    btn.addEventListener("click", function () {
+      if (payappBusy) return;
+      if (!validate()) return;
+      payappBusy = true;
+      payappButtonState(true);
+      payNote("", T("pay.payappPreparing"));
+      caTrack("app_pay_click", "click");
+      if (!saveDodoPending()) {
+        payappBusy = false; payappButtonState(false);
+        payNote("err", T("pay.dodoStoreFail"));
+        return;
+      }
+      var body = {
+        seconds: Number(state.len),
+        clone: state.voice.tab === "mine",
+        returnUrl: (function () {
+          try { return (window.top && window.top !== window) ? window.top.location.href : location.href; } catch (e) { return location.href; }
+        })()
+      };
+      fetch(payappConf().createUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = {}; }
+          return { ok: r.ok, d: j };
+        });
+      }).then(function (res) {
+        var d = res.d || {};
+        if (!res.ok || !d.orderId) throw new Error(d.message || "payapp create failed");
+        setPendingPayApp({ orderId: d.orderId, token: d.token, at: Date.now() });
+        return loadPayAppJs().then(function () {
+          PayApp.setParam("userid", d.userid);
+          PayApp.setParam("shopname", d.shopname || "Dear Moment");
+          PayApp.setParam("goodname", d.goodname || "Dear Moment");
+          PayApp.setParam("price", String(d.amountKrw));
+          PayApp.setParam("feedbackurl", d.feedbackurl);
+          PayApp.setParam("returnurl", d.returnurl);
+          PayApp.setParam("var1", d.orderId);
+          PayApp.setParam("var2", d.token);
+          PayApp.setParam("smsuse", "n");
+          PayApp.setParam("checkretry", "y");
+          PayApp.setParam("skip_cstpage", "y");
+          var win = null;
+          var origOpen = window.open;
+          try {
+            window.open = function () {
+              var w = origOpen.apply(window, arguments);
+              if (!win && w) win = w;
+              return w;
+            };
+            PayApp.payrequest();
+          } finally {
+            try { window.open = origOpen; } catch (e) {}
+          }
+          if (!win) {
+            clearPendingPayApp();
+            payappBusy = false; payappButtonState(false);
+            payNote("err", T("pay.payappPopupBlocked"));
+            return;
+          }
+          payNote("", T("pay.payappConfirming"));
+          watchPayAppOrder(d.orderId, d.token, { win: win, max: 100 });
+        });
+      }).catch(function () {
+        payappBusy = false; payappButtonState(false);
+        clearPendingPayApp();
+        payNote("err", T("pay.payappStartFail"));
+      });
+    });
+    host.appendChild(btn);
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+  }
+
+  /* PayApp 결제창에서 돌아왔을 때 — 쿼리 파라미터가 iframe까지 전달된 경우 */
+  function handlePayAppReturn() {
+    var q; try { q = new URLSearchParams(String(window.location.search || "")); } catch (e) { return false; }
+    var order = q.get("payapp_order");
+    var token = q.get("payapp_token");
+    var pending = readDodoPending();
+    if (order && token) {
+      if (pending) restoreDodoPending(pending);
+      payNote("", T("pay.payappConfirming"));
+      watchPayAppOrder(order, token, { max: 10 });
+      return true;
+    }
+    /* 파라미터가 사라져도(셸 iframe 등) 이 탭에 저장해 둔 주문 번호로 결제 결과를 확인한다 */
+    if (pending && pending.payapp && pending.payapp.orderId && pending.payapp.token) {
+      if (Date.now() - Number(pending.payapp.at || 0) < 2 * 3600 * 1000) {
+        payNote("", T("pay.payappConfirming"));
+        watchPayAppOrder(pending.payapp.orderId, pending.payapp.token, { max: 20, quiet: true });
+        return true;
+      }
+      clearPendingPayApp();
+    }
+    return false;
+  }
+
+  function mountPay() {
+    var provider = payProvider();
+    applyPayCopy(provider);
+    payNote("", "");
+    if (ppBtn) { try { ppBtn.close(); } catch (e) {} ppBtn = null; }
+    var host = $("#pp-host");
+    if (host) host.innerHTML = "";
+    applyCustomLenVisibility(provider === "payapp");
+    if (provider === "dodo") {
+      mountDodo();
+    } else if (provider === "payapp") {
+      applyCloneVisible(true);
+      mountPayApp();
+    } else {
+      applyCloneVisible(true);
+      mountPayPal();
+    }
+    renderSummary();
   }
 
   function dodoReturnUrl() {
@@ -904,22 +1238,72 @@
     } catch (e) {}
   }
 
-  function applyDodoCopy() {
-    var sub = $('[data-i18n="pay.sub"]');
-    if (sub) { sub.setAttribute("data-i18n", "pay.dodoSub"); sub.textContent = T("pay.dodoSub"); }
-    var sec = $('[data-i18n="pay.secure"]');
-    if (sec) { sec.setAttribute("data-i18n", "pay.dodoSecure"); sec.textContent = T("pay.dodoSecure"); }
-    var gate = $("#pp-gate span[data-i18n]");
-    if (gate) { gate.setAttribute("data-i18n", "pay.dodoGate"); gate.textContent = T("pay.dodoGate"); }
+  /* 결제 수단별로 바뀌는 안내 문구 슬롯 (index.html 의 id 로 찾는다) */
+  var PAY_COPY_KEYS = {
+    paypal: {
+      ppSub: "pay.sub", ppGate: "consent.need", ppSecure: "pay.secure", ppRefund: "pay.refundNote",
+      sumNote: "sum.approx", approxNote: "price.approxNote",
+      cloneFee: "voice.cloneFee", cloneFeeNote: "voice.cloneFeeNote", lenCloneNote: "len.cloneNote"
+    },
+    dodo: {
+      ppSub: "pay.dodoSub", ppGate: "pay.dodoGate", ppSecure: "pay.dodoSecure", ppRefund: "pay.refundNote",
+      sumNote: "sum.approx", approxNote: "price.approxNote",
+      cloneFee: "voice.cloneFee", cloneFeeNote: "voice.cloneFeeNote", lenCloneNote: "len.cloneNote"
+    },
+    payapp: {
+      ppSub: "pay.payappSub", ppGate: "pay.payappGate", ppSecure: "pay.payappSecure", ppRefund: "pay.payappRefund",
+      sumNote: "sum.payappApprox", approxNote: "price.payappNote",
+      cloneFee: "voice.cloneFeeKrw", cloneFeeNote: "voice.cloneFeeNoteKrw", lenCloneNote: "len.cloneNoteKrw"
+    }
+  };
+  var PAY_COPY_SLOTS = [
+    ["ppSub", "#pp-sub"],
+    ["ppGate", "#pp-gate-txt"],
+    ["ppSecure", "#pp-secure"],
+    ["ppRefund", "#pp-refund"],
+    ["sumNote", "#sum-note"],
+    ["approxNote", "#approx-note"],
+    ["cloneFee", "#clone-fee"],
+    ["cloneFeeNote", "#clone-fee-note"],
+    ["lenCloneNote", "#len-clone-note"]
+  ];
+  function setCopyKey(sel, key) {
+    var el = $(sel);
+    if (!el) return;
+    el.setAttribute("data-i18n", key);
+    el.textContent = T(key);
+  }
+  function applyPayCopy(provider) {
+    var map = PAY_COPY_KEYS[provider] || PAY_COPY_KEYS.paypal;
+    PAY_COPY_SLOTS.forEach(function (slot) { setCopyKey(slot[1], map[slot[0]]); });
+    var cloneNote = document.getElementById("dodo-clone-note");
+    if (cloneNote) cloneNote.textContent = T("voice.dodoNoClone");
+  }
+  function gateText() {
+    var p = payProvider();
+    return p === "dodo" ? T("pay.dodoGate") : p === "payapp" ? T("pay.payappGate") : T("consent.need");
+  }
+  /* '내 목소리' 탭 표시 — Dodo 일 때만 복제 옵션을 숨긴다 */
+  function applyCloneVisible(visible) {
+    var tab = $('.seg-btn[data-voice-tab="mine"]');
+    var pane = $("#voice-pane-mine");
+    if (tab) tab.hidden = !visible;
+    if (pane && !visible) pane.hidden = true;
+    var note = document.getElementById("dodo-clone-note");
+    if (visible && note) note.remove();
+  }
+  /* PayApp 백엔드는 5·10·15·30초 고정가만 지원 — 페이앱 모드에서는 직접 설정 칸을 숨기고 고정 길이로 맞춘다 */
+  function applyCustomLenVisibility(forPayApp) {
+    var wrap = $("#custom-len");
+    if (wrap) wrap.hidden = !!forPayApp;
+    if (forPayApp && !payappCost(state.len, false)) setLength("15");
   }
 
   /* Dodo "No voice cloning" — 복제 옵션을 끄면 '내 목소리' 탭을 숨긴다 */
   function applyClonePolicy() {
-    if (dodoCloneEnabled()) return;
+    if (dodoCloneEnabled()) { applyCloneVisible(true); return; }
+    applyCloneVisible(false);
     var tab = $('.seg-btn[data-voice-tab="mine"]');
-    var pane = $("#voice-pane-mine");
-    if (tab) tab.hidden = true;
-    if (pane) pane.hidden = true;
     if (state.voice.tab === "mine") { state.voice.tab = "ai"; renderSummary(); }
     if (!document.getElementById("dodo-clone-note")) {
       var note = document.createElement("p");
@@ -935,7 +1319,7 @@
   function mountDodo() {
     var host = $("#pp-host");
     if (!host) return;
-    applyDodoCopy();
+    applyPayCopy("dodo");
     applyClonePolicy();
     if (ppBtn) { try { ppBtn.close(); } catch (e) {} ppBtn = null; }
     if (!dodoConf().checkoutUrl) { payNote("err", T("pay.dodoFail")); return; }
@@ -1013,7 +1397,7 @@
       seconds: (p.voice && p.voice.seconds) || 0,
       source: (p.voice && p.voice.source) || ""
     };
-    if (state.voice.tab === "mine" && !dodoCloneEnabled()) state.voice.tab = "ai";
+    if (state.voice.tab === "mine" && dodoActive() && !dodoCloneEnabled()) state.voice.tab = "ai";
     var ta = $("#script"); if (ta) ta.value = state.script;
     var oc = $("#outfit-custom"); if (oc) oc.value = state.customOutfit;
     var ec = $("#expr-custom"); if (ec) ec.value = state.exprCustom;
@@ -1334,13 +1718,17 @@
   }
 
   /* ---------- 영수증 ---------- */
+  function orderAmountHtml(o) {
+    if (o && o.provider === "payapp" && Number(o.amountKrw) > 0) return esc(krwText(o.amountKrw));
+    return "$" + esc(o.amount) + " " + esc(o.currency || "USD") + approxInline(o.amount);
+  }
   function showReceipt(order) {
     var card = $("#receipt-card");
     if (!card) return;
     card.hidden = false;
     $("#rc-sub").textContent = T("receipt.sub");
     $("#rc-id").textContent = order.orderId || "—";
-    $("#rc-amount").innerHTML = "$" + esc(order.amount) + " " + esc(order.currency || "USD") + approxInline(order.amount);
+    $("#rc-amount").innerHTML = orderAmountHtml(order);
     $("#rc-length").textContent = lengthLabel(order.lengthSec);
     $("#rc-at").textContent = I.dateLabel(order.at);
     var w = $("#rc-webhook");
@@ -1354,7 +1742,7 @@
     if (!state.lastOrder) return;
     var o = state.lastOrder;
     $("#rc-sub").textContent = T("receipt.sub");
-    $("#rc-amount").innerHTML = "$" + esc(o.amount) + " " + esc(o.currency || "USD") + approxInline(o.amount);
+    $("#rc-amount").innerHTML = orderAmountHtml(o);
     $("#rc-length").textContent = lengthLabel(o.lengthSec);
     $("#rc-at").textContent = I.dateLabel(o.at);
     var w = $("#rc-webhook");
@@ -1368,14 +1756,15 @@
     if (!ul) return;
     ul.innerHTML = state.orders.map(function (o) {
       var mode = T("mode." + (o.mode || "mourn") + ".name");
-      var line = T("orders.item", { len: o.lengthSec, mode: mode, price: "$" + o.amount });
+      var priceLabel = (o.provider === "payapp" && Number(o.amountKrw) > 0) ? krwText(o.amountKrw) : ("$" + o.amount);
+      var line = T("orders.item", { len: o.lengthSec, mode: mode, price: priceLabel });
       var play = o.videoUrl
         ? '<a class="o-play" href="' + esc(o.videoUrl) + '" target="_blank" rel="noopener" aria-label="MP4">▶</a>'
         : "";
       return '<li><span class="o-len">' + esc(o.lengthSec) + "<small>" + esc(T("unit.sec")) + "</small></span>" +
         '<span class="o-body"><b>' + esc(mode) + "</b><span>" + esc(line) + " · " + esc(I.dateLabel(o.at)) + "</span></span>" +
         play +
-        '<span class="o-amt">$' + esc(o.amount) + "</span></li>";
+        '<span class="o-amt">' + esc(priceLabel) + "</span></li>";
     }).join("");
     var empty = $("#orders-empty");
     if (empty) empty.hidden = state.orders.length > 0;
@@ -1665,7 +2054,7 @@
     if (!TEST) return;
     var b = document.createElement("div");
     b.className = "test-badge";
-    b.textContent = dodoActive() ? "[결제 테스트 모드]" : "[결제 테스트 모드 · $0.10]";
+    b.textContent = payProvider() === "paypal" ? "[결제 테스트 모드 · $0.10]" : "[결제 테스트 모드]";
     document.body.appendChild(b);
   }
 
@@ -1794,7 +2183,7 @@
       if (w) w.classList.add("is-shake");
       setTimeout(function () { if (w) w.classList.remove("is-shake"); }, 700);
       validationNote = true;
-      payNote("err", T("consent.need"));
+      payNote("err", gateText());
       if (w) { markMissing([w]); scrollToTarget(w); }
     });
 
@@ -1894,6 +2283,7 @@
       renderAll();
       renderGate();
       if (state.lastOrder) renderReceipt();
+      mountPay();
       var active = document.activeElement;
       if (active && active.id === "outfit-custom") { /* 입력 중 포커스 유지 */ }
     });

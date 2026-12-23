@@ -18,7 +18,7 @@
         title: "Dear Moment · AI 보이스 & 무빙 메시지",
         desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 15·30·60초로. AI 보이스·의상·표정 커스텀.",
         ogTitle: "Dear Moment · AI 보이스 & 무빙 메시지",
-        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 15·30·60초, PayPal 1편 결제."
+        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5·10·15·30초, 국내는 페이앱·해외는 PayPal 1편 결제."
       },
       brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
       hero: {
@@ -127,7 +127,7 @@
         voice: "목소리",
         length: "길이",
         total: "결제 금액",
-        approx: "표시 금액은 USD이며, 세금·수수료는 PayPal 결제창에서 최종 확인됩니다.",
+        approx: "표시 금액은 USD이며, 세금·수수료는 결제 화면에서 최종 확인됩니다.",
         photoNone: "선택 안 함",
         custom: "직접 입력: {v}",
         sample: "샘플 {x}",
@@ -257,7 +257,7 @@
         title: "Dear Moment · AI Voice & Moving Message",
         desc: "One photo and a few lines give a voice to the face you miss. 15, 30 and 60-second AI video messages with custom outfit, expression and voice.",
         ogTitle: "Dear Moment · AI Voice & Moving Message",
-        ogDesc: "AI video messages that give a voice to the face you miss. 15, 30 or 60 seconds, paid per video with PayPal."
+        ogDesc: "AI video messages that give a voice to the face you miss. 5, 10, 15 or 30 seconds, paid per video with PayPal."
       },
       brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
       hero: {
@@ -366,7 +366,7 @@
         voice: "Voice",
         length: "Length",
         total: "Total",
-        approx: "Amounts are in USD; taxes and fees are confirmed in the PayPal checkout.",
+        approx: "Amounts are in USD; taxes and fees are confirmed at checkout.",
         photoNone: "Not selected",
         custom: "Custom: {v}",
         sample: "Sample {x}",
@@ -496,7 +496,7 @@
         title: "Dear Moment · AIボイス＆ムービングメッセージ",
         desc: "写真一枚と短いセリフで、会いたい人の顔に声を。15・30・60秒のAIビデオメッセージ。衣装・表情・声もカスタムできます。",
         ogTitle: "Dear Moment · AIボイス＆ムービングメッセージ",
-        ogDesc: "会いたい人の顔に声をのせるAIビデオメッセージ。15・30・60秒、PayPalで1本ずつ。"
+        ogDesc: "会いたい人の顔に声をのせるAIビデオメッセージ。5・10・15・30秒、PayPalで1本ずつ。"
       },
       brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
       hero: {
@@ -605,7 +605,7 @@
         voice: "声",
         length: "長さ",
         total: "お支払い金額",
-        approx: "金額はUSDで、税金・手数料はPayPalの決済画面で確定します。",
+        approx: "金額はUSDで、税金・手数料は決済画面で確定します。",
         photoNone: "未選択",
         custom: "入力：{v}",
         sample: "サンプル{x}",
@@ -735,7 +735,7 @@
         title: "Dear Moment · Voz IA y mensaje en movimiento",
         desc: "Una foto y unas líneas para dar voz al rostro que extrañas. Mensajes de vídeo con IA de 15, 30 o 60 segundos, con ropa, expresión y voz personalizadas.",
         ogTitle: "Dear Moment · Voz IA y mensaje en movimiento",
-        ogDesc: "Mensajes de vídeo con IA que dan voz al rostro que extrañas. 15, 30 o 60 segundos, pago por vídeo con PayPal."
+        ogDesc: "Mensajes de vídeo con IA que dan voz al rostro que extrañas. 5, 10, 15 o 30 segundos, pago por vídeo con PayPal."
       },
       brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
       hero: {
@@ -844,7 +844,7 @@
         voice: "Voz",
         length: "Duración",
         total: "Total a pagar",
-        approx: "Los importes son en USD; impuestos y comisiones se confirman en PayPal.",
+        approx: "Los importes son en USD; impuestos y comisiones se confirman en el pago.",
         photoNone: "Sin seleccionar",
         custom: "Personalizado: {v}",
         sample: "Muestra {x}",
@@ -974,7 +974,7 @@
         title: "Dear Moment · AI 声音与动态留言",
         desc: "一张照片和几句台词，为思念的面容添上声音。15·30·60 秒 AI 视频留言，服装、表情、声音都可定制。",
         ogTitle: "Dear Moment · AI 声音与动态留言",
-        ogDesc: "为思念的面容添上声音的 AI 视频留言。15·30·60 秒，用 PayPal 逐支付款。"
+        ogDesc: "为思念的面容添上声音的 AI 视频留言。5·10·15·30 秒，用 PayPal 逐笔付款。"
       },
       brand: { name: "Dear Moment", sub: "AI VOICE · MOVING MESSAGE" },
       hero: {
@@ -1083,7 +1083,7 @@
         voice: "声音",
         length: "时长",
         total: "付款金额",
-        approx: "金额为美元，税费在 PayPal 结账页面最终确认。",
+        approx: "金额为美元，税费在结账页面最终确认。",
         photoNone: "未选择",
         custom: "自定义：{v}",
         sample: "示例 {x}",

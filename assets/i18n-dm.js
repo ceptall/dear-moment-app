@@ -24,14 +24,16 @@
         note: "올린·녹음한 음성은 목소리 복제와 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다.",
         cloneFee: "내 목소리 복제 +$2.49",
         cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +$2.49가 결제 금액에 더해져요.",
+        cloneFeeKrw: "내 목소리 복제 +3,500원",
+        cloneFeeNoteKrw: "내 목소리로 만들면 목소리 복제 비용 +3,500원이 결제 금액에 더해져요.",
         sizeErr: "6MB 이하 음성 파일을 올려 주세요. (60초 이내 mp3·wav·m4a 권장)",
         durErr: "10초 이상인 음성을 올려 주세요."
       },
-      sum: { clone: "내 목소리 복제", myVoice: "내 목소리(복제)" },
+      sum: { clone: "내 목소리 복제", myVoice: "내 목소리(복제)", payappApprox: "결제 금액은 원화(KRW)이며, 페이앱 결제창에서 최종 결제돼요." },
       hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5초 / 10초 / 15초 / 30초", demo: "예시 영상" },
       meta: {
         desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 그리운 분의 메시지, 고백, 축하 영상을 5·10·15·30초로. AI 보이스·의상·표정 커스텀.",
-        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5·10·15·30초, PayPal 1편 결제."
+        ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5·10·15·30초, 국내는 페이앱·해외는 PayPal 1편 결제."
       },
       len: {
         "5": { name: "짧은 한마디", chars: "약 25자" },
@@ -40,7 +42,8 @@
         "30": { name: "진심 담은 편지", chars: "약 150자" },
         recommended: "추천",
         custom: { name: "직접 설정한 길이" },
-        cloneNote: "내 목소리로 만들면 목소리 복제 +$2.49가 더해져요."
+        cloneNote: "내 목소리로 만들면 목소리 복제 +$2.49가 더해져요.",
+        cloneNoteKrw: "내 목소리로 만들면 목소리 복제 +3,500원이 더해져요."
       },
       clen: { h: "직접 설정 (5~60초)", chars: "권장 약", charsUnit: "자" },
       rec: {
@@ -104,13 +107,29 @@
         q5: "결제한 영상을 다시 받을 수 있나요?",
         a5: "완성 영상은 화면에서 바로 재생되고, MP4로 내려받거나 영상 링크를 복사해 공유할 수 있어요. 창을 닫더라도 같은 브라우저에서 6시간 이내에 다시 열면 미완료 주문이 자동으로 복구되고, 하단 '주문 내역'에서 다시 재생하거나 MP4로 저장할 수 있어요. (영상 링크는 일정 기간 뒤 만료될 수 있으니 받은 뒤 저장해 두세요.)",
         q6: "영상이 만들어지지 않으면 어떻게 되나요?",
-        a6: "네트워크나 엔진 오류로 영상이 생성되지 않은 경우 추가 비용 없이 재생성을 시도해요. 그래도 최종적으로 완성되지 않으면 PayPal 주문번호 기준으로 전액 환불해 드려요. 주문 내역의 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주시면 바로 확인해 드려요."
+        a6: "네트워크나 엔진 오류로 영상이 생성되지 않은 경우 추가 비용 없이 재생성을 시도해요. 그래도 최종적으로 완성되지 않으면 주문 번호를 기준으로 결제 금액 전액을 환불해 드려요. 주문 내역의 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주시면 바로 확인해 드려요."
       },
       price: {
-        approxNote: "작은 글씨의 환산 금액은 참고용이에요. 실제 결제는 USD로 PayPal에서 진행되고, 환율에 따라 조금 달라질 수 있어요."
+        approxNote: "작은 글씨의 환산 금액은 참고용이에요. 실제 결제는 USD로 진행되고, 환율에 따라 조금 달라질 수 있어요.",
+        payappNote: "표시 금액은 페이앱에서 원화로 결제되는 실제 금액이에요. (5·10·15·30초 고정가)"
       },
       pay: {
-        refundNote: "생성 실패 시 추가 비용 없이 재생성하고, 최종 미생성 시 PayPal 주문번호 기준으로 전액 환불해 드려요."
+        refundNote: "생성 실패 시 추가 비용 없이 재생성하고, 최종 미생성 시 결제 금액 전액을 환불해 드려요.",
+        payappSub: "페이앱 결제창에서 카드·계좌이체 등 페이앱 결제수단으로 원화 결제해요.",
+        payappSecure: "결제는 페이앱(PayApp)에서 안전하게 처리되고, 카드 정보는 이 사이트에 저장되지 않아요.",
+        payappGate: "동의에 체크하면 페이앱 결제 버튼이 열려요.",
+        payappRefund: "생성 실패 시 추가 비용 없이 재생성하고, 최종 미생성 시 결제 금액 전액을 환불해 드려요. 주문 번호를 복사해 문의로 보내 주세요.",
+        payappBtn: "페이앱으로 결제 · {amount}",
+        payappPreparing: "페이앱 결제창을 여는 중이에요…",
+        payappStartFail: "페이앱 결제를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
+        payappConfirming: "페이앱 결제 결과를 확인하고 있어요… 결제 창에서 결제를 마쳐 주세요.",
+        payappPopupBlocked: "페이앱 결제 창을 열지 못했어요. 브라우저의 팝업 차단을 풀고 다시 시도해 주세요.",
+        payappCancel: "페이앱 결제 창을 닫았어요. 결제를 마치지 않았다면 다시 시도할 수 있어요.",
+        payappSlow: "결제 확인이 늦어지고 있어요. 결제를 마쳤다면 잠시 후 새로고침해 주세요.",
+        payappVerifyFail: "결제 확인에 실패했어요. 잠시 후 새로고침해 주세요.",
+        payappVerified: "결제가 확인됐어요. 영상 만들기를 이어갑니다.",
+        payappNoPending: "결제는 확인됐어요. 다만 결제 전에 입력한 사진·대사 정보가 이 브라우저에 남아 있지 않아 이어서 만들 수 없어요. 주문 번호를 보관해 주세요.",
+        payappOtherWindow: "결제가 확인됐어요. 결제를 시작한 창에서 영상 만들기가 이어집니다."
       },
       receipt: {
         refundNote: "영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요."
@@ -130,10 +149,12 @@
         note: "The audio you upload or record is used only for voice cloning and AI video generation and for no other purpose.",
         cloneFee: "Voice cloning +$2.49",
         cloneFeeNote: "Using your own voice adds the $2.49 voice cloning fee to the total.",
+        cloneFeeKrw: "Voice cloning +₩3,500",
+        cloneFeeNoteKrw: "Using your own voice adds the ₩3,500 voice cloning fee to the total.",
         sizeErr: "Please upload an audio file under 6MB (mp3, wav or m4a, up to 60 seconds).",
         durErr: "Please upload audio that is at least 10 seconds long."
       },
-      sum: { clone: "Voice cloning", myVoice: "My voice (cloned)" },
+      sum: { clone: "Voice cloning", myVoice: "My voice (cloned)", payappApprox: "The total is charged in Korean won (KRW) in the PayApp checkout." },
       hero: { note: "One photo + a few lines + AI voice · videos of 5 / 10 / 15 / 30 seconds", demo: "Sample video" },
       meta: {
         desc: "One photo and a few lines give a voice to the face you miss. 5, 10, 15 and 30-second AI video messages with custom outfit, expression and voice.",
@@ -146,7 +167,8 @@
         "30": { name: "A sincere letter", chars: "about 150 chars" },
         recommended: "Recommended",
         custom: { name: "Custom length" },
-        cloneNote: "Using your own voice adds +$2.49 for voice cloning."
+        cloneNote: "Using your own voice adds +$2.49 for voice cloning.",
+        cloneNoteKrw: "Using your own voice adds +₩3,500 for voice cloning."
       },
       clen: { h: "Custom length (5–60s)", chars: "about", charsUnit: "chars" },
       rec: {
@@ -210,13 +232,29 @@
         q5: "Can I get my video again later?",
         a5: "The finished video plays right on the page, and you can download it as MP4 or copy and share the video link. If you close the window, reopening this page in the same browser within 6 hours restores an unfinished order automatically, and you can play or save the MP4 again from 'Order history' below. (Video links can expire after a while, so save the file once you have it.)",
         q6: "What if the video can't be made?",
-        a6: "If a network or engine error stops the video from being generated, we try again at no extra cost. If it still can't be finished, we refund the full amount based on your PayPal order number. Copy the order number from Order history and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> and we'll look into it right away."
+        a6: "If a network or engine error stops the video from being generated, we try again at no extra cost. If it still can't be finished, we refund the full amount based on your order number. Copy the order number from Order history and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> and we'll look into it right away."
       },
       price: {
-        approxNote: ""
+        approxNote: "",
+        payappNote: "Prices are the exact KRW amounts charged by PayApp (fixed prices for 5, 10, 15 and 30 seconds)."
       },
       pay: {
-        refundNote: "If generation fails we retry at no extra cost, and if the video still can't be made we refund the full amount based on your PayPal order number."
+        refundNote: "If generation fails we retry at no extra cost, and if the video still can't be made we refund the full amount.",
+        payappSub: "Pay in KRW with PayApp (card, bank transfer and other PayApp methods).",
+        payappSecure: "Payment is handled securely by PayApp; card details are never stored on this site.",
+        payappGate: "Tick the consent box to open the PayApp button.",
+        payappRefund: "If generation fails we retry at no extra cost, and if the video still can't be made we refund the full amount. Copy your order number and send it through the contact page.",
+        payappBtn: "Pay with PayApp · {amount}",
+        payappPreparing: "Opening the PayApp checkout…",
+        payappStartFail: "Couldn't start the PayApp checkout. Please try again shortly.",
+        payappConfirming: "Confirming your PayApp payment… finish the payment in the PayApp window.",
+        payappPopupBlocked: "Couldn't open the PayApp payment window. Allow pop-ups in your browser and try again.",
+        payappCancel: "The PayApp payment window was closed. You can try again if you didn't finish paying.",
+        payappSlow: "Payment confirmation is taking longer. If you finished paying, please refresh in a moment.",
+        payappVerifyFail: "Couldn't confirm the payment. Please refresh in a moment.",
+        payappVerified: "Payment confirmed. Continuing to create your video.",
+        payappNoPending: "Payment confirmed, but the photo and script you entered before paying are no longer in this browser, so the video can't continue automatically. Please keep your order ID.",
+        payappOtherWindow: "Payment confirmed. Your video continues in the window where you started the payment."
       },
       receipt: {
         refundNote: "If the video fails, 'Check again' retries it at no extra cost. If it still doesn't finish, copy your order number and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> — we refund the full amount if the video can't be made."
@@ -236,10 +274,12 @@
         note: "アップロード・録音した音声は声の複製とAI映像の生成にのみ使用し、サービス目的以外には使用しません。",
         cloneFee: "自分の声の複製 +$2.49",
         cloneFeeNote: "自分の声で作る場合、声の複製料金 +$2.49 が合計金額に加算されます。",
+        cloneFeeKrw: "自分の声の複製 +3,500ウォン",
+        cloneFeeNoteKrw: "自分の声で作る場合、声の複製料金 +3,500ウォンが合計金額に加算されます。",
         sizeErr: "6MB以下の音声ファイルをアップロードしてください（60秒以内のmp3・wav・m4a推奨）。",
         durErr: "10秒以上の音声をアップロードしてください。"
       },
-      sum: { clone: "自分の声の複製", myVoice: "自分の声（複製）" },
+      sum: { clone: "自分の声の複製", myVoice: "自分の声（複製）", payappApprox: "決済金額はウォン（KRW）で、PayAppの決済画面で確定します。" },
       hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5秒 / 10秒 / 15秒 / 30秒", demo: "サンプル映像" },
       meta: {
         desc: "写真1枚と短いセリフで、会いたい人の顔に声を吹き込みます。5・10・15・30秒のAI映像メッセージ。声・衣装・表情のカスタム。",
@@ -252,7 +292,8 @@
         "30": { name: "真心の手紙", chars: "約150字" },
         recommended: "おすすめ",
         custom: { name: "直接設定した長さ" },
-        cloneNote: "自分の声を使う場合は声の複製 +$2.49 が加算されます。"
+        cloneNote: "自分の声を使う場合は声の複製 +$2.49 が加算されます。",
+        cloneNoteKrw: "自分の声を使う場合は声の複製 +3,500ウォンが加算されます。"
       },
       clen: { h: "直接設定（5〜60秒）", chars: "約", charsUnit: "字" },
       rec: {
@@ -316,13 +357,29 @@
         q5: "購入した映像をもう一度受け取れますか？",
         a5: "完成した映像はこの画面ですぐ再生でき、MP4でのダウンロードや映像リンクのコピー・共有もできます。画面を閉じても、同じブラウザで6時間以内に開き直せば未完了の注文が自動で復元され、下の「注文履歴」からいつでも再生・保存できます。（映像リンクは一定期間で失効することがあるので、受け取ったら保存してください。）",
         q6: "映像が作成されなかった場合はどうなりますか？",
-        a6: "通信やエンジンのエラーで映像が生成されなかった場合は、追加費用なしで再生成を試みます。それでも完成しない場合は、PayPalの注文番号を基準に全額返金いたします。注文履歴の注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください。すぐに確認いたします。"
+        a6: "通信やエンジンのエラーで映像が生成されなかった場合は、追加費用なしで再生成を試みます。それでも完成しない場合は、注文番号を基準に全額返金いたします。注文履歴の注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください。すぐに確認いたします。"
       },
       price: {
-        approxNote: "小さな文字の換算額は目安です。実際の決済はUSDでPayPalにて行われ、為替レートにより多少変わることがあります。"
+        approxNote: "小さな文字の換算額は目安です。実際の決済はUSDで行われ、為替レートにより多少変わることがあります。",
+        payappNote: "表示金額はPayAppでウォン決済される実際の金額です（5・10・15・30秒の固定料金）。"
       },
       pay: {
-        refundNote: "生成に失敗した場合は追加費用なしで再生成し、最終的に作成できない場合はPayPalの注文番号を基準に全額返金します。"
+        refundNote: "生成に失敗した場合は追加費用なしで再生成し、最終的に作成できない場合は全額返金します。",
+        payappSub: "PayAppの決済画面で、カード・銀行振込などPayAppの決済手段によりウォン（KRW）でお支払いいただけます。",
+        payappSecure: "決済はPayAppで安全に処理され、カード情報はこのサイトに保存されません。",
+        payappGate: "同意にチェックするとPayApp決済ボタンが開きます。",
+        payappRefund: "生成に失敗した場合は追加費用なしで再生成し、最終的に作成できない場合は全額返金します。注文番号をコピーしてお問い合わせからお送りください。",
+        payappBtn: "PayAppで決済 · {amount}",
+        payappPreparing: "PayAppの決済画面を開いています…",
+        payappStartFail: "PayAppの決済を開始できませんでした。しばらくしてからもう一度お試しください。",
+        payappConfirming: "PayAppの決済結果を確認しています… 決済ウィンドウでお支払いを完了してください。",
+        payappPopupBlocked: "PayAppの決済ウィンドウを開けませんでした。ブラウザのポップアップブロックを解除してからもう一度お試しください。",
+        payappCancel: "PayAppの決済ウィンドウを閉じました。お支払いが完了していない場合はもう一度お試しいただけます。",
+        payappSlow: "決済の確認に時間がかかっています。お支払いを済ませた場合は、しばらくしてから再読み込みしてください。",
+        payappVerifyFail: "決済を確認できませんでした。しばらくしてから再読み込みしてください。",
+        payappVerified: "お支払いを確認しました。映像の作成を続けます。",
+        payappNoPending: "お支払いは確認できましたが、決済前に入力した写真・セリフがこのブラウザに残っていないため、続けて作成できません。注文番号を控えてください。",
+        payappOtherWindow: "お支払いを確認しました。決済を開始したウィンドウで映像の作成が続きます。"
       },
       receipt: {
         refundNote: "映像の生成に失敗したら「再確認」で再生成します。それでも進まない場合は注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください — 最終的に作成できない場合は全額返金します。"
@@ -342,10 +399,12 @@
         note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo con IA, y para ningún otro fin.",
         cloneFee: "Clonar tu voz +$2.49",
         cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +$2.49 al total.",
+        cloneFeeKrw: "Clonar tu voz +₩3,500",
+        cloneFeeNoteKrw: "Usar tu propia voz añade la tarifa de clonación de +₩3,500 al total.",
         sizeErr: "Sube un archivo de audio de menos de 6 MB (mp3, wav o m4a, hasta 60 segundos).",
         durErr: "Sube un audio de al menos 10 segundos."
       },
-      sum: { clone: "Clonar tu voz", myVoice: "Mi voz (clonada)" },
+      sum: { clone: "Clonar tu voz", myVoice: "Mi voz (clonada)", payappApprox: "El total se cobra en wones (KRW) en el pago de PayApp." },
       hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 / 10 / 15 / 30 segundos", demo: "Vídeo de ejemplo" },
       meta: {
         desc: "Una foto y unas líneas dan voz a la cara que echas de menos. Mensajes en vídeo con IA de 5, 10, 15 y 30 segundos, con ropa, expresión y voz personalizadas.",
@@ -358,7 +417,8 @@
         "30": { name: "Una carta sincera", chars: "unos 150 car." },
         recommended: "Recomendado",
         custom: { name: "Duración personalizada" },
-        cloneNote: "Con tu propia voz se añaden +$2.49 por clonación."
+        cloneNote: "Con tu propia voz se añaden +$2.49 por clonación.",
+        cloneNoteKrw: "Con tu propia voz se añaden +₩3,500 por clonación."
       },
       clen: { h: "Duración personalizada (5–60 s)", chars: "aprox.", charsUnit: "car." },
       rec: {
@@ -422,13 +482,29 @@
         q5: "¿Puedo recuperar mi vídeo más tarde?",
         a5: "El vídeo terminado se reproduce en esta misma página y puedes descargarlo en MP4 o copiar y compartir el enlace. Aunque cierres la ventana, si vuelves a abrir esta página en el mismo navegador dentro de 6 horas el pedido sin terminar se restaura automáticamente, y puedes volver a reproducirlo o guardarlo cuando quieras desde «Historial de pedidos», abajo. (Los enlaces pueden caducar con el tiempo, así que guarda el archivo al recibirlo.)",
         q6: "¿Y si el vídeo no se puede crear?",
-        a6: "Si un error de red o del motor impide generar el vídeo, lo intentamos de nuevo sin coste adicional. Si aun así no se completa, reembolsamos el importe total según el número de pedido de PayPal. Copia el número de pedido del historial y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>; lo revisamos enseguida."
+        a6: "Si un error de red o del motor impide generar el vídeo, lo intentamos de nuevo sin coste adicional. Si aun así no se completa, reembolsamos el importe total según el número de pedido. Copia el número de pedido del historial y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>; lo revisamos enseguida."
       },
       price: {
-        approxNote: "La cifra pequeña es una conversión orientativa. El pago real se hace en USD con PayPal y puede variar ligeramente según el tipo de cambio."
+        approxNote: "La cifra pequeña es una conversión orientativa. El pago real se hace en USD y puede variar ligeramente según el tipo de cambio.",
+        payappNote: "Los importes son las cantidades exactas en wones (KRW) que cobra PayApp (precio fijo para 5, 10, 15 y 30 segundos)."
       },
       pay: {
-        refundNote: "Si la generación falla, lo reintentamos sin coste adicional; si el vídeo no llega a crearse, reembolsamos el importe total según el número de pedido de PayPal."
+        refundNote: "Si la generación falla, lo reintentamos sin coste adicional; si el vídeo no llega a crearse, reembolsamos el importe total.",
+        payappSub: "Paga en wones (KRW) con PayApp (tarjeta, transferencia y otros métodos de PayApp).",
+        payappSecure: "PayApp procesa el pago de forma segura; los datos de la tarjeta no se guardan en este sitio.",
+        payappGate: "Marca el consentimiento para abrir el botón de PayApp.",
+        payappRefund: "Si la generación falla, lo reintentamos sin coste adicional; si el vídeo no llega a crearse, reembolsamos el importe total. Copia tu número de pedido y envíalo por la página de contacto.",
+        payappBtn: "Pagar con PayApp · {amount}",
+        payappPreparing: "Abriendo el pago de PayApp…",
+        payappStartFail: "No se pudo iniciar el pago con PayApp. Inténtalo de nuevo en un momento.",
+        payappConfirming: "Confirmando tu pago de PayApp… completa el pago en la ventana de PayApp.",
+        payappPopupBlocked: "No se pudo abrir la ventana de pago de PayApp. Permite las ventanas emergentes en tu navegador e inténtalo de nuevo.",
+        payappCancel: "Cerraste la ventana de pago de PayApp. Si no terminaste el pago, puedes intentarlo de nuevo.",
+        payappSlow: "La confirmación del pago está tardando. Si ya pagaste, recarga en un momento.",
+        payappVerifyFail: "No se pudo confirmar el pago. Recarga en un momento.",
+        payappVerified: "Pago confirmado. Continuamos con la creación del vídeo.",
+        payappNoPending: "Pago confirmado, pero la foto y el guion que introdujiste antes de pagar ya no están en este navegador, así que no se puede continuar automáticamente. Guarda tu ID de pedido.",
+        payappOtherWindow: "Pago confirmado. El vídeo continúa en la ventana donde iniciaste el pago."
       },
       receipt: {
         refundNote: "Si el vídeo falla, «Comprobar de nuevo» lo reintenta sin coste. Si sigue sin completarse, copia el número de pedido y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>: reembolsamos el importe total si no se puede crear."
@@ -448,10 +524,12 @@
         note: "上传或录制的音频仅用于声音克隆和 AI 视频生成，不用于服务目的以外的用途。",
         cloneFee: "克隆我的声音 +$2.49",
         cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +$2.49。",
+        cloneFeeKrw: "克隆我的声音 +₩3,500",
+        cloneFeeNoteKrw: "使用你自己的声音时，总价会加收声音克隆费 +₩3,500。",
         sizeErr: "请上传 6MB 以下的音频文件（建议 60 秒内的 mp3、wav、m4a）。",
         durErr: "请上传 10 秒以上的音频。"
       },
-      sum: { clone: "克隆我的声音", myVoice: "我的声音（克隆）" },
+      sum: { clone: "克隆我的声音", myVoice: "我的声音（克隆）", payappApprox: "结算金额以韩元（KRW）计，在 PayApp 结账页完成付款。" },
       hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5 / 10 / 15 / 30 秒", demo: "示例视频" },
       meta: {
         desc: "一张照片和一段短台词，为想念的脸庞配上声音。5、10、15、30 秒的 AI 视频信息，可定制服装、表情与声音。",
@@ -464,7 +542,8 @@
         "30": { name: "真心书信", chars: "约 150 字" },
         recommended: "推荐",
         custom: { name: "自定义时长" },
-        cloneNote: "使用你自己的声音会加收 +$2.49 的声音克隆费。"
+        cloneNote: "使用你自己的声音会加收 +$2.49 的声音克隆费。",
+        cloneNoteKrw: "使用你自己的声音会加收 +₩3,500 的声音克隆费。"
       },
       clen: { h: "自定义时长（5~60 秒）", chars: "约", charsUnit: "字" },
       rec: {
@@ -528,13 +607,29 @@
         q5: "之后还能再次获取视频吗？",
         a5: "完成的视频可直接在页面上播放，也能下载 MP4，或复制、分享视频链接。即使关闭窗口，只要在同一浏览器中于 6 小时内重新打开，未完成的订单会自动恢复，并可在下方「订单记录」中随时重新播放或保存 MP4。（视频链接可能在一段时间后失效，请收到后及时保存。）",
         q6: "视频没能生成怎么办？",
-        a6: "如果因网络或引擎错误导致视频未生成，我们会不收取额外费用重新生成。若最终仍无法完成，将按 PayPal 订单号全额退款。请复制订单记录中的订单号，通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>页面发送给我们，我们会尽快处理。"
+        a6: "如果因网络或引擎错误导致视频未生成，我们会不收取额外费用重新生成。若最终仍无法完成，将按订单号全额退款。请复制订单记录中的订单号，通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>页面发送给我们，我们会尽快处理。"
       },
       price: {
-        approxNote: "小字的折算金额仅供参考。实际付款以 USD 通过 PayPal 结算，汇率可能带来小幅差异。"
+        approxNote: "小字的折算金额仅供参考。实际付款以 USD 结算，汇率可能带来小幅差异。",
+        payappNote: "显示金额为 PayApp 以韩元结算的实际价格（5·10·15·30 秒固定价）。"
       },
       pay: {
-        refundNote: "生成失败时不收取额外费用重新生成；若最终仍未生成，将按 PayPal 订单号全额退款。"
+        refundNote: "生成失败时不收取额外费用重新生成；若最终仍未生成，将全额退款。",
+        payappSub: "在 PayApp 结账页使用银行卡、转账等 PayApp 支付方式以韩元（KRW）付款。",
+        payappSecure: "付款由 PayApp 安全处理，本站不保存银行卡信息。",
+        payappGate: "勾选同意后即可打开 PayApp 付款按钮。",
+        payappRefund: "生成失败时不收取额外费用重新生成；若最终仍未生成，将全额退款。请复制订单号并通过联系我们页面发送给我们。",
+        payappBtn: "使用 PayApp 付款 · {amount}",
+        payappPreparing: "正在打开 PayApp 结账页…",
+        payappStartFail: "无法开始 PayApp 付款，请稍后重试。",
+        payappConfirming: "正在确认 PayApp 付款结果… 请在结账窗口完成付款。",
+        payappPopupBlocked: "无法打开 PayApp 付款窗口。请在浏览器中允许弹窗后重试。",
+        payappCancel: "已关闭 PayApp 付款窗口。如果尚未完成付款，可以重试。",
+        payappSlow: "付款确认有所延迟。如已完成付款，请稍后刷新页面。",
+        payappVerifyFail: "无法确认付款，请稍后刷新页面。",
+        payappVerified: "付款已确认，继续为您制作视频。",
+        payappNoPending: "付款已确认，但付款前填写的照片和台词已不在此浏览器中，无法自动继续。请保留订单号。",
+        payappOtherWindow: "付款已确认。视频将在开始付款的窗口中继续制作。"
       },
       receipt: {
         refundNote: "视频生成失败时，可点「重新查看」再次尝试，不收取额外费用。若仍无进展，请复制订单号并通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>发送给我们 — 最终未能生成将全额退款。"

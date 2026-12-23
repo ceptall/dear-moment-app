@@ -85,3 +85,17 @@ manifest.json, sw.js  PWA
 
 - **라이브 전환**: n8n `apiBase` → `https://live.dodopayments.com`, 라이브 상품 ID, 라이브 API 키 크레덴셜로 바꾼 뒤 `pay-config.js` 의 `dodo.default` 를 `true` 로 한 줄만 바꾸면 됩니다.
 - `?test=pay` 와 함께 쓰면 n8n 이 엔진 호출 없이 데모 영상으로 완료 응답합니다(테스트 결제 금액은 $0.10 이 아니라 정상 단가).
+
+## 결제 수단 분기 — 한국어 방문자 = PayApp(원화) / 해외 = PayPal(USD) (2026-12-24 최종)
+
+| 방문자 | 결제 버튼 | 금액 표시 | 비고 |
+| --- | --- | --- | --- |
+| `ko` (한국어) | **페이앱으로 결제 · N원** (PayApp 버튼만) | 원화 고정가 그대로 (5초 2,900 / 10초 4,900 / 15초 6,900 / 30초 12,900원, 내 목소리 복제 +3,500원) | 직접 설정(5~60초) 칸 숨김 |
+| `en`·`ja`·`es`·`zh` | **PayPal** 버튼만 | USD + 참고 환산 | 페이앱 안내 없음 |
+| `?pay=dodo` (테스트) | Dodo Payments | USD | 기존 테스트 분기 그대로 |
+
+- 판정: `assets/app.js`의 `payProvider()` — `dodoActive()` → `payappActive()` → `paypal`. `payappActive()`는 `?pay=payapp`(세션 고정) → `?pay=paypal`/`?pay=dodo`(해제) → `payapp.default && I.lang === "ko"`. 언어를 바꾸면(`I.onChange`) 결제 버튼도 즉시 다시 붙는다.
+- 결제 안내 문구는 수단별 슬롯(`#pp-sub`·`#pp-gate-txt`·`#pp-secure`·`#pp-refund`·`#sum-note`·`#approx-note`·`#clone-fee`·`#clone-fee-note`·`#len-clone-note`)을 `applyPayCopy(provider)` 가 바꾼다. 페이앱 안내는 `pay.payapp*`/`price.payappNote`/`sum.payappApprox`/`*Krw` 키(5개국어).
+- **페이앱 흐름**: 버튼 → WP `POST /wp-json/dm-payapp/v1/create` `{seconds, clone, returnUrl}` → PayApp Lite `payrequest()`(PayAppWindow 팝업) → 앱이 3초마다 `GET /wp-json/dm-payapp/v1/verify?orderId&token` 폴링 → `paid:true`면 입력값 복원 + 영수증 + n8n `dear-moment-order`로 생성 시작, 팝업은 닫는다.
+- **복귀 URL 주의**: WP 백엔드의 `returnurl`은 `https://ceptall.co.kr/dear-moment/?pay=payapp&payapp_order=…&payapp_token=…` 인데, 셸 페이지의 iframe은 WPCode 12208 허용 목록(`lang`·`utm_*`·`target`·`c_time`·`c_name`·`c_diff`)만 전달하므로 `payapp_*` 파라미터가 iframe에 닿지 않는다. 그래서 앱은 ① 같은 탭이면 `sessionStorage` 의 대기 주문에 저장한 `payapp.orderId/token`으로 다시 확인하고 ② 팝업을 띄운 원래 탭은 팝업이 열려 있는 동안 verify를 폴링해 그 탭에서 완료한다.
+- WP 백엔드는 5·10·15·30초 외의 길이를 `bad_seconds`로 거부하므로 페이앱 모드에서는 직접 설정 칸을 숨기고 길이가 고정 4종이 아니면 15초로 맞춘다. 직접 설정도 페이앱으로 받으려면 WP `dm-payapp`의 `seconds` 검증·금액 계산을 확장해야 한다.
