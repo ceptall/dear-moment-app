@@ -90,4 +90,4 @@ window.DEAR_MOMENT_CONFIG = {
   }
 };
 /* 9) payapp - PayApp (domestic KRW). USD is the base price; the WP backend converts at the daily rate, rounded to nearest 100 KRW, and verifies the feedbackurl webhook (hash/linkval/amount) server-side. Secrets live only in WP options. ?pay=payapp activates in this browser, ?pay=paypal reverts. payapp.default=true makes PayApp the default for Korean (ko) visitors; overseas stays PayPal USD. */
-window.DEAR_MOMENT_CONFIG.payapp={enabled:true,default:false,payParam:"pay",createUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/create",verifyUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/verify",healthUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/health",jsUrl:"https://lite.payapp.kr/public/api/v2/payapp-lite.js"};
+window.DEAR_MOMENT_CONFIG.payapp={enabled:true,default:false,krwPrices:{5:2900,10:4900,15:6900,30:12900},cloneKrw:3500,payParam:"pay",createUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/create",verifyUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/verify",healthUrl:"https://ceptall.co.kr/wp-json/dm-payapp/v1/health",jsUrl:"https://lite.payapp.kr/public/api/v2/payapp-lite.js"};
