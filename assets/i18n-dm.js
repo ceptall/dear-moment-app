@@ -22,10 +22,10 @@
       },
       voice: {
         note: "올린·녹음한 음성은 목소리 복제와 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다.",
-        cloneFee: "내 목소리 복제 +$2.49",
-        cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +$2.49가 결제 금액에 더해져요.",
-        cloneFeeKrw: "내 목소리 복제 +3,500원",
-        cloneFeeNoteKrw: "내 목소리로 만들면 목소리 복제 비용 +3,500원이 결제 금액에 더해져요.",
+        cloneFee: "내 목소리 복제 +{fee} (5초 +$2.49부터 · 초당 +$0.04)",
+        cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +{fee}가 결제 금액에 더해져요. (5초 +$2.49부터 1초 길어질 때마다 +$0.04 — 지금 {n}초 기준)",
+        cloneFeeKrw: "내 목소리 복제 +{fee} (5초 +3,500원부터 · 초당 +50원)",
+        cloneFeeNoteKrw: "내 목소리로 만들면 목소리 복제 비용 +{fee}이 결제 금액에 더해져요. (5초 +3,500원부터 1초 길어질 때마다 +50원 — 지금 {n}초 기준)",
         sizeErr: "6MB 이하 음성 파일을 올려 주세요. (60초 이내 mp3·wav·m4a 권장)",
         durErr: "10초 이상인 음성을 올려 주세요."
       },
@@ -42,8 +42,8 @@
         "30": { name: "진심 담은 편지", chars: "약 150자" },
         recommended: "추천",
         custom: { name: "직접 설정한 길이" },
-        cloneNote: "내 목소리로 만들면 목소리 복제 +$2.49가 더해져요.",
-        cloneNoteKrw: "내 목소리로 만들면 목소리 복제 +3,500원이 더해져요. (5~60초 모든 길이 동일)"
+        cloneNote: "내 목소리로 만들면 목소리 복제 +{fee}가 더해져요. (5초 +$2.49부터 초당 +$0.04)",
+        cloneNoteKrw: "내 목소리로 만들면 목소리 복제 +{fee}이 더해져요. (5초 +3,500원부터 초당 +50원)"
       },
       clen: { h: "직접 설정 (5~60초)", chars: "권장 약", charsUnit: "자" },
       rec: {
@@ -147,10 +147,10 @@
       },
       voice: {
         note: "The audio you upload or record is used only for voice cloning and AI video generation and for no other purpose.",
-        cloneFee: "Voice cloning +$2.49",
-        cloneFeeNote: "Using your own voice adds the $2.49 voice cloning fee to the total.",
-        cloneFeeKrw: "Voice cloning +₩3,500",
-        cloneFeeNoteKrw: "Using your own voice adds the ₩3,500 voice cloning fee to the total.",
+        cloneFee: "Voice cloning +{fee} (from $2.49 at 5s · +$0.04 per second)",
+        cloneFeeNote: "Using your own voice adds the voice cloning fee of +{fee} to the total. (From $2.49 at 5s, +$0.04 for each extra second — for {n}s)",
+        cloneFeeKrw: "Voice cloning +{fee} (from ₩3,500 at 5s · +₩50 per second)",
+        cloneFeeNoteKrw: "Using your own voice adds the voice cloning fee of +{fee} to the total. (From ₩3,500 at 5s, +₩50 for each extra second — for {n}s)",
         sizeErr: "Please upload an audio file under 6MB (mp3, wav or m4a, up to 60 seconds).",
         durErr: "Please upload audio that is at least 10 seconds long."
       },
@@ -167,8 +167,8 @@
         "30": { name: "A sincere letter", chars: "about 150 chars" },
         recommended: "Recommended",
         custom: { name: "Custom length" },
-        cloneNote: "Using your own voice adds +$2.49 for voice cloning.",
-        cloneNoteKrw: "Using your own voice adds +₩3,500 for voice cloning (same for any length)."
+        cloneNote: "Using your own voice adds +{fee} for voice cloning. (From $2.49 at 5s, +$0.04 per second)",
+        cloneNoteKrw: "Using your own voice adds +{fee} for voice cloning. (From ₩3,500 at 5s, +₩50 per second)"
       },
       clen: { h: "Custom length (5–60s)", chars: "about", charsUnit: "chars" },
       rec: {
@@ -272,10 +272,10 @@
       },
       voice: {
         note: "アップロード・録音した音声は声の複製とAI映像の生成にのみ使用し、サービス目的以外には使用しません。",
-        cloneFee: "自分の声の複製 +$2.49",
-        cloneFeeNote: "自分の声で作る場合、声の複製料金 +$2.49 が合計金額に加算されます。",
-        cloneFeeKrw: "自分の声の複製 +3,500ウォン",
-        cloneFeeNoteKrw: "自分の声で作る場合、声の複製料金 +3,500ウォンが合計金額に加算されます。",
+        cloneFee: "自分の声の複製 +{fee}（5秒 +$2.49から・1秒ごとに +$0.04）",
+        cloneFeeNote: "自分の声で作る場合、声の複製料金 +{fee} が合計金額に加算されます。（5秒 +$2.49から1秒長くなるごとに +$0.04 — 現在 {n}秒）",
+        cloneFeeKrw: "自分の声の複製 +{fee}（5秒 +3,500ウォンから・1秒ごとに +50ウォン）",
+        cloneFeeNoteKrw: "自分の声で作る場合、声の複製料金 +{fee} が合計金額に加算されます。（5秒 +3,500ウォンから1秒長くなるごとに +50ウォン — 現在 {n}秒）",
         sizeErr: "6MB以下の音声ファイルをアップロードしてください（60秒以内のmp3・wav・m4a推奨）。",
         durErr: "10秒以上の音声をアップロードしてください。"
       },
@@ -292,8 +292,8 @@
         "30": { name: "真心の手紙", chars: "約150字" },
         recommended: "おすすめ",
         custom: { name: "直接設定した長さ" },
-        cloneNote: "自分の声を使う場合は声の複製 +$2.49 が加算されます。",
-        cloneNoteKrw: "自分の声を使う場合は声の複製 +3,500ウォンが加算されます（5〜60秒のどの長さでも同額）。"
+        cloneNote: "自分の声を使う場合は声の複製 +{fee} が加算されます。（5秒 +$2.49から1秒ごとに +$0.04）",
+        cloneNoteKrw: "自分の声を使う場合は声の複製 +{fee} が加算されます。（5秒 +3,500ウォンから1秒ごとに +50ウォン）"
       },
       clen: { h: "直接設定（5〜60秒）", chars: "約", charsUnit: "字" },
       rec: {
@@ -397,10 +397,10 @@
       },
       voice: {
         note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo con IA, y para ningún otro fin.",
-        cloneFee: "Clonar tu voz +$2.49",
-        cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +$2.49 al total.",
-        cloneFeeKrw: "Clonar tu voz +₩3,500",
-        cloneFeeNoteKrw: "Usar tu propia voz añade la tarifa de clonación de +₩3,500 al total.",
+        cloneFee: "Clonar tu voz +{fee} (desde $2.49 a 5 s · +$0.04 por segundo)",
+        cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +{fee} al total. (Desde $2.49 a 5 s, +$0.04 por cada segundo adicional — para {n} s)",
+        cloneFeeKrw: "Clonar tu voz +{fee} (desde ₩3,500 a 5 s · +₩50 por segundo)",
+        cloneFeeNoteKrw: "Usar tu propia voz añade la tarifa de clonación de +{fee} al total. (Desde ₩3,500 a 5 s, +₩50 por cada segundo adicional — para {n} s)",
         sizeErr: "Sube un archivo de audio de menos de 6 MB (mp3, wav o m4a, hasta 60 segundos).",
         durErr: "Sube un audio de al menos 10 segundos."
       },
@@ -417,8 +417,8 @@
         "30": { name: "Una carta sincera", chars: "unos 150 car." },
         recommended: "Recomendado",
         custom: { name: "Duración personalizada" },
-        cloneNote: "Con tu propia voz se añaden +$2.49 por clonación.",
-        cloneNoteKrw: "Con tu propia voz se añaden +₩3,500 por clonación (igual para cualquier duración)."
+        cloneNote: "Con tu propia voz se añaden +{fee} por clonación. (Desde $2.49 a 5 s, +$0.04 por segundo)",
+        cloneNoteKrw: "Con tu propia voz se añaden +{fee} por clonación. (Desde ₩3,500 a 5 s, +₩50 por segundo)"
       },
       clen: { h: "Duración personalizada (5–60 s)", chars: "aprox.", charsUnit: "car." },
       rec: {
@@ -522,10 +522,10 @@
       },
       voice: {
         note: "上传或录制的音频仅用于声音克隆和 AI 视频生成，不用于服务目的以外的用途。",
-        cloneFee: "克隆我的声音 +$2.49",
-        cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +$2.49。",
-        cloneFeeKrw: "克隆我的声音 +₩3,500",
-        cloneFeeNoteKrw: "使用你自己的声音时，总价会加收声音克隆费 +₩3,500。",
+        cloneFee: "克隆我的声音 +{fee}（5 秒 +$2.49 起 · 每秒 +$0.04）",
+        cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +{fee}。（5 秒 +$2.49 起，每多 1 秒 +$0.04 — 当前 {n} 秒）",
+        cloneFeeKrw: "克隆我的声音 +{fee}（5 秒 +₩3,500 起 · 每秒 +₩50）",
+        cloneFeeNoteKrw: "使用你自己的声音时，总价会加收声音克隆费 +{fee}。（5 秒 +₩3,500 起，每多 1 秒 +₩50 — 当前 {n} 秒）",
         sizeErr: "请上传 6MB 以下的音频文件（建议 60 秒内的 mp3、wav、m4a）。",
         durErr: "请上传 10 秒以上的音频。"
       },
@@ -542,8 +542,8 @@
         "30": { name: "真心书信", chars: "约 150 字" },
         recommended: "推荐",
         custom: { name: "自定义时长" },
-        cloneNote: "使用你自己的声音会加收 +$2.49 的声音克隆费。",
-        cloneNoteKrw: "使用你自己的声音会加收 +₩3,500 的声音克隆费（各时长相同）。"
+        cloneNote: "使用你自己的声音会加收 +{fee} 的声音克隆费。（5 秒 +$2.49 起，每秒 +$0.04）",
+        cloneNoteKrw: "使用你自己的声音会加收 +{fee} 的声音克隆费。（5 秒 +₩3,500 起，每秒 +₩50）"
       },
       clen: { h: "自定义时长（5~60 秒）", chars: "约", charsUnit: "字" },
       rec: {

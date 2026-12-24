@@ -90,7 +90,7 @@ manifest.json, sw.js  PWA
 
 | 방문자 | 결제 버튼 | 금액 표시 | 비고 |
 | --- | --- | --- | --- |
-| `ko` (한국어) | **페이앱으로 결제 · N원** (PayApp 버튼만) | 원화 가격 그대로 (5초 2,900 / 10초 4,900 / 15초 6,900 / 30초 12,900원, 내 목소리 복제 +3,500원, 직접 설정 5~60초는 2,900 + (초-5)×400원 → 60초 24,900원) | 직접 설정(5~60초) 칸 포함 |
+| `ko` (한국어) | **페이앱으로 결제 · N원** (PayApp 버튼만) | 원화 가격 그대로 (5초 2,900 / 10초 4,900 / 15초 6,900 / 30초 12,900원, 내 목소리 복제는 길이에 따라 3,500 + (초-5)×50원 → 5초 +3,500·10초 +3,750·15초 +4,000·30초 +4,750·60초 +6,250원, 직접 설정 5~60초는 2,900 + (초-5)×400원 → 60초 24,900원) | 직접 설정(5~60초) 칸 포함 |
 | `en`·`ja`·`es`·`zh` | **PayPal** 버튼만 | USD + 참고 환산 | 페이앱 안내 없음 |
 | `?pay=dodo` (테스트) | Dodo Payments | USD | 기존 테스트 분기 그대로 |
 
@@ -98,5 +98,6 @@ manifest.json, sw.js  PWA
 - 결제 안내 문구는 수단별 슬롯(`#pp-sub`·`#pp-gate-txt`·`#pp-secure`·`#pp-refund`·`#sum-note`·`#approx-note`·`#clone-fee`·`#clone-fee-note`·`#len-clone-note`)을 `applyPayCopy(provider)` 가 바꾼다. 페이앱 안내는 `pay.payapp*`/`price.payappNote`/`sum.payappApprox`/`*Krw` 키(5개국어).
 - **페이앱 흐름**: 버튼 → WP `POST /wp-json/dm-payapp/v1/create` `{seconds, clone, returnUrl}` → PayApp Lite `payrequest()`(PayAppWindow 팝업) → 앱이 3초마다 `GET /wp-json/dm-payapp/v1/verify?orderId&token` 폴링 → `paid:true`면 입력값 복원 + 영수증 + n8n `dear-moment-order`로 생성 시작, 팝업은 닫는다.
 - **복귀 URL 주의**: WP 백엔드의 `returnurl`은 `https://ceptall.co.kr/dear-moment/?pay=payapp&payapp_order=…&payapp_token=…` 인데, 셸 페이지의 iframe은 WPCode 12208 허용 목록(`lang`·`utm_*`·`target`·`c_time`·`c_name`·`c_diff`)만 전달하므로 `payapp_*` 파라미터가 iframe에 닿지 않는다. 그래서 앱은 ① 같은 탭이면 `sessionStorage` 의 대기 주문에 저장한 `payapp.orderId/token`으로 다시 확인하고 ② 팝업을 띄운 원래 탭은 팝업이 열려 있는 동안 verify를 폴링해 그 탭에서 완료한다.
-- WP 백엔드(`dm-payapp/v1/create`)는 2026-12-24부터 `seconds` 5~60초 정수를 받고 원화를 `2,900 + (초-5)×400`원(복제 +3,500원)으로 계산한다. 프론트 `payappCost()`/`payappKrwBase()`가 같은 식을 쓰므로 5·10·15·30·60초와 임의의 직접 설정 값 모두 백엔드 금액과 1원 단위로 일치한다. (4초·61초는 백엔드가 `bad_seconds` 400으로 거부하며, 앱에서는 입력이 5~60으로 보정된다.)
+- WP 백엔드(`dm-payapp/v1/create`)는 2026-12-24부터 `seconds` 5~60초 정수를 받고 원화를 `2,900 + (초-5)×400`원으로 계산한다. 내 목소리 복제 추가금은 길이에 따라 `3,500 + (초-5)×50`원(5초 +3,500 → 60초 +6,250원)으로 늘어난다. 프론트 `payappKrwBase()`/`payappCloneAddon()`/`payappCost()`가 같은 식을 쓰므로 복제 ON/OFF 모두 5·10·15·30·60초와 임의의 직접 설정 값에서 백엔드 금액과 1원 단위로 일치한다. (4초·61초는 백엔드가 `bad_seconds` 400으로 거부하며, 앱에서는 입력이 5~60으로 보정된다.)
+- 해외(USD) 복제 추가금도 같은 방식으로 `2.49 + (초-5)×0.04`(5초 +$2.49 → 60초 +$4.69, `cloneAddonPerSec`)이며 백엔드 `cloneAddonUsd` 와 1센트 단위로 같다. 해외 기본가(PayPal 청구)는 기존대로 5·10·15·30초 고정가와 그 외 `1.99 + (초-5)×0.28` 유지.
 - 셸 페이지(`ceptall.co.kr/dear-moment/`)의 WPCode 12204 한국어 안내 글은 앱이 보내는 `postMessage({type:'dm-lang', lang})`를 받아 언어가 한국어가 아니면 숨겨진다. 앱 FAQ와 겹쳐 보이던 셸 안내글의 FAQ는 2026-12-24 제거했다.

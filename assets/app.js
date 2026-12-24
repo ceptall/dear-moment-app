@@ -91,10 +91,18 @@
     if (sec === 30) return 8.99;
     return +(1.99 + (sec - 5) * 0.28).toFixed(2);
   }
-  function cloneAddon() {
-    if (state.voice.tab !== "mine") return 0;
+  /* 내 목소리 복제 추가금(USD) — 길이에 따라 점진 증가: 2.49 + (초-5) × 0.04 (백엔드 cloneAddonUsd 와 같은 식) */
+  function usdCloneAddon(len) {
     var a = parseFloat(CFG.cloneAddon);
-    return isFinite(a) ? a : 0;
+    if (!isFinite(a)) return 0;
+    var sec = clampSec(len != null ? len : state.len);
+    var min = (CFG.custom || {}).min || 5;
+    var per = CFG.cloneAddonPerSec != null ? Number(CFG.cloneAddonPerSec) : 0.04;
+    return Math.round((a + Math.max(0, sec - min) * per) * 100) / 100;
+  }
+  function cloneAddon(len) {
+    if (state.voice.tab !== "mine") return 0;
+    return usdCloneAddon(len);
   }
   function price(len) {
     return priceWithAddon(len);
@@ -103,7 +111,7 @@
     return "$" + priceWithAddon(len);
   }
   function priceWithAddon(len) {
-    return (basePrice(len) + cloneAddon()).toFixed(2);
+    return (basePrice(len) + cloneAddon(len)).toFixed(2);
   }
   /* 참고 환산 통화 — 화면 표시용, 실제 결제는 언제나 USD(CFG.currency) */
   function approxMoney(usd) {
@@ -239,7 +247,8 @@
     var cr = $("#sum-clone-row");
     if (cr) cr.hidden = state.voice.tab !== "mine";
     var addon = $("#sum-clone-addon");
-    if (addon) addon.textContent = isPA ? ("+" + krwText(payappConf().cloneKrw || 3500)) : (CFG.cloneAddonText || "+$2.49");
+    if (addon) addon.textContent = isPA ? ("+" + krwText(payappCloneAddon(state.len))) : ("+$" + usdCloneAddon(state.len).toFixed(2));
+    syncCloneCopy(isPA);
     $$("#len-grid .len").forEach(function (b) {
       var sec = b.getAttribute("data-len");
       var p = b.querySelector(".l-amt");
@@ -249,7 +258,7 @@
         if (ap) ap.textContent = "";
         return;
       }
-      var usd = (basePrice(sec) + cloneAddon()).toFixed(2);
+      var usd = (basePrice(sec) + cloneAddon(sec)).toFixed(2);
       if (p) p.textContent = "$" + usd;
       if (ap) ap.textContent = approxMoney(usd);
     });
@@ -272,6 +281,22 @@
       var a = isPA ? "" : approxMoney(price(state.len));
       ca.textContent = a ? " · " + a : "";
     }
+  }
+
+  /* 복제 요금 안내 문구 — 지금 고른 길이(state.len) 기준 금액으로 갱신 */
+  function cloneCopyVars(isPA) {
+    var fee = isPA ? krwText(payappCloneAddon(state.len)) : ("$" + usdCloneAddon(state.len).toFixed(2));
+    return { fee: fee, n: String(state.len) };
+  }
+  function syncCloneCopy(isPA) {
+    var map = PAY_COPY_KEYS[isPA ? "payapp" : "paypal"];
+    var vars = cloneCopyVars(isPA);
+    [["cloneFee", "#clone-fee"], ["cloneFeeNote", "#clone-fee-note"], ["lenCloneNote", "#len-clone-note"]].forEach(function (pair) {
+      var el = $(pair[1]);
+      if (!el) return;
+      el.setAttribute("data-i18n", map[pair[0]]);
+      el.textContent = T(map[pair[0]], vars);
+    });
   }
 
   function renderAll() {
@@ -878,7 +903,8 @@
      · ?pay=dodo 는 기존처럼 Dodo Payments 테스트 분기 (payProvider 참고)
      · 금액 계산·결제 확인·피드백 웹훅은 ceptall.co.kr 의 dm-payapp REST 가 담당하고,
        키는 WordPress 옵션에만 있다. 이 파일에는 공개 URL·가격만 둔다.
-     · 원화 공식(WP dm-payapp/v1/create 백엔드와 동일): 2,900 + (초-5)×400 (5~60초), 복제 +3,500원
+     · 원화 공식(WP dm-payapp/v1/create 백엔드와 동일): 2,900 + (초-5)×400 (5~60초),
+       복제는 길이에 따라 점진 증가: 3,500 + (초-5)×50원 (5초 +3,500 ~ 60초 +6,250)
      ========================================================= */
   var PAYAPP_FLAG_KEY = "dm-pay-provider";
   var payappBusy = false;
@@ -899,29 +925,45 @@
     var per = cu.perSec != null ? Number(cu.perSec) : 400;
     return base + (sec - lo) * per;
   }
+  /* 내 목소리 복제 추가금(원) — 길이에 따라 점진 증가: 3,500 + (초-5) × 50 (백엔드 cloneAddonKrw 와 같은 식) */
+  function payappCloneAddon(len) {
+    var c = payappConf();
+    var cu = c.krwCustom || {};
+    var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
+    var sec = Math.round(Number(len));
+    if (!isFinite(sec) || sec < lo || sec > hi) return 0;
+    var base = Number(c.cloneKrw != null ? c.cloneKrw : 3500);
+    var per = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 50);
+    return base + (sec - lo) * per;
+  }
   function payappCost(len, withClone) {
     var krw = payappKrwBase(len);
     if (!krw) return 0;
-    return krw + (withClone ? Number(payappConf().cloneKrw || 3500) : 0);
+    return krw + (withClone ? payappCloneAddon(len) : 0);
   }
-  function payappLenFromKrw(amountKrw) {
+  /* 금액(원) → 길이(초) 역산. 기본가(2,900 + (초-5)×400)와 복제 포함(6,400 + (초-5)×450) 모두 풀 수 있다.
+     두 식이 겹치는 금액(예: 7,300원 = 16초 기본 / 7초 복제)은 preferClone 힌트로 고른다. */
+  function payappLenFromKrw(amountKrw, preferClone) {
     var c = payappConf();
     var cu = c.krwCustom || {};
     var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
     var base = cu.base != null ? Number(cu.base) : 2900;
     var per = cu.perSec != null ? Number(cu.perSec) : 400;
-    var clone = Number(c.cloneKrw || 3500);
+    var cloneBase = Number(c.cloneKrw != null ? c.cloneKrw : 3500);
+    var clonePer = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 50);
     var k = Number(amountKrw || 0);
-    function solve(v) {
-      var d = v - base;
-      if (!(d >= 0) || !(per > 0) || d % per !== 0) return "";
-      var sec = lo + d / per;
+    function solve(offset, step) {
+      var d = k - base - offset;
+      if (!(d >= 0) || !(step > 0) || d % step !== 0) return "";
+      var sec = lo + d / step;
       return (sec >= lo && sec <= hi) ? String(sec) : "";
     }
-    var hit = solve(k);
-    if (hit) return hit;
-    hit = solve(k - clone);
-    return hit || "";
+    var order = preferClone ? [cloneBase, 0] : [0, cloneBase];
+    for (var i = 0; i < order.length; i++) {
+      var hit = solve(order[i], per + (order[i] ? clonePer : 0));
+      if (hit) return hit;
+    }
+    return "";
   }
   function payappActive() {
     var c = payappConf();
@@ -1060,14 +1102,15 @@
     if (key) payappCompleted[key] = 1;
     clearDodoPending();
     cleanPayAppQuery();
-    var len = String((pending && pending.len) || payappLenFromKrw(d && d.amountKrw) || state.len);
+    var isClone = pending ? !!(pending.voice && pending.voice.tab === "mine") : state.voice.tab === "mine";
+    var len = String((pending && pending.len) || payappLenFromKrw(d && d.amountKrw, isClone) || state.len);
     var rec = {
       provider: "payapp",
       orderId: "DM" + Date.now().toString(36).toUpperCase(),
       captureId: (d && d.mulNo) || payappOrderId || "",
       status: "COMPLETED",
       amount: Number((d && d.amountUsd) || price(len)).toFixed(2),
-      amountKrw: Number((d && d.amountKrw) || payappCost(len, (pending && pending.voice && pending.voice.tab === "mine") || state.voice.tab === "mine")),
+      amountKrw: Number((d && d.amountKrw) || payappCost(len, isClone)),
       currency: "USD",
       lengthSec: Number(len),
       mode: (pending && pending.mode) || state.mode,
@@ -1300,15 +1343,19 @@
     ["cloneFeeNote", "#clone-fee-note"],
     ["lenCloneNote", "#len-clone-note"]
   ];
-  function setCopyKey(sel, key) {
+  function setCopyKey(sel, key, vars) {
     var el = $(sel);
     if (!el) return;
     el.setAttribute("data-i18n", key);
-    el.textContent = T(key);
+    el.textContent = T(key, vars);
   }
   function applyPayCopy(provider) {
     var map = PAY_COPY_KEYS[provider] || PAY_COPY_KEYS.paypal;
-    PAY_COPY_SLOTS.forEach(function (slot) { setCopyKey(slot[1], map[slot[0]]); });
+    var vars = cloneCopyVars(provider === "payapp");
+    PAY_COPY_SLOTS.forEach(function (slot) {
+      var cloneKey = slot[0] === "cloneFee" || slot[0] === "cloneFeeNote" || slot[0] === "lenCloneNote";
+      setCopyKey(slot[1], map[slot[0]], cloneKey ? vars : null);
+    });
     var cloneNote = document.getElementById("dodo-clone-note");
     if (cloneNote) cloneNote.textContent = T("voice.dodoNoClone");
   }
