@@ -101,3 +101,13 @@ manifest.json, sw.js  PWA
 - WP 백엔드(`dm-payapp/v1/create`)는 2026-12-24부터 `seconds` 5~60초 정수를 받고 원화를 `2,900 + (초-5)×400`원으로 계산한다. 내 목소리 복제 추가금은 길이에 따라 `3,500 + (초-5)×50`원(5초 +3,500 → 60초 +6,250원)으로 늘어난다. 프론트 `payappKrwBase()`/`payappCloneAddon()`/`payappCost()`가 같은 식을 쓰므로 복제 ON/OFF 모두 5·10·15·30·60초와 임의의 직접 설정 값에서 백엔드 금액과 1원 단위로 일치한다. (4초·61초는 백엔드가 `bad_seconds` 400으로 거부하며, 앱에서는 입력이 5~60으로 보정된다.)
 - 해외(USD) 복제 추가금도 같은 방식으로 `2.49 + (초-5)×0.04`(5초 +$2.49 → 60초 +$4.69, `cloneAddonPerSec`)이며 백엔드 `cloneAddonUsd` 와 1센트 단위로 같다. 해외 기본가(PayPal 청구)는 기존대로 5·10·15·30초 고정가와 그 외 `1.99 + (초-5)×0.28` 유지.
 - 셸 페이지(`ceptall.co.kr/dear-moment/`)의 WPCode 12204 한국어 안내 글은 앱이 보내는 `postMessage({type:'dm-lang', lang})`를 받아 언어가 한국어가 아니면 숨겨진다. 앱 FAQ와 겹쳐 보이던 셸 안내글의 FAQ는 2026-12-24 제거했다.
+
+## 임베드 마이크 권한 (2026-12-24 수정)
+
+- 증상: `https://ceptall.co.kr/dear-moment/`에서 목소리 녹음을 누르면 아이폰·갤럭시 모두 "마이크 사용이 허용되지 않았어요" 오류.
+- 원인: 셸 페이지(`Ceptall App Fullscreen` 플러그인)가 거는 iframe의 `allow`에 `microphone`이 없어서, 교차 출처 iframe(`ceptall.github.io`)의 `getUserMedia`가 권한 요청 전에 차단됐다. (응답 헤더의 Permissions-Policy 차단은 없음)
+- 수정:
+  1. WP 플러그인 `Ceptall App Fullscreen` 1.0.6 — iframe `allow="clipboard-write; fullscreen; autoplay; encrypted-media; microphone"`.
+  2. WP 페이지 12106 본문 iframe(`?cfs=0`용)에도 같은 `allow` 추가.
+  3. 앱(`assets/app.js` v26) — iOS는 `audio/mp4`, Android Chrome은 `audio/webm;codecs=opus` 우선 선택. 녹음 정지 후 디코딩 실패 시 원본 녹음(m4a/webm)을 그대로 전송. 권한 거부/임베드 차단/인앱 브라우저/마이크 없음/사용 중을 구분해 안내하고, 임베드·인앱에서는 "새 창에서 열기" 링크(`#rec-alt`)를 띄운다. 트랙 정리는 생성 실패 경로에서도 수행.
+- WordPress 셸 페이지를 새로 배포하거나 플러그인을 교체할 때는 iframe `allow`에 `microphone`을 꼭 남긴다.

@@ -1946,11 +1946,21 @@
   }
 
   /* ---------- 내 목소리 녹음 ---------- */
-  var rec = { mr: null, stream: null, chunks: [], timer: null, sec: 0 };
+  var rec = { mr: null, stream: null, chunks: [], timer: null, sec: 0, mime: "" };
 
-  function recErr(msg) {
+  function recErr(msg, showAlt) {
     var e = $("#rec-err");
     if (e) e.textContent = msg || "";
+    var alt = $("#rec-alt");
+    if (alt) {
+      var show = !!msg && !!showAlt;
+      if (show) {
+        var a = $("#rec-open");
+        if (a) { try { a.href = location.href; } catch (err) {} }
+      }
+      alt.hidden = !show;
+    }
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (err) {} }
   }
   function fmtSec(n) {
     var s = Math.max(0, Math.round(n));
@@ -1959,13 +1969,49 @@
   function micOk() {
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   }
+  function isIOSDevice() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || "";
+    return /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|Snapchat|TikTok|WhatsApp|MicroMessenger|;\s*wv\)/i.test(ua);
+  }
+  function isEmbedded() {
+    try { return !!(window.parent && window.parent !== window); } catch (e) { return true; }
+  }
   function pickMime() {
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
-    var list = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    /* iOS Safari는 audio/mp4(AAC)만, Android Chrome은 audio/webm(Opus)을 지원한다 */
+    var webm = ["audio/webm;codecs=opus", "audio/webm"];
+    var mp4 = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4"];
+    var ogg = ["audio/ogg;codecs=opus"];
+    var list = isIOSDevice() ? mp4.concat(webm, ogg) : webm.concat(mp4, ogg);
     for (var i = 0; i < list.length; i++) {
       try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
     }
     return "";
+  }
+  function micErrKind(err) {
+    var name = (err && err.name) || "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") return "denied";
+    if (name === "NotFoundError" || name === "DevicesNotFoundError") return "noMic";
+    if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "busy";
+    return "fail";
+  }
+  function stopStream(s) {
+    try { if (s) s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  }
+  function getMic() {
+    var md = navigator.mediaDevices;
+    return md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(function (e) {
+      /* 일부 기기가 두 옵션을 거부하면 기본 오디오로 한 번 더 */
+      if (e && (e.name === "OverconstrainedError" || e.name === "ConstraintNotSatisfiedError" || e.name === "TypeError")) {
+        return md.getUserMedia({ audio: true });
+      }
+      throw e;
+    });
   }
   function recUI(mode) {
     var start = $("#rec-start"), stop = $("#rec-stop"), again = $("#rec-again"), live = $("#rec-live");
@@ -1982,26 +2028,38 @@
   }
   function startRec() {
     recErr("");
-    if (!micOk()) { recErr(T("rec.noSupport")); return; }
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+    if (!micOk()) { recErr(T("rec.noSupport"), isEmbedded() || isInAppBrowser()); return; }
+    var embedded = isEmbedded();
+    var inapp = isInAppBrowser();
+    getMic().then(function (stream) {
       rec.stream = stream;
       var mr;
       var mime = pickMime();
       try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
-      catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { recErr(T("rec.fail")); return; } }
+      catch (e) { try { mr = new MediaRecorder(stream); } catch (e2) { stopStream(stream); rec.stream = null; recErr(T("rec.fail"), false); return; } }
       rec.mr = mr;
+      rec.mime = mr.mimeType || mime || "";
       rec.chunks = [];
       rec.sec = 0;
       mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
       mr.onstop = finishRec;
-      try { mr.start(250); } catch (e) { recErr(T("rec.fail")); return; }
+      mr.onerror = function () { if (rec.timer) { clearInterval(rec.timer); rec.timer = null; } stopStream(rec.stream); rec.stream = null; rec.mr = null; recUI("ready"); recErr(T("rec.fail"), false); };
+      try { mr.start(250); } catch (e) { stopStream(stream); rec.stream = null; rec.mr = null; recErr(T("rec.fail"), false); return; }
       rec.timer = setInterval(tickRec, 1000);
       tickRec();
       recUI("recording");
       if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
     }).catch(function (err) {
-      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError" || err.name === "PermissionDeniedError");
-      recErr(denied ? T("rec.denied") : T("rec.fail"));
+      var kind = micErrKind(err);
+      var msg;
+      if (kind === "denied") {
+        if (inapp) msg = T("rec.inapp");
+        else if (embedded) msg = T("rec.embedded");
+        else msg = T("rec.denied");
+      } else if (kind === "noMic") msg = T("rec.noMic");
+      else if (kind === "busy") msg = T("rec.busy");
+      else msg = T("rec.fail");
+      recErr(msg, kind === "denied" && (embedded || inapp));
     });
   }
   function tickRec() {
@@ -2017,26 +2075,43 @@
     recUI("stopped");
   }
   function finishRec() {
-    try { if (rec.stream) rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    if (rec.timer) { clearInterval(rec.timer); rec.timer = null; }
+    stopStream(rec.stream);
     rec.stream = null;
     rec.mr = null;
-    var blob = new Blob(rec.chunks, { type: (rec.chunks[0] && rec.chunks[0].type) || "audio/webm" });
+    var blobType = rec.mime || (rec.chunks[0] && rec.chunks[0].type) || "audio/webm";
+    var blob = new Blob(rec.chunks, { type: blobType });
     rec.chunks = [];
+    rec.mime = "";
     var sec = rec.sec;
-    if (!blob.size) { recErr(T("rec.fail")); return; }
+    if (!blob.size) { recErr(T("rec.fail"), false); recUI("ready"); return; }
     decodeToWav(blob).then(function (res) {
-      if (!res || !res.dataUrl) { recErr(T("rec.fail")); recUI("ready"); return; }
+      if (!res || !res.dataUrl) throw new Error("decode-empty");
       var dur = res.seconds || sec;
       showRecAudio(res.dataUrl);
       if (dur < 9.5) {
-        recErr(T("rec.tooShort", { s: Math.round(dur) }));
+        recErr(T("rec.tooShort", { s: Math.round(dur) }), false);
         recUI("ready");
         return;
       }
       recErr("");
       acceptVoice({ name: "recording.wav", dataUrl: res.dataUrl, seconds: dur, source: "record" });
       recUI("ready");
-    }).catch(function () { recErr(T("rec.fail")); recUI("ready"); });
+    }).catch(function () {
+      /* Safari 등에서 디코딩이 실패하면 원본 녹음 파일(m4a/webm)을 그대로 올린다 */
+      var fr = new FileReader();
+      fr.onload = function () {
+        var dataUrl = String(fr.result || "");
+        if (!dataUrl) { recErr(T("rec.fail"), false); recUI("ready"); return; }
+        showRecAudio(dataUrl);
+        if (sec < 9.5) { recErr(T("rec.tooShort", { s: Math.round(sec) }), false); recUI("ready"); return; }
+        recErr("");
+        acceptVoice({ name: /mp4/.test(blobType) ? "recording.m4a" : "recording.webm", dataUrl: dataUrl, seconds: sec, source: "record" });
+        recUI("ready");
+      };
+      fr.onerror = function () { recErr(T("rec.fail"), false); recUI("ready"); };
+      fr.readAsDataURL(blob);
+    });
   }
   function mixToMono(buf) {
     var n = buf.length, chs = buf.numberOfChannels || 1;
@@ -2091,6 +2166,7 @@
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) { reject(new Error("no-audio-context")); return; }
         var ctx = new AC();
+        try { if (ctx.state === "suspended" && ctx.resume) { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); } } catch (e) {}
         var done = function () { try { ctx.close(); } catch (e) {} };
         try {
           ctx.decodeAudioData(fr.result.slice(0), function (buf) {

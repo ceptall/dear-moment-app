@@ -1137,6 +1137,8 @@ html.ceptall-embed .app { padding-top: 6px; }
 }
 .rec-time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 #rec-audio { width: 100%; margin-top: 10px; height: 34px; }
+.rec-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.rec-alt .fine { margin: 0; }
 
 /* 감정 샘플 대본 */
 .rec-guide {

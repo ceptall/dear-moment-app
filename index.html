@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -271,6 +271,10 @@
             </div>
             <audio id="rec-audio" controls preload="none" hidden></audio>
             <p class="err" id="rec-err" role="status" aria-live="polite"></p>
+            <p class="rec-alt" id="rec-alt" hidden>
+              <a class="mini" id="rec-open" href="#" target="_blank" rel="noopener" data-i18n="rec.openNew">새 창에서 열기</a>
+              <span class="fine" data-i18n="rec.openNewNote">새 창(기본 브라우저)에서 열면 마이크 권한을 다시 요청할 수 있어요.</span>
+            </p>
           </div>
 
           <details class="rec-guide" id="rec-guide" open>
@@ -545,7 +549,7 @@
 
   <script src="assets/pay-config.js?v=11"></script>
   <script src="assets/i18n.js?v=15"></script>
-  <script src="assets/i18n-dm.js?v=8"></script>
-  <script src="assets/app.js?v=25"></script>
+  <script src="assets/i18n-dm.js?v=9"></script>
+  <script src="assets/app.js?v=26"></script>
 </body>
 </html>
