@@ -1147,7 +1147,7 @@
         clone: isClone,
         mode: (pending && pending.mode) || state.mode,
         at: new Date().toISOString(),
-        webhook: CFG.n8nWebhookUrl ? "pending" : "skip"
+        webhook: (CFG.generateUrl || CFG.n8nWebhookUrl) ? "pending" : "skip"
       };
       saveOrder(rec);
     }
@@ -1671,6 +1671,10 @@
       type: "dear_moment.order",
       orderId: order.orderId,
       captureId: order.captureId,
+      provider: order.provider || "",
+      payappOrderId: order.payappOrderId || "",
+      dodoPaymentId: order.dodoPaymentId || undefined,
+      clone: (typeof order.clone !== "undefined") ? !!order.clone : undefined,
       status: order.status,
       amount: order.amount,
       amountKrw: order.amountKrw || undefined,
@@ -1816,7 +1820,7 @@
   }
 
   function startGeneration(order) {
-    var url = (CFG.n8nWebhookUrl || "").trim();
+    var url = (CFG.generateUrl || CFG.n8nWebhookUrl || "").trim();
     genReset();
     if (!url) { genFail(T("receipt.webhookSkip")); return; }
     genStage(2);
@@ -1867,7 +1871,7 @@
   function pollJob(attempt) {
     var job = state.job;
     if (!job || !job.jobId) return;
-    var base = (CFG.n8nStatusUrl || "").trim();
+    var base = (CFG.statusUrl || CFG.n8nStatusUrl || "").trim();
     if (!base) return;
     var url = base + (base.indexOf("?") >= 0 ? "&" : "?") + "jobId=" + encodeURIComponent(job.jobId);
     fetch(url, { method: "GET" })

@@ -14,7 +14,7 @@ KO/EN/JA/ES/ZH 5개국어, PWA(manifest + service worker) 대응.
 index.html            앱 셸·전체 마크업 (data-i18n)
 style.css             디자인 시스템 (화이트 카드 · 로즈/골드)
 assets/i18n.js        KO/EN/JA/ES/ZH 문구 + detect() (항상 {lang} 객체)
-assets/pay-config.js  PayPal Client ID · 길이별 가격 · n8n Webhook · 엔진 상태
+assets/pay-config.js  PayPal Client ID · 길이별 가격 · WordPress generate/status URL · 엔진 상태
 assets/app.js         모드/사진/스타일/목소리/대사/길이/결제/영수증/데모/주문내역
 images/               샘플 인물 2종(AI 생성) · 아이콘 · OG 이미지
 manifest.json, sw.js  PWA
@@ -26,11 +26,11 @@ manifest.json, sw.js  PWA
 | --- | --- |
 | `clientId` | PayPal Live Client ID (기존 ceptall-tools 앱 재사용, 공개 값) |
 | `prices` | 길이별 USD 가격 — 15초 3.99 / 30초 6.99 / 60초 11.99 |
-| `n8nWebhookUrl` | 결제 완료 주문을 POST할 n8n Webhook. 비우면 "미설정" 안내만 표시 |
+| `generateUrl` / `statusUrl` | 결제 완료 주문을 POST할 WordPress `dm-payapp/v1/generate` · 진행 상태 `dm-payapp/v1/status`. 비우면 "미설정" 안내만 표시 (2026-12-25 n8n → WordPress 직결) |
 | `engine.connected` | fal.ai 연결 여부. false면 "연결 대기" 안내 + 데모 프리뷰 |
 | `storageKey` | 주문 내역 localStorage 키 (사진·음성은 저장하지 않음) |
 
-**Secret key와 fal.ai API 키는 이 저장소에 넣지 않습니다.** n8n 또는 Cloudflare Worker 쪽 Secret으로 두세요.
+**Secret key와 fal.ai API 키는 이 저장소에 넣지 않습니다.** fal.ai 키는 ceptall.co.kr WordPress 옵션(`dm_fal_settings`)에만 있고, WordPress(`WPCode 13183`)가 fal.ai 를 직접 호출합니다.
 
 ## 결제 흐름
 
@@ -38,12 +38,12 @@ manifest.json, sw.js  PWA
 1. 길이 선택 → `createOrder`가 선택 금액으로 PayPal 주문 생성 (`custom_id`에 길이·시각 기록)
 2. `onApprove` → `actions.order.capture()` → `status === "COMPLETED"` 확인
 3. 주문 내역을 브라우저에 저장 → 영수증 카드(주문 ID·금액·길이·시각) 표시
-4. `n8nWebhookUrl`이 있으면 주문 JSON(모드·의상·표정·목소리·대사·길이·금액·주문 ID) POST
+4. `generateUrl`이 있으면 주문 JSON(모드·의상·표정·목소리·대사·길이·금액·주문 ID·provider·payappOrderId) POST → `{ok, jobId}` → `statusUrl` 5초 폴링
 5. 엔진 미연결이면 데모 프리뷰(사진 + 자막 + 파형 + AI 생성 표시)로 결과 화면 미리보기
 
 ## fal.ai 연결 시 다음 단계
 
-1. n8n Webhook 워크플로우: `dear_moment.order` 수신 → 입력 검증 → fal.ai 큐 제출
+1. WordPress `dm-payapp/v1/generate`: 주문·결제 검증 → fal.ai(이미지 편집·보이스 클론·TTS·립싱크) 큐 제출 → `status` 폴링
 2. 사진·음성 업로드 경로 추가: 현재 1단계는 브라우저 메모리에만 있고 전송하지 않음.
    연결 시에는 사전 서명 URL(S3/R2)로 올리고, 생성 완료 후 원본 자동 삭제.
 3. 모델 선택: 이미지→영상(fal.ai Kling/Veo 계열 등) + 보이스 클론/TTS. 15·30·60초 길이별 파라미터.
@@ -96,7 +96,7 @@ manifest.json, sw.js  PWA
 
 - 판정: `assets/app.js`의 `payProvider()` — `dodoActive()` → `payappActive()` → `paypal`. `payappActive()`는 `?pay=payapp`(세션 고정) → `?pay=paypal`/`?pay=dodo`(해제) → `payapp.default && I.lang === "ko"`. 언어를 바꾸면(`I.onChange`) 결제 버튼도 즉시 다시 붙는다.
 - 결제 안내 문구는 수단별 슬롯(`#pp-sub`·`#pp-gate-txt`·`#pp-secure`·`#pp-refund`·`#sum-note`·`#approx-note`·`#clone-fee`·`#clone-fee-note`·`#len-clone-note`)을 `applyPayCopy(provider)` 가 바꾼다. 페이앱 안내는 `pay.payapp*`/`price.payappNote`/`sum.payappApprox`/`*Krw` 키(5개국어).
-- **페이앱 흐름**: 버튼 → WP `POST /wp-json/dm-payapp/v1/create` `{seconds, clone, returnUrl}` → PayApp Lite `payrequest()`(PayAppWindow 팝업) → 앱이 3초마다 `GET /wp-json/dm-payapp/v1/verify?orderId&token` 폴링 → `paid:true`면 입력값 복원 + 영수증 + n8n `dear-moment-order`로 생성 시작, 팝업은 닫는다.
+- **페이앱 흐름**: 버튼 → WP `POST /wp-json/dm-payapp/v1/create` `{seconds, clone, returnUrl}` → PayApp Lite `payrequest()`(PayAppWindow 팝업) → 앱이 3초마다 `GET /wp-json/dm-payapp/v1/verify?orderId&token` 폴링 → `paid:true`면 입력값 복원 + 영수증 + WordPress `dm-payapp/v1/generate`로 생성 시작, 팝업은 닫는다.
 - **결제창 바로 열기(2026-12-25)**: `payrequest()` 파라미터에 `redirectpay=1`·`recvphone`(구매자 휴대폰, `#payapp-phone` 입력칸·localStorage `dm-payapp-phone` 기억)·`smsuse=n`·`checkretry=y`·`skip_cstpage=y`를 넘긴다. `openpaytype`은 비워 둔다(값이 없으면 판매자 승인 결제수단이 모두 나옴 — 판매자 결제 설정이 우선). PayApp 문서상 `redirectpay=1`은 `shopname`·`goodname`·`price`·`recvphone`이 모두 있어야 동작하므로, `recvphone`이 없으면 예전처럼 "결제요청 메세지를 전송했습니다"(SMS 화면)로 떨어진다. 지금 결제수단: 신용/체크카드·네이버페이·PAYCO·애플페이·휴대폰 결제·계좌이체(카카오페이·토스페이는 PayApp 판매자 설정에서 미노출).
 - **복귀 URL 주의**: WP 백엔드의 `returnurl`은 `https://ceptall.co.kr/dear-moment/?pay=payapp&payapp_order=…&payapp_token=…` 인데, 셸 페이지의 iframe은 WPCode 12208 허용 목록(`lang`·`utm_*`·`target`·`c_time`·`c_name`·`c_diff`)만 전달하므로 `payapp_*` 파라미터가 iframe에 닿지 않는다. 그래서 앱은 ① 같은 탭이면 `sessionStorage` 의 대기 주문에 저장한 `payapp.orderId/token`으로 다시 확인하고 ② 팝업을 띄운 원래 탭은 팝업이 열려 있는 동안 verify를 폴링해 그 탭에서 완료한다.
 - WP 백엔드(`dm-payapp/v1/create`)는 2026-12-24부터 `seconds` 5~60초 정수를 받고 원화를 `2,900 + (초-5)×400`원으로 계산한다. 내 목소리 복제 추가금은 길이에 따라 `2,000 + (초-5)×80`원(5초 +2,000 → 60초 +6,400원)으로 늘어난다. 프론트 `payappKrwBase()`/`payappCloneAddon()`/`payappCost()`가 같은 식을 쓰므로 복제 ON/OFF 모두 5·10·15·30·60초와 임의의 직접 설정 값에서 백엔드 금액과 1원 단위로 일치한다. (4초·61초는 백엔드가 `bad_seconds` 400으로 거부하며, 앱에서는 입력이 5~60으로 보정된다.)

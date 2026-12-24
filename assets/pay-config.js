@@ -22,13 +22,12 @@
       (WP dm-payapp/v1/health 의 cloneAddonUsd 와 1센트 단위로 같은 식)
       결제창 금액·주문 요약·n8n 금액 검증이 모두 이 값을 씁니다.
 
-   3) n8nWebhookUrl / n8nStatusUrl
-      결제 완료 후 주문(사진·음성 DataURL 포함)을 보내는 n8n Webhook 과
-      5초마다 진행 상태를 물어보는 n8n Webhook.
-      n8n 워크플로우: "Dear Moment AI Video"
-        POST /webhook/dear-moment-order
-        GET  /webhook/dear-moment-status?jobId=...
-      fal.ai API 키는 이 파일에 넣지 않습니다. n8n 의 Header Auth 크리덴셜에만 있습니다.
+   3) generateUrl / statusUrl  (2026-12-25 n8n → WordPress 직결 전환)
+      결제 완료 후 주문(사진·음성 DataURL 포함)을 보내는 WordPress 엔드포인트와
+      5초마다 진행 상태를 물어보는 WordPress 엔드포인트.
+        POST https://ceptall.co.kr/wp-json/dm-payapp/v1/generate
+        GET  https://ceptall.co.kr/wp-json/dm-payapp/v1/status?jobId=...
+      fal.ai API 키는 이 파일·GitHub 에 넣지 않습니다. ceptall.co.kr WordPress 옵션(dm_fal_settings)에만 있습니다.
 
    4) engine
       영상 생성 엔진(fal.ai) 연결 상태. connected=true 이면 결제 후 실제 생성이
@@ -65,8 +64,8 @@ window.DEAR_MOMENT_CONFIG = {
   recommendedChars: { "5": 25, "10": 50, "15": 75, "30": 150 },
   maxChars: { "5": 38, "10": 75, "15": 112, "30": 225 },
   minChars: { "5": 14, "10": 26, "15": 38, "30": 70 },
-  n8nWebhookUrl: "https://n8n.ceptall.co.kr/webhook/dear-moment-order",
-  n8nStatusUrl: "https://n8n.ceptall.co.kr/webhook/dear-moment-status",
+  generateUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/generate",
+  statusUrl: "https://ceptall.co.kr/wp-json/dm-payapp/v1/status",
   statusPollMs: 5000,
   statusTimeoutMs: 600000,
   engine: { provider: "fal.ai", connected: true },
