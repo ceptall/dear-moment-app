@@ -1667,6 +1667,11 @@
   /* ---------- 생성 요청 · 진행률 · 결과 ---------- */
   function buildPayload(order) {
     var isMine = state.voice.tab === "mine";
+    /* 샘플 사진(images/sample-a.jpg)은 상대 경로라서 생성 서버가 읽을 수 있는 절대 URL 로 보낸다 */
+    var photoOut = state.photoSrc;
+    if (photoOut && !/^(data:|https?:)/i.test(photoOut)) {
+      try { photoOut = new URL(photoOut, window.location.href).href; } catch (e) {}
+    }
     return {
       type: "dear_moment.order",
       orderId: order.orderId,
@@ -1690,7 +1695,7 @@
       voicePreset: state.voice.preset,
       script: state.script,
       lang: I.lang,
-      imageDataUrl: state.photoSrc,
+      imageDataUrl: photoOut,
       audioDataUrl: isMine ? (state.voice.dataUrl || "") : "",
       testMode: TEST || undefined,
       engine: (CFG.engine && CFG.engine.provider) || "fal.ai",
