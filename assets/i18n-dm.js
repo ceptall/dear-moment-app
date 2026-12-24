@@ -13,7 +13,7 @@
   var EXTRA = {
     ko: {
       photo: {
-        note: "사진은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 이 브라우저에는 사진을 저장하지 않습니다."
+        note: "사진은 영상 생성 목적에만 사용하며, 서버에 영구 보관하지 않아요. 이 브라우저에도 사진을 저장하지 않습니다."
       },
       expr: {
         custom: "직접 입력",
@@ -21,7 +21,7 @@
         req: "원하는 표정을 한 줄 적어 주세요."
       },
       voice: {
-        note: "올린·녹음한 음성은 목소리 복제와 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다.",
+        note: "올린·녹음한 음성은 목소리 복제와 영상 생성 목적에만 사용하며, 서버에 영구 보관하지 않아요.",
         cloneFee: "내 목소리 복제 +{fee} (5초 복제 포함 $3.69부터 · 초당 +$0.06)",
         cloneFeeNote: "내 목소리로 만들면 목소리 복제 비용 +{fee}가 결제 금액에 더해져요. (5초 복제 포함 $3.69부터 1초 길어질 때마다 +$0.06 — 지금 {n}초 기준)",
         cloneFeeKrw: "내 목소리 복제 +{fee} (5초 복제 포함 4,900원부터 · 초당 +80원)",
@@ -85,6 +85,7 @@
         waiting: "보통 30초~3분 걸려요. 이 화면을 닫아도 주문 번호로 다시 확인할 수 있어요.",
         download: "MP4 다운로드",
         downloadHint: "영상 링크는 일정 기간 뒤 만료될 수 있어요. 받은 뒤 기기에 저장해 주세요.",
+        resultNotice: "AI 기술로 합성된 영상이에요. 권리자 동의 없이 타인의 사진·음성을 공유·게시하거나 사칭·불법 목적에 쓰지 마세요. 올린 사진·음성은 서버에 영구 보관되지 않고, 영상 링크는 일정 기간 뒤 만료될 수 있어요.",
         fail: "영상을 만들지 못했어요.",
         netFail: "연결이 끊겨 진행 상황을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
         timeout: "생성이 예상보다 오래 걸리고 있어요. 잠시 후 이 화면을 새로고침하면 이어서 확인할 수 있어요.",
@@ -131,8 +132,14 @@
         engine: "AI 영상 엔진 연결됨 — 결제 후 자동으로 영상이 만들어져요.",
         engineDesc: "결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요."
       },
+      notice: {
+        h: "주문 전에 꼭 확인해 주세요",
+        n1: "본인 또는 권리자(유족 포함)의 동의를 받은 사진·음성만 사용할 수 있어요. 타인의 초상권·음성권을 침해하거나 딥페이크·사칭·불법 목적에 쓰는 것은 금지됩니다.",
+        n2: "이 서비스가 만드는 음성·영상은 AI 기술로 합성된 콘텐츠예요. 실제 인물의 목소리·모습과 다를 수 있고, 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함됩니다.",
+        n3: "올린 사진과 녹음 파일은 영상 생성 목적에만 사용하며, 서버에 영구 보관하지 않아요. 생성 요청을 처리한 뒤 별도로 저장하지 않고 폐기하며, 브라우저에 잠시 남는 정보는 창을 닫으면 사라져요. 완성 영상 링크는 일정 기간 뒤 만료될 수 있으니 기기에 저장해 주세요."
+      },
       faq: {
-        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 영상 제작을 위해 서버로 전송되고, 사진·음성은 이 브라우저 저장소에 남기지 않습니다.",
+        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서버에 영구 보관하지 않습니다. 생성 요청을 처리한 뒤 별도로 저장하지 않고 폐기하고, 이 브라우저에도 사진·음성을 영구 저장하지 않습니다(결제·생성 과정에서만 잠시 쓰이고 창을 닫으면 사라져요). 완성된 영상 링크는 일정 기간 뒤 만료될 수 있으니 기기에 저장해 주세요.",
         a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요.",
         q5: "결제한 영상을 다시 받을 수 있나요?",
         a5: "완성 영상은 화면에서 바로 재생되고, MP4로 내려받거나 영상 링크를 복사해 공유할 수 있어요. 창을 닫더라도 같은 브라우저에서 6시간 이내에 다시 열면 미완료 주문이 자동으로 복구되고, 하단 '주문 내역'에서 다시 재생하거나 MP4로 저장할 수 있어요. (영상 링크는 일정 기간 뒤 만료될 수 있으니 받은 뒤 저장해 두세요.)",
@@ -174,7 +181,7 @@
 
     en: {
       photo: {
-        note: "Your photo is used only to create your AI video and for no other purpose. It isn't saved in this browser."
+        note: "Your photo is used only to create your video and isn't stored permanently on our server or saved in this browser."
       },
       expr: {
         custom: "Custom",
@@ -182,7 +189,7 @@
         req: "Please describe the expression in one line."
       },
       voice: {
-        note: "The audio you upload or record is used only for voice cloning and AI video generation and for no other purpose.",
+        note: "The audio you upload or record is used only for voice cloning and video generation, and isn't stored permanently on our server.",
         cloneFee: "Voice cloning +{fee} (from $3.69 total at 5s · +$0.06 per second)",
         cloneFeeNote: "Using your own voice adds the voice cloning fee of +{fee} to the total. (From $3.69 total at 5s, +$0.06 for each extra second — for {n}s)",
         cloneFeeKrw: "Voice cloning +{fee} (from ₩4,900 total at 5s · +₩80 per second)",
@@ -246,6 +253,7 @@
         waiting: "This usually takes 30 seconds to 3 minutes. You can come back with your order number even if you close this page.",
         download: "Download MP4",
         downloadHint: "The video link can expire after a while — save the file once you download it.",
+        resultNotice: "This video is synthesized with AI. Don't share or post someone else's photo or voice without the rights holder's consent, or use it for impersonation or illegal purposes. Your uploaded photo and voice aren't stored permanently on the server, and the video link can expire after a while.",
         fail: "We couldn't make the video.",
         netFail: "The connection dropped before we could confirm progress. Please try again in a moment.",
         timeout: "This is taking longer than expected. Reload this page in a few minutes to check again.",
@@ -292,8 +300,14 @@
         engine: "AI video engine connected — your video is made automatically after payment.",
         engineDesc: "Once payment is done, voice synthesis and video generation run in order, and the finished video with an MP4 download button appears in this card."
       },
+      notice: {
+        h: "Please read before ordering",
+        n1: "Use only photos and voice recordings that are yours or that you have the rights holder's consent to use (including bereaved family). Infringing someone else's likeness or voice rights, or using them for deepfakes, impersonation or illegal purposes, is prohibited.",
+        n2: "The voice and video this service creates are content synthesized with AI technology. They may differ from the real person's voice or appearance, and the video file's metadata records that it was AI-generated.",
+        n3: "Photos and recordings you upload are used only to create your video and are not stored permanently on our server. After the generation request is processed they are discarded with no separate archive, and what briefly stays in your browser disappears when you close the window. Finished video links can expire after a while, so save the file to your device."
+      },
       faq: {
-        a1: "After payment, your photo and voice are used only to create your AI video and for no other purpose. They are sent to our server to make the video and aren't kept in this browser's storage.",
+        a1: "After payment, your photo and voice are used only to create your AI video and are not stored permanently on our server. They are discarded with no separate archive once the generation request is processed, and we don't store them permanently in this browser either (they are used briefly only during payment and generation and disappear when you close the window). Finished video links can expire after a while, so save the file to your device.",
         a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4.",
         q5: "Can I get my video again later?",
         a5: "The finished video plays right on the page, and you can download it as MP4 or copy and share the video link. If you close the window, reopening this page in the same browser within 6 hours restores an unfinished order automatically, and you can play or save the MP4 again from 'Order history' below. (Video links can expire after a while, so save the file once you have it.)",
@@ -335,7 +349,7 @@
 
     ja: {
       photo: {
-        note: "写真はAI映像の生成にのみ使用し、サービス目的以外には使用しません。このブラウザには保存されません。"
+        note: "写真は映像生成の目的にのみ使用し、サーバーに永久保存しません。このブラウザにも保存されません。"
       },
       expr: {
         custom: "直接入力",
@@ -343,7 +357,7 @@
         req: "希望の表情を一行で書いてください。"
       },
       voice: {
-        note: "アップロード・録音した音声は声の複製とAI映像の生成にのみ使用し、サービス目的以外には使用しません。",
+        note: "アップロード・録音した音声は声の複製と映像生成の目的にのみ使用し、サーバーに永久保存しません。",
         cloneFee: "自分の声の複製 +{fee}（5秒・複製込み $3.69から・1秒ごとに +$0.06）",
         cloneFeeNote: "自分の声で作る場合、声の複製料金 +{fee} が合計金額に加算されます。（5秒・複製込み $3.69から1秒長くなるごとに +$0.06 — 現在 {n}秒）",
         cloneFeeKrw: "自分の声の複製 +{fee}（5秒・複製込み 4,900ウォンから・1秒ごとに +80ウォン）",
@@ -407,6 +421,7 @@
         waiting: "通常30秒〜3分かかります。この画面を閉じても注文番号で確認できます。",
         download: "MP4をダウンロード",
         downloadHint: "映像リンクは一定期間で失効することがあります。受け取ったら端末に保存してください。",
+        resultNotice: "AI技術で合成された映像です。権利者の同意なく他人の写真・音声を共有・投稿したり、なりすまし・違法な目的に使ったりしないでください。アップロードした写真・音声はサーバーに永久保存されず、映像リンクは一定期間後に失効することがあります。",
         fail: "映像を作成できませんでした。",
         netFail: "通信が切れて進行状況を確認できませんでした。少ししてから再度お試しください。",
         timeout: "生成に時間がかかっています。数分後にこの画面を再読み込みすると続きを確認できます。",
@@ -453,8 +468,14 @@
         engine: "AI映像エンジン接続済み — 決済後すぐに自動で映像を作ります。",
         engineDesc: "決済が終わると音声合成 → 映像生成の順に進み、完成した映像とMP4ダウンロードボタンがこのカードに表示されます。"
       },
+      notice: {
+        h: "ご注文の前にご確認ください",
+        n1: "ご本人、または権利者（ご遺族を含む）の同意を得た写真・音声のみ使用できます。他人の肖像権・音声権を侵害したり、ディープフェイク・なりすまし・違法な目的に使ったりすることは禁止されています。",
+        n2: "このサービスが作る音声・映像は、AI技術で合成されたコンテンツです。実際の人物の声・見た目とは異なる場合があり、映像ファイルの情報（メタデータ）にAI生成の記録が含まれます。",
+        n3: "アップロードした写真・録音ファイルは映像生成の目的にのみ使用し、サーバーに永久保存しません。生成リクエストの処理後、別途保存せずに破棄し、ブラウザに一時的に残る情報はウィンドウを閉じると消えます。完成した映像のリンクは一定期間後に失効することがあるので、端末に保存してください。"
+      },
       faq: {
-        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サービス目的以外には使用しません。映像制作のためサーバーへ送信され、ブラウザの保存領域には残しません。",
+        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サーバーに永久保存しません。生成リクエストの処理後、別途保存せずに破棄し、このブラウザにも写真・音声を永久保存しません（決済・生成の過程で一時的に使われ、ウィンドウを閉じると消えます）。完成した映像のリンクは一定期間後に失効することがあるので、端末に保存してください。",
         a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。",
         q5: "購入した映像をもう一度受け取れますか？",
         a5: "完成した映像はこの画面ですぐ再生でき、MP4でのダウンロードや映像リンクのコピー・共有もできます。画面を閉じても、同じブラウザで6時間以内に開き直せば未完了の注文が自動で復元され、下の「注文履歴」からいつでも再生・保存できます。（映像リンクは一定期間で失効することがあるので、受け取ったら保存してください。）",
@@ -496,7 +517,7 @@
 
     es: {
       photo: {
-        note: "Tu foto se usa solo para crear tu vídeo con IA y para ningún otro fin. No se guarda en este navegador."
+        note: "Tu foto se usa solo para crear tu vídeo y no se guarda de forma permanente en el servidor ni en este navegador."
       },
       expr: {
         custom: "Personalizada",
@@ -504,7 +525,7 @@
         req: "Describe la expresión en una línea."
       },
       voice: {
-        note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo con IA, y para ningún otro fin.",
+        note: "El audio que subes o grabas se usa solo para clonar la voz y generar el vídeo, y no se guarda de forma permanente en el servidor.",
         cloneFee: "Clonar tu voz +{fee} (desde $3.69 en total a 5 s · +$0.06 por segundo)",
         cloneFeeNote: "Usar tu propia voz añade la tarifa de clonación de +{fee} al total. (Desde $3.69 en total a 5 s, +$0.06 por cada segundo adicional — para {n} s)",
         cloneFeeKrw: "Clonar tu voz +{fee} (desde ₩4,900 en total a 5 s · +₩80 por segundo)",
@@ -568,6 +589,7 @@
         waiting: "Suele tardar entre 30 segundos y 3 minutos. Puedes volver con tu número de pedido aunque cierres esta página.",
         download: "Descargar MP4",
         downloadHint: "El enlace del vídeo puede caducar con el tiempo: guarda el archivo al descargarlo.",
+        resultNotice: "Este vídeo está sintetizado con IA. No compartas ni publiques fotos o voces ajenas sin el consentimiento del titular, ni las uses para suplantación o fines ilegales. Tu foto y voz no se guardan de forma permanente en el servidor y el enlace del vídeo puede caducar con el tiempo.",
         fail: "No pudimos crear el vídeo.",
         netFail: "Se cortó la conexión antes de confirmar el progreso. Inténtalo de nuevo en un momento.",
         timeout: "Está tardando más de lo esperado. Recarga esta página en unos minutos para ver el estado.",
@@ -614,8 +636,14 @@
         engine: "Motor de vídeo con IA conectado: el vídeo se crea automáticamente tras el pago.",
         engineDesc: "Al terminar el pago se ejecutan en orden la síntesis de voz y la generación del vídeo, y el vídeo final con botón de descarga MP4 aparece en esta tarjeta."
       },
+      notice: {
+        h: "Antes de pedir, ten en cuenta",
+        n1: "Usa solo fotos y voces propias o con el consentimiento del titular de los derechos (incluida la familia). Está prohibido vulnerar los derechos de imagen o voz de otras personas, o usarlas para deepfakes, suplantación o fines ilegales.",
+        n2: "La voz y el vídeo que crea este servicio son contenido sintetizado con tecnología de IA. Pueden diferir de la voz o la apariencia de la persona real, y los metadatos del archivo de vídeo registran que se generó con IA.",
+        n3: "Las fotos y grabaciones que subes se usan solo para crear tu vídeo y no se guardan de forma permanente en nuestro servidor. Al procesar la solicitud de generación se descartan sin archivo aparte, y lo que queda brevemente en tu navegador desaparece al cerrar la ventana. Los enlaces del vídeo terminado pueden caducar con el tiempo: guarda el archivo en tu dispositivo."
+      },
       faq: {
-        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y para ningún otro fin. Se envían a nuestro servidor para crear el vídeo y no se guardan en el almacenamiento de este navegador.",
+        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y no se guardan de forma permanente en nuestro servidor. Se descartan sin archivo aparte al procesar la solicitud de generación, y tampoco las guardamos de forma permanente en este navegador (se usan un momento solo durante el pago y la generación y desaparecen al cerrar la ventana). Los enlaces del vídeo terminado pueden caducar con el tiempo: guarda el archivo en tu dispositivo.",
         a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4.",
         q5: "¿Puedo recuperar mi vídeo más tarde?",
         a5: "El vídeo terminado se reproduce en esta misma página y puedes descargarlo en MP4 o copiar y compartir el enlace. Aunque cierres la ventana, si vuelves a abrir esta página en el mismo navegador dentro de 6 horas el pedido sin terminar se restaura automáticamente, y puedes volver a reproducirlo o guardarlo cuando quieras desde «Historial de pedidos», abajo. (Los enlaces pueden caducar con el tiempo, así que guarda el archivo al recibirlo.)",
@@ -657,7 +685,7 @@
 
     zh: {
       photo: {
-        note: "照片仅用于 AI 视频生成，不用于服务目的以外的用途，也不会保存在此浏览器中。"
+        note: "照片仅用于生成视频，不会永久保存在服务器上，也不会保存在此浏览器中。"
       },
       expr: {
         custom: "自定义",
@@ -665,7 +693,7 @@
         req: "请用一句话描述想要的表情。"
       },
       voice: {
-        note: "上传或录制的音频仅用于声音克隆和 AI 视频生成，不用于服务目的以外的用途。",
+        note: "上传或录制的音频仅用于声音克隆和视频生成，不会永久保存在服务器上。",
         cloneFee: "克隆我的声音 +{fee}（5 秒含克隆 $3.69 起 · 每秒 +$0.06）",
         cloneFeeNote: "使用你自己的声音时，总价会加收声音克隆费 +{fee}。（5 秒含克隆 $3.69 起，每多 1 秒 +$0.06 — 当前 {n} 秒）",
         cloneFeeKrw: "克隆我的声音 +{fee}（5 秒含克隆 4,900 韩元起 · 每秒 +80 韩元）",
@@ -729,6 +757,7 @@
         waiting: "通常需要 30 秒到 3 分钟。即使关闭此页面，也可以用订单号再次查看。",
         download: "下载 MP4",
         downloadHint: "视频链接可能在一段时间后失效，下载后请保存到设备。",
+        resultNotice: "这是由 AI 技术合成的视频。未经权利人同意，请勿分享或发布他人的照片、声音，也不要用于冒充或违法目的。上传的照片和声音不会永久保存在服务器上，视频链接可能在一段时间后失效。",
         fail: "视频生成失败。",
         netFail: "连接中断，未能确认进度。请稍后再试。",
         timeout: "生成时间比预期更长。几分钟后刷新本页面即可继续查看。",
@@ -775,8 +804,14 @@
         engine: "AI 视频引擎已连接 —— 付款后自动开始生成视频。",
         engineDesc: "付款完成后会依次进行语音合成和视频生成，完成的视频和 MP4 下载按钮会显示在这张卡片上。"
       },
+      notice: {
+        h: "下单前请务必了解",
+        n1: "只能使用本人或已获得权利人（含家属）同意的照片与声音。禁止侵犯他人的肖像权、声音权，或用于深度伪造、冒充、违法目的。",
+        n2: "本服务生成的音频与视频是由 AI 技术合成的内容。可能与真实人物的声音、外貌有所不同，视频文件信息（元数据）中包含 AI 生成记录。",
+        n3: "你上传的照片和录音仅用于生成视频，不会永久保存在服务器上。生成请求处理后会直接丢弃，不作单独留存；浏览器中短暂保留的信息会在关闭窗口后消失。成品视频链接可能在一段时间后失效，请保存到设备。"
+      },
       faq: {
-        a1: "付款后，照片和音频仅用于 AI 视频生成，不用于服务目的以外的用途。为制作视频会发送到服务器，不会保存在此浏览器的存储中。",
+        a1: "付款后，照片和音频仅用于 AI 视频生成，不会永久保存在服务器上。生成请求处理后会直接丢弃，不作单独留存；我们也不会在此浏览器中永久保存照片和音频（仅在付款和生成过程中临时使用，关闭窗口后即消失）。成品视频链接可能在一段时间后失效，请保存到设备。",
         a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。",
         q5: "之后还能再次获取视频吗？",
         a5: "完成的视频可直接在页面上播放，也能下载 MP4，或复制、分享视频链接。即使关闭窗口，只要在同一浏览器中于 6 小时内重新打开，未完成的订单会自动恢复，并可在下方「订单记录」中随时重新播放或保存 MP4。（视频链接可能在一段时间后失效，请收到后及时保存。）",

@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=25" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -410,8 +410,17 @@
         <label class="consent" id="consent-wrap">
           <input type="checkbox" id="consent" />
           <span class="box" aria-hidden="true"></span>
-          <span class="consent-txt" data-i18n="consent.text">본인이거나 권리자·유족의 동의를 받은 사진·음성만 사용하며, AI로 생성된 영상임을 이해합니다.</span>
+          <span class="consent-txt" data-i18n="consent.text">본인 또는 권리자(유족 포함)의 동의를 받은 사진·음성만 사용하며, 타인 초상권·음성권 침해·딥페이크·사칭·불법 사용을 하지 않습니다. 아래 AI 합성 고지와 사진·음성 처리 안내를 확인했고 이에 동의합니다.</span>
         </label>
+
+        <div class="dm-notice" id="dm-notice" role="note">
+          <b class="dm-notice-h" data-i18n="notice.h">주문 전에 꼭 확인해 주세요</b>
+          <ul class="dm-notice-list">
+            <li data-i18n="notice.n1">본인 또는 권리자(유족 포함)의 동의를 받은 사진·음성만 사용할 수 있어요. 타인의 초상권·음성권을 침해하거나 딥페이크·사칭·불법 목적에 쓰는 것은 금지됩니다.</li>
+            <li data-i18n="notice.n2">이 서비스가 만드는 음성·영상은 AI 기술로 합성된 콘텐츠예요. 실제 인물의 목소리·모습과 다를 수 있고, 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함됩니다.</li>
+            <li data-i18n="notice.n3">올린 사진과 녹음 파일은 영상 생성 목적에만 사용하며, 서버에 영구 보관하지 않아요. 생성 요청을 처리한 뒤 별도로 저장하지 않고 폐기하며, 브라우저에 잠시 남는 정보는 창을 닫으면 사라져요. 완성 영상 링크는 일정 기간 뒤 만료될 수 있으니 기기에 저장해 주세요.</li>
+          </ul>
+        </div>
 
         <div class="pp-box">
           <div class="pp-head">
@@ -500,6 +509,7 @@
 
           <div class="gen-result" id="gen-result" hidden>
             <video id="gen-video" class="gen-video" controls playsinline preload="metadata"></video>
+            <p class="fine gen-result-notice" id="gen-result-notice" data-i18n="gen.resultNotice">AI 기술로 합성된 영상이에요. 권리자 동의 없이 타인의 사진·음성을 공유·게시하거나 사칭·불법 목적에 쓰지 마세요. 올린 사진·음성은 서버에 영구 보관되지 않고, 영상 링크는 일정 기간 뒤 만료될 수 있어요.</p>
             <p class="fine" id="gen-dl-hint" data-i18n="gen.downloadHint">영상 링크는 일정 기간 뒤 만료될 수 있어요. 받은 뒤 기기에 저장해 주세요.</p>
             <div class="rc-btns">
               <a class="btn btn-primary" id="gen-dl" href="#" target="_blank" rel="noopener" download="dear-moment.mp4" data-i18n="gen.download">MP4 다운로드</a>
@@ -564,13 +574,13 @@
         <a href="https://ceptall.co.kr/tarot-saju/" data-i18n="footer.tarot">타로·사주</a>
         <a href="https://ceptall.co.kr/time-sense/" data-i18n="footer.time">시간 감각</a>
       </nav>
-      <p class="foot-note" data-i18n="footer.note">생성된 영상 파일 정보(메타데이터)에는 AI 생성 기록이 포함됩니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.</p>
+      <p class="foot-note" data-i18n="footer.note">생성된 음성·영상은 AI 기술로 합성된 콘텐츠이며, 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함됩니다. 본인 또는 권리자 동의를 받은 사진·음성만 쓸 수 있고, 타인 초상권·음성권 침해·딥페이크·사칭·불법 사용은 금지돼요.</p>
     </footer>
   </main>
 
   <script src="assets/pay-config.js?v=13"></script>
-  <script src="assets/i18n.js?v=15"></script>
-  <script src="assets/i18n-dm.js?v=12"></script>
+  <script src="assets/i18n.js?v=16"></script>
+  <script src="assets/i18n-dm.js?v=13"></script>
   <script src="assets/app.js?v=32"></script>
 </body>
 </html>

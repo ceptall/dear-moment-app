@@ -135,7 +135,7 @@
         myVoice: "내 목소리 샘플"
       },
       consent: {
-        text: "본인이거나 권리자·유족의 동의를 받은 사진·음성만 사용하며, AI로 생성된 영상임을 이해합니다.",
+        text: "본인 또는 권리자(유족 포함)의 동의를 받은 사진·음성만 사용하며, 타인 초상권·음성권 침해·딥페이크·사칭·불법 사용을 하지 않습니다. 아래 AI 합성 고지와 사진·음성 처리 안내를 확인했고 이에 동의합니다.",
         need: "동의에 체크하면 PayPal 결제 버튼이 열려요."
       },
       pay: {
@@ -210,17 +210,17 @@
       faq: {
         h: "알아두면 좋아요",
         q1: "사진과 음성은 어디로 가나요?",
-        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서비스 목적 외로 사용하지 않습니다. 영상 제작을 위해 서버로 전송되고, 이 브라우저에는 사진과 음성을 저장하지 않습니다.",
+        a1: "결제 후 사진과 음성은 AI 영상 생성에만 사용하며, 서버에 영구 보관하지 않습니다. 생성 요청을 처리한 뒤 별도로 저장하지 않고 폐기하고, 이 브라우저에도 사진·음성을 영구 저장하지 않습니다(결제·생성 과정에서만 잠시 쓰이고 창을 닫으면 사라져요). 완성된 영상 링크는 일정 기간 뒤 만료될 수 있으니 기기에 저장해 주세요.",
         q2: "AI로 만든 영상이라는 표시가 있나요?",
-        a2: "영상 화면에 워터마크는 넣지 않아요. 대신 생성된 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함되고, 주문할 때 AI로 만든 영상임을 확인하고 동의해요.",
+        a2: "이 서비스가 만드는 음성과 영상은 AI 기술로 합성된 콘텐츠입니다. 화면에 워터마크는 넣지 않지만, 생성된 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함되고, 주문할 때 AI 합성 콘텐츠임을 확인하고 동의합니다.",
         q3: "누구의 사진까지 쓸 수 있나요?",
-        a3: "본인 사진, 또는 권리자·유족의 동의를 받은 사진만 쓸 수 있어요. 타인의 사진을 허락 없이 쓰면 법적 문제가 될 수 있어요.",
+        a3: "본인 사진·음성, 또는 권리자(유족 포함)의 동의를 받은 것만 쓸 수 있어요. 타인의 초상권·음성권을 침해하거나 딥페이크·사칭·불법 목적에 쓰는 것은 금지됩니다.",
         q4: "결제한 영상은 어떻게 받나요?",
         a4: "결제하면 이 화면에 진행률이 표시되고, 완성된 영상을 바로 재생하거나 MP4로 내려받을 수 있어요."
       },
       footer: {
         line: "ceptall이 만드는 작은 도구들",
-        note: "생성된 영상 파일 정보(메타데이터)에는 AI 생성 기록이 포함됩니다. 타인의 사진·음성은 동의 없이 사용할 수 없어요.",
+        note: "생성된 음성·영상은 AI 기술로 합성된 콘텐츠이며, 영상 파일 정보(메타데이터)에 AI 생성 기록이 포함됩니다. 본인 또는 권리자 동의를 받은 사진·음성만 쓸 수 있고, 타인 초상권·음성권 침해·딥페이크·사칭·불법 사용은 금지돼요.",
         mbti: "MBTI",
         ideal: "이상형 도감",
         tarot: "타로·사주",
@@ -374,7 +374,7 @@
         myVoice: "My voice sample"
       },
       consent: {
-        text: "I will use only photos and voice recordings that are mine or used with the consent of the rights holder or bereaved family, and I understand the video is AI-generated.",
+        text: "I will use only photos and voice recordings that are mine or used with the consent of the rights holder (including bereaved family), and I won't infringe anyone's likeness or voice rights or use them for deepfakes, impersonation or illegal purposes. I have read and agree to the AI-synthesis notice and the photo/voice handling notice below.",
         need: "Check the consent box to open the PayPal button."
       },
       pay: {
@@ -449,17 +449,17 @@
       faq: {
         h: "Good to know",
         q1: "Where do my photo and voice go?",
-        a1: "After payment, your photo and voice are used only to create your AI video and for no other purpose. They are sent to our server to make the video and aren't saved in this browser.",
+        a1: "After payment, your photo and voice are used only to create your AI video and are not stored permanently on our server. They are discarded with no separate archive once the generation request is processed, and we don't store them permanently in this browser either (they are used briefly only during payment and generation and disappear when you close the window). Finished video links can expire after a while, so save the file to your device.",
         q2: "Is the video marked as AI-generated?",
-        a2: "We don't add a watermark to the picture. Instead, the generated video file's metadata records that it was AI-generated, and you confirm and agree that it is an AI video when ordering.",
+        a2: "The voice and video this service creates are content synthesized with AI technology. We don't add a watermark to the picture; instead, the generated video file's metadata records that it was AI-generated, and you confirm and agree that it is AI-synthesized content when ordering.",
         q3: "Whose photo can I use?",
-        a3: "Only your own photo, or one used with the consent of the rights holder or bereaved family. Using someone else's photo without permission can be illegal.",
+        a3: "Only your own photo and voice, or ones you have the consent of the rights holder (including bereaved family) to use. Infringing someone else's likeness or voice rights, or using them for deepfakes, impersonation or illegal purposes, is prohibited.",
         q4: "How do I get the video I paid for?",
         a4: "After payment this page shows progress, then lets you play the finished video and download it as MP4."
       },
       footer: {
         line: "Small tools by ceptall",
-        note: "Generated video files record the AI generation in their metadata. You can't use someone else's photo or voice without consent.",
+        note: "Generated voice and video are content synthesized with AI technology, and the video file's metadata records the AI generation. Use only photos and voice recordings you own or have the rights holder's consent to use; infringing likeness or voice rights, deepfakes, impersonation and illegal use are prohibited.",
         mbti: "MBTI",
         ideal: "Ideal Type",
         tarot: "Tarot & Saju",
@@ -613,7 +613,7 @@
         myVoice: "自分の声のサンプル"
       },
       consent: {
-        text: "本人のもの、または権利者・遺族の同意を得た写真・音声のみを使用し、AI生成の映像であることを理解します。",
+        text: "本人のもの、または権利者（ご遺族を含む）の同意を得た写真・音声のみを使用し、他人の肖像権・音声権の侵害やディープフェイク・なりすまし・違法目的での使用は行いません。下記のAI合成・写真と音声の取り扱いに関する案内を確認し、同意します。",
         need: "同意にチェックするとPayPalボタンが使えます。"
       },
       pay: {
@@ -688,17 +688,17 @@
       faq: {
         h: "知っておきたいこと",
         q1: "写真と音声はどこへ行きますか？",
-        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サービス目的以外には使用しません。映像制作のためサーバーへ送信され、このブラウザには保存されません。",
+        a1: "決済後、写真と音声はAI映像の生成にのみ使用し、サーバーに永久保存しません。生成リクエストの処理後、別途保存せずに破棄し、このブラウザにも写真・音声を永久保存しません（決済・生成の過程で一時的に使われ、ウィンドウを閉じると消えます）。完成した映像のリンクは一定期間後に失効することがあるので、端末に保存してください。",
         q2: "AI生成の表示はありますか？",
-        a2: "映像にウォーターマークは入れません。代わりに、生成された映像ファイルの情報（メタデータ）にAI生成の記録が含まれ、注文時にAI生成の映像であることを確認して同意します。",
+        a2: "このサービスが作る音声・映像は、AI技術で合成されたコンテンツです。映像にウォーターマークは入れませんが、生成された映像ファイルの情報（メタデータ）にAI生成の記録が含まれ、注文時にAI合成のコンテンツであることを確認して同意します。",
         q3: "誰の写真まで使えますか？",
-        a3: "ご本人の写真、または権利者・遺族の同意を得た写真のみ使えます。無断使用は法的問題になる場合があります。",
+        a3: "ご本人の写真・音声、または権利者（ご遺族を含む）の同意を得たもののみ使えます。他人の肖像権・音声権の侵害、ディープフェイク・なりすまし・違法目的での使用は禁止されています。",
         q4: "支払った映像はどう受け取りますか？",
         a4: "決済するとこの画面に進行状況が表示され、完成した映像を再生してMP4でダウンロードできます。"
       },
       footer: {
         line: "ceptallの小さなツール",
-        note: "生成された映像ファイルの情報（メタデータ）にはAI生成の記録が含まれます。他人の写真・音声は同意なく使えません。",
+        note: "生成された音声・映像はAI技術で合成されたコンテンツで、映像ファイルの情報（メタデータ）にAI生成の記録が含まれます。ご本人または権利者の同意を得た写真・音声のみ使用でき、他人の肖像権・音声権の侵害、ディープフェイク・なりすまし・違法目的での使用は禁止されています。",
         mbti: "MBTI",
         ideal: "理想のタイプ",
         tarot: "タロット・四柱推命",
@@ -852,7 +852,7 @@
         myVoice: "Mi muestra de voz"
       },
       consent: {
-        text: "Usaré solo fotos y voces propias o con el consentimiento del titular o de la familia, y entiendo que el vídeo se genera con IA.",
+        text: "Usaré solo fotos y voces propias o con el consentimiento del titular de los derechos (incluida la familia), y no vulneraré los derechos de imagen o voz de terceros ni las usaré para deepfakes, suplantación o fines ilegales. He leído y acepto los avisos siguientes sobre contenido sintetizado con IA y sobre el tratamiento de mi foto y mi voz.",
         need: "Marca el consentimiento para activar PayPal."
       },
       pay: {
@@ -927,17 +927,17 @@
       faq: {
         h: "Bueno saberlo",
         q1: "¿A dónde van mi foto y mi voz?",
-        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y para ningún otro fin. Se envían a nuestro servidor para crear el vídeo y no se guardan en este navegador.",
+        a1: "Tras el pago, tu foto y tu voz se usan solo para crear tu vídeo con IA y no se guardan de forma permanente en nuestro servidor. Se descartan sin archivo aparte al procesar la solicitud de generación, y tampoco las guardamos de forma permanente en este navegador (se usan un momento solo durante el pago y la generación y desaparecen al cerrar la ventana). Los enlaces del vídeo terminado pueden caducar con el tiempo: guarda el archivo en tu dispositivo.",
         q2: "¿El vídeo lleva alguna marca de IA?",
-        a2: "No añadimos marca de agua a la imagen. En cambio, los metadatos del archivo de vídeo generado incluyen el registro de que es IA, y al pedir confirmas que sabes que el vídeo se genera con IA.",
+        a2: "La voz y el vídeo que crea este servicio son contenido sintetizado con tecnología de IA. No añadimos marca de agua a la imagen; en su lugar, los metadatos del archivo de vídeo generado registran que se creó con IA, y al pedir confirmas y aceptas que es contenido sintetizado con IA.",
         q3: "¿De quién puedo usar la foto?",
-        a3: "Solo tu foto, o una con permiso del titular o la familia. Usar la foto de otra persona sin permiso puede ser ilegal.",
+        a3: "Solo tu propia foto y voz, o unas usadas con el consentimiento del titular de los derechos (incluida la familia). Está prohibido vulnerar los derechos de imagen o voz de otras personas, o usarlas para deepfakes, suplantación o fines ilegales.",
         q4: "¿Cómo recibo el vídeo que pagué?",
         a4: "Tras el pago esta página muestra el progreso y luego te permite reproducir el vídeo terminado y descargarlo en MP4."
       },
       footer: {
         line: "Pequeñas herramientas de ceptall",
-        note: "Los archivos de vídeo generados incluyen el registro de IA en sus metadatos. No puedes usar la foto o voz de otra persona sin permiso.",
+        note: "La voz y el vídeo generados son contenido sintetizado con tecnología de IA, y los metadatos del archivo de vídeo registran la generación con IA. Usa solo fotos y voces propias o con el consentimiento del titular; están prohibidos los deepfakes, la suplantación, el uso ilegal y vulnerar derechos de imagen o voz.",
         mbti: "MBTI",
         ideal: "Tipos ideales",
         tarot: "Tarot y Saju",
@@ -1091,7 +1091,7 @@
         myVoice: "我的声音样本"
       },
       consent: {
-        text: "我只使用本人或已获得权利人、家属同意的照片与声音，并了解视频由 AI 生成。",
+        text: "我只使用本人或已获得权利人（含家属）同意的照片与声音，不会侵犯他人的肖像权、声音权，也不会用于深度伪造、冒充或违法目的。我已阅读并同意下方关于 AI 合成内容以及照片和声音处理方式的说明。",
         need: "勾选同意后即可使用 PayPal 付款。"
       },
       pay: {
@@ -1166,17 +1166,17 @@
       faq: {
         h: "需要了解",
         q1: "照片和声音会到哪里？",
-        a1: "付款后，照片和音频仅用于 AI 视频生成，不用于服务目的以外的用途。为制作视频会发送到服务器，不会保存在此浏览器中。",
+        a1: "付款后，照片和音频仅用于 AI 视频生成，不会永久保存在服务器上。生成请求处理后会直接丢弃，不作单独留存；我们也不会在此浏览器中永久保存照片和音频（仅在付款和生成过程中临时使用，关闭窗口后即消失）。成品视频链接可能在一段时间后失效，请保存到设备。",
         q2: "视频会标注是 AI 生成吗？",
-        a2: "视频画面不加注水印。生成后的视频文件信息（元数据）中包含 AI 生成记录，下单时也会确认并同意该视频为 AI 生成。",
+        a2: "本服务生成的音频与视频是由 AI 技术合成的内容。画面不加注水印，但生成的视频文件信息（元数据）中包含 AI 生成记录，下单时会确认并同意该视频为 AI 合成内容。",
         q3: "可以用谁的照片？",
-        a3: "只能使用本人，或经权利人、家属同意的照片。未经允许使用他人照片可能涉及法律责任。",
+        a3: "只能使用本人的照片、声音，或经权利人（含家属）同意的内容。禁止侵犯他人的肖像权、声音权，或用于深度伪造、冒充、违法目的。",
         q4: "付款后怎么收到视频？",
         a4: "付款后此页面会显示进度，并可立即播放完成的视频、下载 MP4。"
       },
       footer: {
         line: "ceptall 的小工具",
-        note: "生成的视频文件信息（元数据）中包含 AI 生成记录。未经同意不得使用他人的照片或声音。",
+        note: "生成的音频与视频是由 AI 技术合成的内容，视频文件信息（元数据）中包含 AI 生成记录。只能使用本人或经权利人同意的照片与声音，禁止侵犯他人肖像权、声音权及用于深度伪造、冒充或违法目的。",
         mbti: "MBTI",
         ideal: "理想型图鉴",
         tarot: "塔罗·四柱",
