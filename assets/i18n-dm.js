@@ -135,7 +135,12 @@
         payappVerifyFail: "결제 확인에 실패했어요. 잠시 후 새로고침해 주세요.",
         payappVerified: "결제가 확인됐어요. 영상 만들기를 이어갑니다.",
         payappNoPending: "결제는 확인됐어요. 다만 결제 전에 입력한 사진·대사 정보가 이 브라우저에 남아 있지 않아 이어서 만들 수 없어요. 주문 번호를 보관해 주세요.",
-        payappOtherWindow: "결제가 확인됐어요. 결제를 시작한 창에서 영상 만들기가 이어집니다."
+        payappOtherWindow: "결제가 확인됐어요. 결제를 시작한 창에서 영상 만들기가 이어집니다.",
+        payappPhoneLabel: "휴대폰 번호",
+        payappPhonePh: "010-1234-5678",
+        payappPhoneHint: "페이앱 결제창으로 바로 이동하는 데 쓰여요. 문자는 발송하지 않아요.",
+        payappPhoneReq: "휴대폰 번호를 입력해 주세요. (예: 010-1234-5678)",
+        payappPhoneBad: "휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)"
       },
       receipt: {
         refundNote: "영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요."
@@ -266,7 +271,12 @@
         payappVerifyFail: "Couldn't confirm the payment. Please refresh in a moment.",
         payappVerified: "Payment confirmed. Continuing to create your video.",
         payappNoPending: "Payment confirmed, but the photo and script you entered before paying are no longer in this browser, so the video can't continue automatically. Please keep your order ID.",
-        payappOtherWindow: "Payment confirmed. Your video continues in the window where you started the payment."
+        payappOtherWindow: "Payment confirmed. Your video continues in the window where you started the payment.",
+        payappPhoneLabel: "Mobile number",
+        payappPhonePh: "010-1234-5678",
+        payappPhoneHint: "Used to open the PayApp checkout directly. No SMS is sent.",
+        payappPhoneReq: "Please enter your mobile number (e.g., 010-1234-5678).",
+        payappPhoneBad: "Please check your mobile number (e.g., 010-1234-5678)."
       },
       receipt: {
         refundNote: "If the video fails, 'Check again' retries it at no extra cost. If it still doesn't finish, copy your order number and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> — we refund the full amount if the video can't be made."
@@ -397,7 +407,12 @@
         payappVerifyFail: "決済を確認できませんでした。しばらくしてから再読み込みしてください。",
         payappVerified: "お支払いを確認しました。映像の作成を続けます。",
         payappNoPending: "お支払いは確認できましたが、決済前に入力した写真・セリフがこのブラウザに残っていないため、続けて作成できません。注文番号を控えてください。",
-        payappOtherWindow: "お支払いを確認しました。決済を開始したウィンドウで映像の作成が続きます。"
+        payappOtherWindow: "お支払いを確認しました。決済を開始したウィンドウで映像の作成が続きます。",
+        payappPhoneLabel: "携帯電話番号",
+        payappPhonePh: "010-1234-5678",
+        payappPhoneHint: "PayAppの決済画面へ直接移動するために使います。SMSは送信されません。",
+        payappPhoneReq: "携帯電話番号を入力してください（例：010-1234-5678）。",
+        payappPhoneBad: "携帯電話番号をもう一度ご確認ください（例：010-1234-5678）。"
       },
       receipt: {
         refundNote: "映像の生成に失敗したら「再確認」で再生成します。それでも進まない場合は注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください — 最終的に作成できない場合は全額返金します。"
@@ -528,7 +543,12 @@
         payappVerifyFail: "No se pudo confirmar el pago. Recarga en un momento.",
         payappVerified: "Pago confirmado. Continuamos con la creación del vídeo.",
         payappNoPending: "Pago confirmado, pero la foto y el guion que introdujiste antes de pagar ya no están en este navegador, así que no se puede continuar automáticamente. Guarda tu ID de pedido.",
-        payappOtherWindow: "Pago confirmado. El vídeo continúa en la ventana donde iniciaste el pago."
+        payappOtherWindow: "Pago confirmado. El vídeo continúa en la ventana donde iniciaste el pago.",
+        payappPhoneLabel: "Número de móvil",
+        payappPhonePh: "010-1234-5678",
+        payappPhoneHint: "Se usa para abrir directamente el pago de PayApp. No se envía ningún SMS.",
+        payappPhoneReq: "Introduce tu número de móvil (ej.: 010-1234-5678).",
+        payappPhoneBad: "Revisa tu número de móvil (ej.: 010-1234-5678)."
       },
       receipt: {
         refundNote: "Si el vídeo falla, «Comprobar de nuevo» lo reintenta sin coste. Si sigue sin completarse, copia el número de pedido y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>: reembolsamos el importe total si no se puede crear."
@@ -659,7 +679,12 @@
         payappVerifyFail: "无法确认付款，请稍后刷新页面。",
         payappVerified: "付款已确认，继续为您制作视频。",
         payappNoPending: "付款已确认，但付款前填写的照片和台词已不在此浏览器中，无法自动继续。请保留订单号。",
-        payappOtherWindow: "付款已确认。视频将在开始付款的窗口中继续制作。"
+        payappOtherWindow: "付款已确认。视频将在开始付款的窗口中继续制作。",
+        payappPhoneLabel: "手机号码",
+        payappPhonePh: "010-1234-5678",
+        payappPhoneHint: "用于直接打开 PayApp 支付窗口，不会发送短信。",
+        payappPhoneReq: "请输入手机号码（例：010-1234-5678）。",
+        payappPhoneBad: "请再次确认手机号码（例：010-1234-5678）。"
       },
       receipt: {
         refundNote: "视频生成失败时，可点「重新查看」再次尝试，不收取额外费用。若仍无进展，请复制订单号并通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>发送给我们 — 最终未能生成将全额退款。"

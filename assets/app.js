@@ -907,6 +907,7 @@
        복제는 길이에 따라 점진 증가: 3,500 + (초-5)×50원 (5초 +3,500 ~ 60초 +6,250)
      ========================================================= */
   var PAYAPP_FLAG_KEY = "dm-pay-provider";
+  var PAYAPP_PHONE_KEY = "dm-payapp-phone";
   var payappBusy = false;
   var payappCompleted = {};
 
@@ -1131,11 +1132,42 @@
     return rec;
   }
 
+  /* PayApp 결제창 바로 열기(redirectpay=1)는 recvphone이 있어야 동작한다(PayApp 문서).
+     문자는 보내지 않으므로(smsuse=n) 구매자 휴대폰 번호를 한 번 받아 기억해 둔다. */
+  function payappPhoneDigits(raw) {
+    var d = String(raw || "").replace(/[^0-9]/g, "");
+    if (d.indexOf("82") === 0 && d.length >= 12 && d.length <= 13) d = "0" + d.slice(2);
+    return d;
+  }
+  function payappPhoneValid(d) { return /^01[016789][0-9]{7,8}$/.test(String(d || "")); }
+  function payappPhoneSaved() {
+    try { return payappPhoneDigits(localStorage.getItem(PAYAPP_PHONE_KEY) || ""); } catch (e) { return ""; }
+  }
+  function payappPhoneSave(d) {
+    try { localStorage.setItem(PAYAPP_PHONE_KEY, d); } catch (e) {}
+  }
+
   function mountPayApp() {
     var host = $("#pp-host");
     if (!host) return;
     if (ppBtn) { try { ppBtn.close(); } catch (e) {} ppBtn = null; }
     host.innerHTML = "";
+    var phoneWrap = document.createElement("label");
+    phoneWrap.className = "payapp-phone";
+    phoneWrap.setAttribute("for", "payapp-phone");
+    phoneWrap.innerHTML =
+      '<span class="payapp-phone-label">' + esc(T("pay.payappPhoneLabel")) + "</span>" +
+      '<input class="input payapp-phone-input" type="tel" id="payapp-phone" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="' + esc(T("pay.payappPhonePh")) + '" />' +
+      '<span class="payapp-phone-hint fine">' + esc(T("pay.payappPhoneHint")) + "</span>";
+    host.appendChild(phoneWrap);
+    var phoneInput = phoneWrap.querySelector("input");
+    var phoneWarned = false;
+    var savedPhone = payappPhoneSaved();
+    if (savedPhone) phoneInput.value = savedPhone;
+    phoneInput.addEventListener("input", function () {
+      clearValidationNote();
+      if (phoneWarned) { phoneWarned = false; payNote("", ""); }
+    });
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "dodo-pay";
@@ -1143,6 +1175,14 @@
     btn.addEventListener("click", function () {
       if (payappBusy) return;
       if (!validate()) return;
+      var phone = payappPhoneDigits(phoneInput.value);
+      if (!payappPhoneValid(phone)) {
+        phoneWarned = true;
+        payNote("err", T(phone ? "pay.payappPhoneBad" : "pay.payappPhoneReq"));
+        try { phoneInput.focus(); } catch (e) {}
+        return;
+      }
+      payappPhoneSave(phone);
       payappBusy = true;
       payappButtonState(true);
       payNote("", T("pay.payappPreparing"));
@@ -1181,6 +1221,11 @@
           PayApp.setParam("returnurl", d.returnurl);
           PayApp.setParam("var1", d.orderId);
           PayApp.setParam("var2", d.token);
+          /* redirectpay=1 + recvphone + shopname/goodname/price 가 있으면 lite.payapp.kr/pay 가
+             "결제요청 메세지 전송" 화면 대신 결제창(www.payapp.kr, 약관→결제수단 선택)으로 바로 보낸다.
+             openpaytype 은 비워 둔다 — 값이 없으면 판매자 승인 결제수단이 모두 나온다(PayApp 문서). */
+          PayApp.setParam("recvphone", phone);
+          PayApp.setParam("redirectpay", "1");
           PayApp.setParam("smsuse", "n");
           PayApp.setParam("checkretry", "y");
           PayApp.setParam("skip_cstpage", "y");
