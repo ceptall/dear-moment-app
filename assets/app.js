@@ -1981,6 +1981,14 @@
   function isEmbedded() {
     try { return !!(window.parent && window.parent !== window); } catch (e) { return true; }
   }
+  function micPolicyBlocked() {
+    try {
+      if (document.featurePolicy && document.featurePolicy.allowsFeature) {
+        return !document.featurePolicy.allowsFeature("microphone");
+      }
+    } catch (e) {}
+    return false;
+  }
   function pickMime() {
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
     /* iOS Safari는 audio/mp4(AAC)만, Android Chrome은 audio/webm(Opus)을 지원한다 */
@@ -2031,6 +2039,8 @@
     if (!micOk()) { recErr(T("rec.noSupport"), isEmbedded() || isInAppBrowser()); return; }
     var embedded = isEmbedded();
     var inapp = isInAppBrowser();
+    /* 교차 출처 iframe에 allow="microphone" 위임이 없으면 브라우저 권한 요청 전에 막힌다 */
+    if (micPolicyBlocked()) { recErr(T("rec.embedded"), true); return; }
     getMic().then(function (stream) {
       rec.stream = stream;
       var mr;
@@ -2054,12 +2064,11 @@
       var msg;
       if (kind === "denied") {
         if (inapp) msg = T("rec.inapp");
-        else if (embedded) msg = T("rec.embedded");
         else msg = T("rec.denied");
       } else if (kind === "noMic") msg = T("rec.noMic");
       else if (kind === "busy") msg = T("rec.busy");
       else msg = T("rec.fail");
-      recErr(msg, kind === "denied" && (embedded || inapp));
+      recErr(msg, inapp || (embedded && kind === "denied"));
     });
   }
   function tickRec() {
