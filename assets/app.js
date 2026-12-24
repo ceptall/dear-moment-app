@@ -1099,10 +1099,14 @@
     check();
   }
 
-  function findPayappOrder(payappOrderId) {
-    if (!payappOrderId) return null;
+  function findPayappOrder(payappOrderId, mulNo) {
+    if (!payappOrderId && !mulNo) return null;
     for (var i = 0; i < state.orders.length; i++) {
-      if (state.orders[i] && state.orders[i].payappOrderId === payappOrderId) return state.orders[i];
+      var o = state.orders[i];
+      if (!o) continue;
+      if (payappOrderId && o.payappOrderId === payappOrderId) return o;
+      /* 구버전(v29) 기록에는 payappOrderId 없이 승인번호(captureId)만 있어 승인번호로도 찾는다 */
+      if (!o.payappOrderId && mulNo && o.captureId && String(o.captureId) === String(mulNo)) return o;
     }
     return null;
   }
@@ -1119,7 +1123,7 @@
     var isClone = pending ? !!(pending.voice && pending.voice.tab === "mine")
       : (d && typeof d.clone !== "undefined" && d.clone !== null ? !!d.clone : state.voice.tab === "mine");
     var len = String((pending && pending.len) || (d && d.seconds ? d.seconds : "") || payappLenFromKrw(d && d.amountKrw, isClone) || state.len);
-    var rec = findPayappOrder(payappOrderId);
+    var rec = findPayappOrder(payappOrderId, d && d.mulNo);
     if (rec && (rec.jobId || rec.videoUrl)) {
       /* 이미 생성을 시작했거나 완성된 주문 — 새로고침으로 같은 URL을 다시 열어도 중복 주문·재생성을 만들지 않는다 */
       state.lastOrder = rec;
@@ -1130,6 +1134,8 @@
       rec.lengthSec = Number(len);
       rec.clone = isClone;
       rec.amountKrw = Number((d && d.amountKrw) || rec.amountKrw || 0);
+      /* 구버전 기록에 비어 있던 주문 UUID 를 승인번호로 찾아낸 뒤 채워 둔다 */
+      if (payappOrderId) rec.payappOrderId = payappOrderId;
       if (pending && pending.mode) rec.mode = pending.mode;
       persistOrders();
       state.lastOrder = rec;
@@ -1560,7 +1566,8 @@
     state.voice = {
       tab: (p.voice && p.voice.tab) || "ai",
       preset: (p.voice && p.voice.preset) || state.voice.preset,
-      file: null,
+      /* 복원된 녹음·업로드도 validate() 가 '이미 있음'으로 보도록 파일 표시를 함께 되살린다 */
+      file: (p.voice && p.voice.dataUrl) ? { name: p.voice.source === "record" ? "recording" : "voice", size: 0, seconds: (p.voice && p.voice.seconds) || 0 } : null,
       dataUrl: (p.voice && p.voice.dataUrl) || "",
       seconds: (p.voice && p.voice.seconds) || 0,
       source: (p.voice && p.voice.source) || ""
@@ -1789,12 +1796,25 @@
     var el = genEl("gen-elapsed"); if (el) el.textContent = "00:00";
     var keep = genEl("gen-keep"); if (keep) keep.hidden = false;
   }
+  /* 실패 원인을 화면에 짧게 표시: 서버 errorCode · HTTP 상태 · 네트워크 오류 메시지 */
+  function genErrCode(d) {
+    if (!d) return "";
+    var c = d.errorCode || "";
+    if (!c && d.detail && typeof d.detail === "object" && d.detail.errorCode) c = d.detail.errorCode;
+    if (!c && typeof d.networkError !== "undefined") c = String(d.networkError).slice(0, 48);
+    var st = (typeof d.httpStatus === "number") ? d.httpStatus : 0;
+    var out = [];
+    if (c) out.push(String(c));
+    if (st) out.push("HTTP " + st);
+    return out.length ? "[" + out.join(" · ") + "]" : "";
+  }
   function genFail(msg, detail) {
     stopGenClock();
     var p = genEl("gen-panel"); if (p) p.classList.add("is-failed");
     var bar = genEl("gen-bar-wrap"); if (bar) bar.classList.remove("is-live");
     setGenStageText("gen.failedTitle", "gen.failedSub");
-    setGenErr(msg || T("gen.fail"));
+    var code = genErrCode(detail);
+    setGenErr((msg || T("gen.fail")) + (code ? " " + code : ""));
     var rw = genEl("gen-retry-wrap"); if (rw) rw.hidden = false;
     if (detail) { try { console.warn("dear-moment engine:", detail); } catch (e) {} }
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
@@ -1843,11 +1863,12 @@
       return r.text().then(function (txt) {
         var j = {};
         try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = {}; }
-        return { ok: r.ok, data: j };
+        return { ok: r.ok, status: r.status, data: j };
       });
     }).then(function (res) {
       if (timer) clearTimeout(timer);
       var d = (res && res.data) || {};
+      if (typeof d.httpStatus === "undefined" && res && res.status) d.httpStatus = res.status;
       if (d.ok === true && d.status === "completed" && d.videoUrl) {
         setWebhook("sent");
         state.job = { jobId: "test-" + order.orderId, orderId: order.orderId, videoUrl: "" };
@@ -1866,10 +1887,10 @@
       }
       setWebhook("fail");
       genFail(engineMessage(d), d);
-    }).catch(function () {
+    }).catch(function (err) {
       if (timer) clearTimeout(timer);
       setWebhook("fail");
-      genFail(T("gen.netFail"));
+      genFail(T("gen.netFail"), { networkError: (err && err.message) || String(err || "network") });
     });
   }
 
