@@ -1100,9 +1100,29 @@ html.ceptall-embed .app { padding-top: 6px; }
 }
 .sum-addon { color: var(--accent-ink); font-weight: 800; }
 
+/* 녹음 샘플 안내 — 녹음 길이는 AI 학습용 샘플이고 영상 길이(5~60초)와 별개임을 강조 */
+.rec-sample-note {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.rec-sample-note::before {
+  content: "ℹ️";
+  flex: none;
+  line-height: 1.5;
+}
+
 /* 녹음 박스 */
 .rec-box {
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 13px;
   border: 1.5px solid rgba(189, 90, 114, 0.22);
   border-radius: 18px;

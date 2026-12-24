@@ -91,13 +91,13 @@
     if (sec === 30) return 8.99;
     return +(1.99 + (sec - 5) * 0.28).toFixed(2);
   }
-  /* 내 목소리 복제 추가금(USD) — 길이에 따라 점진 증가: 2.49 + (초-5) × 0.04 (백엔드 cloneAddonUsd 와 같은 식) */
+  /* 내 목소리 복제 추가금(USD) — 길이에 따라 점진 증가: 1.70 + (초-5) × 0.06 (백엔드 cloneAddonUsd 와 같은 식) */
   function usdCloneAddon(len) {
     var a = parseFloat(CFG.cloneAddon);
     if (!isFinite(a)) return 0;
     var sec = clampSec(len != null ? len : state.len);
     var min = (CFG.custom || {}).min || 5;
-    var per = CFG.cloneAddonPerSec != null ? Number(CFG.cloneAddonPerSec) : 0.04;
+    var per = CFG.cloneAddonPerSec != null ? Number(CFG.cloneAddonPerSec) : 0.06;
     return Math.round((a + Math.max(0, sec - min) * per) * 100) / 100;
   }
   function cloneAddon(len) {
@@ -904,7 +904,7 @@
      · 금액 계산·결제 확인·피드백 웹훅은 ceptall.co.kr 의 dm-payapp REST 가 담당하고,
        키는 WordPress 옵션에만 있다. 이 파일에는 공개 URL·가격만 둔다.
      · 원화 공식(WP dm-payapp/v1/create 백엔드와 동일): 2,900 + (초-5)×400 (5~60초),
-       복제는 길이에 따라 점진 증가: 3,500 + (초-5)×50원 (5초 +3,500 ~ 60초 +6,250)
+       복제는 길이에 따라 점진 증가: 2,000 + (초-5)×80원 (5초 +2,000 ~ 60초 +6,400)
      ========================================================= */
   var PAYAPP_FLAG_KEY = "dm-pay-provider";
   var PAYAPP_PHONE_KEY = "dm-payapp-phone";
@@ -926,15 +926,15 @@
     var per = cu.perSec != null ? Number(cu.perSec) : 400;
     return base + (sec - lo) * per;
   }
-  /* 내 목소리 복제 추가금(원) — 길이에 따라 점진 증가: 3,500 + (초-5) × 50 (백엔드 cloneAddonKrw 와 같은 식) */
+  /* 내 목소리 복제 추가금(원) — 길이에 따라 점진 증가: 2,000 + (초-5) × 80 (백엔드 cloneAddonKrw 와 같은 식) */
   function payappCloneAddon(len) {
     var c = payappConf();
     var cu = c.krwCustom || {};
     var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
     var sec = Math.round(Number(len));
     if (!isFinite(sec) || sec < lo || sec > hi) return 0;
-    var base = Number(c.cloneKrw != null ? c.cloneKrw : 3500);
-    var per = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 50);
+    var base = Number(c.cloneKrw != null ? c.cloneKrw : 2000);
+    var per = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 80);
     return base + (sec - lo) * per;
   }
   function payappCost(len, withClone) {
@@ -942,16 +942,16 @@
     if (!krw) return 0;
     return krw + (withClone ? payappCloneAddon(len) : 0);
   }
-  /* 금액(원) → 길이(초) 역산. 기본가(2,900 + (초-5)×400)와 복제 포함(6,400 + (초-5)×450) 모두 풀 수 있다.
-     두 식이 겹치는 금액(예: 7,300원 = 16초 기본 / 7초 복제)은 preferClone 힌트로 고른다. */
+  /* 금액(원) → 길이(초) 역산. 기본가(2,900 + (초-5)×400)와 복제 포함(4,900 + (초-5)×480) 모두 풀 수 있다.
+     두 식이 겹치는 금액(예: 7,300원 = 16초 기본 / 10초 복제)은 preferClone 힌트로 고른다. */
   function payappLenFromKrw(amountKrw, preferClone) {
     var c = payappConf();
     var cu = c.krwCustom || {};
     var lo = Number(cu.min || 5), hi = Number(cu.max || 60);
     var base = cu.base != null ? Number(cu.base) : 2900;
     var per = cu.perSec != null ? Number(cu.perSec) : 400;
-    var cloneBase = Number(c.cloneKrw != null ? c.cloneKrw : 3500);
-    var clonePer = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 50);
+    var cloneBase = Number(c.cloneKrw != null ? c.cloneKrw : 2000);
+    var clonePer = Number(c.cloneKrwPerSec != null ? c.cloneKrwPerSec : 80);
     var k = Number(amountKrw || 0);
     function solve(offset, step) {
       var d = k - base - offset;

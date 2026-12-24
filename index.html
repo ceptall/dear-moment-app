@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=23" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -251,9 +251,10 @@
         </div>
 
         <div class="voice-pane" id="voice-pane-mine" hidden>
-          <p class="price-badge"><span aria-hidden="true">🎙️</span><span id="clone-fee" data-i18n="voice.cloneFee">내 목소리 복제 +3,500원부터 (초당 +50원)</span></p>
-          <p class="fine" id="clone-fee-note" data-i18n="voice.cloneFeeNote">내 목소리로 만들면 목소리 복제 비용이 결제 금액에 더해져요. 5초 +3,500원부터 1초 길어질 때마다 +50원씩 늘어나요.</p>
+          <p class="price-badge"><span aria-hidden="true">🎙️</span><span id="clone-fee" data-i18n="voice.cloneFee">내 목소리 복제 +2,000원 (5초 복제 포함 4,900원부터 · 초당 +80원)</span></p>
+          <p class="fine" id="clone-fee-note" data-i18n="voice.cloneFeeNote">내 목소리로 만들면 목소리 복제 비용이 결제 금액에 더해져요. 5초 복제 포함 4,900원부터 1초 길어질 때마다 +80원씩 늘어나요.</p>
 
+          <p class="rec-sample-note" id="rec-sample-note" data-i18n="rec.sampleNote">10초 이상 녹음은 AI가 목소리를 학습하는 샘플이에요. 실제 만들어지는 영상 길이(5~60초)와는 별개이며, 결제 금액은 아래에서 고른 영상 길이 기준이에요.</p>
           <div class="rec-box" id="rec-box">
             <div class="rec-head">
               <b data-i18n="rec.h">지금 바로 녹음하기</b>
@@ -389,7 +390,7 @@
             <span data-i18n="clen.chars">권장 약</span> <span id="clen-chars">75</span><span data-i18n="clen.charsUnit">자</span>
           </p>
         </div>
-        <p class="fine len-clone-note" id="len-clone-note" data-i18n="len.cloneNote">내 목소리로 만들면 목소리 복제 비용이 길이에 따라 더해져요. (5초 +3,500원부터 초당 +50원)</p>
+        <p class="fine len-clone-note" id="len-clone-note" data-i18n="len.cloneNote">내 목소리로 만들면 목소리 복제 비용이 길이에 따라 더해져요. (5초 복제 포함 4,900원부터 초당 +80원)</p>
 
         <div class="summary">
           <p class="sum-h" data-i18n="sum.h">주문 요약</p>
@@ -547,9 +548,9 @@
     </footer>
   </main>
 
-  <script src="assets/pay-config.js?v=11"></script>
+  <script src="assets/pay-config.js?v=12"></script>
   <script src="assets/i18n.js?v=15"></script>
-  <script src="assets/i18n-dm.js?v=10"></script>
-  <script src="assets/app.js?v=28"></script>
+  <script src="assets/i18n-dm.js?v=11"></script>
+  <script src="assets/app.js?v=29"></script>
 </body>
 </html>
