@@ -80,7 +80,8 @@
     playing: false,
     capIndex: 0,
     job: null,
-    guide: ""
+    guide: "",
+    recoverOrder: null
   };
 
   function basePrice(len) {
@@ -881,6 +882,8 @@
      ========================================================= */
   var DODO_FLAG_KEY = "ceptall_pay_provider_v1";
   var DODO_PENDING_KEY = "dear_moment_dodo_pending_v1";
+  /* 결제 직전 입력 상태의 localStorage 사본 — 페이앱 결제 창(새 창)·새로고침 뒤에도 남도록 같은 도메인 창끼리 공유 */
+  var PENDING_LS_KEY = "dear_moment_pending_v1";
   var dodoBusy = false;
 
   function dodoConf() { return CFG.dodo || {}; }
@@ -1002,21 +1005,20 @@
     });
   }
 
+  /* sessionStorage(탭 전용)와 localStorage(같은 도메인의 다른 창·새 탭과 공유)에 함께 저장한다.
+     페이앱 결제 창(새 창)에서 돌아오거나 새로고침해도 사진·녹음·대사·주문 정보가 남도록. */
+  function writePendingStore(p) {
+    var j = JSON.stringify(p);
+    try { sessionStorage.setItem(DODO_PENDING_KEY, j); } catch (e) {}
+    try { window.localStorage.setItem(PENDING_LS_KEY, j); } catch (e) {}
+  }
   function setPendingPayApp(info) {
-    try {
-      var raw = sessionStorage.getItem(DODO_PENDING_KEY);
-      if (!raw) return;
-      var p = JSON.parse(raw);
-      if (p && p.v === 1) { p.payapp = info; sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify(p)); }
-    } catch (e) {}
+    var p = readDodoPending();
+    if (p && p.v === 1) { p.payapp = info; writePendingStore(p); }
   }
   function clearPendingPayApp() {
-    try {
-      var raw = sessionStorage.getItem(DODO_PENDING_KEY);
-      if (!raw) return;
-      var p = JSON.parse(raw);
-      if (p && p.v === 1 && p.payapp) { delete p.payapp; sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify(p)); }
-    } catch (e) {}
+    var p = readDodoPending();
+    if (p && p.v === 1 && p.payapp) { delete p.payapp; writePendingStore(p); }
   }
 
   function cleanPayAppQuery() {
@@ -1097,37 +1099,69 @@
     check();
   }
 
+  function findPayappOrder(payappOrderId) {
+    if (!payappOrderId) return null;
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i] && state.orders[i].payappOrderId === payappOrderId) return state.orders[i];
+    }
+    return null;
+  }
+  function persistOrders() {
+    try { window.localStorage.setItem(CFG.storageKey || "dear_moment_orders_v1", JSON.stringify(state.orders)); } catch (e) {}
+  }
+
   function completePayAppOrder(d, pending, payappOrderId) {
     var key = String(payappOrderId || (d && d.mulNo) || "");
     if (key && payappCompleted[key]) return null;
     if (key) payappCompleted[key] = 1;
-    clearDodoPending();
     cleanPayAppQuery();
-    var isClone = pending ? !!(pending.voice && pending.voice.tab === "mine") : state.voice.tab === "mine";
-    var len = String((pending && pending.len) || payappLenFromKrw(d && d.amountKrw, isClone) || state.len);
-    var rec = {
-      provider: "payapp",
-      orderId: "DM" + Date.now().toString(36).toUpperCase(),
-      captureId: (d && d.mulNo) || payappOrderId || "",
-      status: "COMPLETED",
-      amount: Number((d && d.amountUsd) || price(len)).toFixed(2),
-      amountKrw: Number((d && d.amountKrw) || payappCost(len, isClone)),
-      currency: "USD",
-      lengthSec: Number(len),
-      mode: (pending && pending.mode) || state.mode,
-      at: new Date().toISOString(),
-      webhook: CFG.n8nWebhookUrl ? "pending" : "skip"
-    };
-    saveOrder(rec);
+    clearDodoPending();
+    var isClone = pending ? !!(pending.voice && pending.voice.tab === "mine")
+      : (d && typeof d.clone !== "undefined" && d.clone !== null ? !!d.clone : state.voice.tab === "mine");
+    var len = String((pending && pending.len) || (d && d.seconds ? d.seconds : "") || payappLenFromKrw(d && d.amountKrw, isClone) || state.len);
+    var rec = findPayappOrder(payappOrderId);
+    if (rec && (rec.jobId || rec.videoUrl)) {
+      /* 이미 생성을 시작했거나 완성된 주문 — 새로고침으로 같은 URL을 다시 열어도 중복 주문·재생성을 만들지 않는다 */
+      state.lastOrder = rec;
+      showReceipt(rec);
+      return rec;
+    }
+    if (rec) {
+      rec.lengthSec = Number(len);
+      rec.clone = isClone;
+      rec.amountKrw = Number((d && d.amountKrw) || rec.amountKrw || 0);
+      if (pending && pending.mode) rec.mode = pending.mode;
+      persistOrders();
+      state.lastOrder = rec;
+    } else {
+      rec = {
+        provider: "payapp",
+        orderId: "DM" + Date.now().toString(36).toUpperCase(),
+        captureId: (d && d.mulNo) || payappOrderId || "",
+        payappOrderId: payappOrderId || "",
+        status: "COMPLETED",
+        amount: Number((d && d.amountUsd) || price(len)).toFixed(2),
+        amountKrw: Number((d && d.amountKrw) || payappCost(len, isClone)),
+        currency: "USD",
+        lengthSec: Number(len),
+        clone: isClone,
+        mode: (pending && pending.mode) || state.mode,
+        at: new Date().toISOString(),
+        webhook: CFG.n8nWebhookUrl ? "pending" : "skip"
+      };
+      saveOrder(rec);
+    }
+    hideRecover();
     showReceipt(rec);
     caTrack("app_purchase", "purchase");
     if (pending) {
+      restoreDodoPending(pending);
       payNote("ok", T("pay.payappVerified"));
       startGeneration(rec);
-    } else if (window.opener) {
-      payNote("ok", T("pay.payappOtherWindow"));
     } else {
-      payNote("err", T("pay.payappNoPending"));
+      /* 결제는 됐지만 결제 전 입력(사진·녹음·대사)이 이 브라우저에 없어 생성이 시작되지 못한 경우 */
+      payNote("ok", T("pay.payappNeedInput"));
+      showRecover(rec);
     }
     return rec;
   }
@@ -1314,7 +1348,7 @@
 
   function saveDodoPending() {
     try {
-      sessionStorage.setItem(DODO_PENDING_KEY, JSON.stringify({
+      var pendJson = JSON.stringify({
         v: 1,
         len: String(state.len),
         mode: state.mode,
@@ -1335,20 +1369,29 @@
         testMode: TEST,
         lang: I.lang || "ko",
         at: Date.now()
-      }));
-      return true;
+      });
+      var ok = false;
+      try { sessionStorage.setItem(DODO_PENDING_KEY, pendJson); ok = true; } catch (e) {}
+      try { window.localStorage.setItem(PENDING_LS_KEY, pendJson); ok = true; } catch (e) {}
+      return ok;
     } catch (e) { return false; }
   }
 
   function readDodoPending() {
     try {
       var raw = sessionStorage.getItem(DODO_PENDING_KEY);
-      if (!raw) return null;
-      var p = JSON.parse(raw);
-      return (p && p.v === 1) ? p : null;
-    } catch (e) { return null; }
+      if (raw) { var p = JSON.parse(raw); if (p && p.v === 1) return p; }
+    } catch (e) {}
+    try {
+      var raw2 = window.localStorage.getItem(PENDING_LS_KEY);
+      if (raw2) { var q = JSON.parse(raw2); if (q && q.v === 1) return q; }
+    } catch (e) {}
+    return null;
   }
-  function clearDodoPending() { try { sessionStorage.removeItem(DODO_PENDING_KEY); } catch (e) {} }
+  function clearDodoPending() {
+    try { sessionStorage.removeItem(DODO_PENDING_KEY); } catch (e) {}
+    try { window.localStorage.removeItem(PENDING_LS_KEY); } catch (e) {}
+  }
 
   function cleanDodoQuery() {
     try {
@@ -1657,52 +1700,92 @@
     for (var i = 0; i < state.orders.length; i++) {
       if (state.orders[i].orderId === job.orderId) {
         state.orders[i].jobId = job.jobId;
+        if (job.startedAt) state.orders[i].jobStartedAt = job.startedAt;
         if (videoUrl) {
           state.orders[i].videoUrl = videoUrl;
           state.orders[i].videoAt = new Date().toISOString();
         }
       }
     }
-    try {
-      window.localStorage.setItem(CFG.storageKey || "dear_moment_orders_v1", JSON.stringify(state.orders));
-    } catch (e) {}
+    persistOrders();
   }
 
   function genEl(id) { return $("#" + id); }
+  var genPctVal = 0;
+  var genTimer = null;
+  var genStartAt = 0;
   function setGenBar(pct) {
+    genPctVal = Math.max(0, Math.min(100, pct));
     var b = genEl("gen-bar"), t = genEl("gen-pct");
-    if (b) b.style.width = Math.max(0, Math.min(100, pct)) + "%";
-    if (t) t.textContent = Math.round(pct) + "%";
+    if (b) b.style.width = genPctVal + "%";
+    if (t) t.textContent = Math.round(genPctVal) + "%";
   }
   function setGenErr(msg) { var e = genEl("gen-err"); if (e) e.textContent = msg || ""; }
-  function setGenNote(msg) { var n = genEl("gen-note"); if (n) n.textContent = msg || T("gen.waiting"); }
+  function setGenNote(msg) { var n = genEl("gen-sub"); if (n) n.textContent = msg || T("gen.sub"); }
+  function setGenStageText(titleKey, subKey) {
+    var t = genEl("gen-title"); if (t) { t.setAttribute("data-i18n", titleKey); t.textContent = T(titleKey); }
+    var s = genEl("gen-sub"); if (s) { s.setAttribute("data-i18n", subKey); s.textContent = T(subKey); }
+  }
+  function fmtClock(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(sec / 60);
+    return (m < 10 ? "0" : "") + m + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+  }
+  function tickGenClock() {
+    var el = genEl("gen-elapsed");
+    if (el) el.textContent = fmtClock(Date.now() - (genStartAt || Date.now()));
+  }
+  function stopGenClock() { if (genTimer) { clearInterval(genTimer); genTimer = null; } }
+  function startGenClock() {
+    if (!genStartAt) genStartAt = Date.now();
+    stopGenClock();
+    tickGenClock();
+    genTimer = setInterval(tickGenClock, 1000);
+  }
+  /* 진행 단계: 2=AI 목소리·대사 준비(생성 요청) · 3=영상 합성·렌더링(완료 대기) · 4=완성. 1단계(결제 확인 완료)는 바로 지나간다 */
   function genStage(stage) {
-    var p = genEl("gen-panel"); if (p) p.hidden = false;
-    var ttl = genEl("gen-title");
-    var s = [genEl("gen-s1"), genEl("gen-s2"), genEl("gen-s3")];
-    for (var i = 0; i < 3; i++) {
+    var p = genEl("gen-panel"); if (p) { p.hidden = false; p.classList.remove("is-failed"); p.classList.toggle("is-done", stage >= 4); }
+    var s = [genEl("gen-s1"), genEl("gen-s2"), genEl("gen-s3"), genEl("gen-s4")];
+    for (var i = 0; i < 4; i++) {
       if (!s[i]) continue;
       s[i].className = (i + 1 < stage) ? "is-done" : (i + 1 === stage ? "is-on" : "");
     }
-    if (ttl) ttl.textContent = stage >= 3 ? T("gen.done") : (stage === 2 ? T("gen.processing") : T("gen.synth"));
-    if (stage === 1) setGenBar(12);
-    if (stage === 2) setGenBar(45);
-    if (stage === 3) setGenBar(100);
+    var bar = genEl("gen-bar-wrap");
+    var keep = genEl("gen-keep");
+    if (stage >= 4) {
+      setGenStageText("gen.doneTitle", "gen.doneSub");
+      setGenBar(100);
+      if (bar) bar.classList.remove("is-live");
+      if (keep) keep.hidden = true;
+      stopGenClock();
+      return;
+    }
+    if (bar) bar.classList.add("is-live");
+    if (keep) keep.hidden = false;
+    setGenStageText("gen.title", stage === 3 ? "gen.sub3" : "gen.sub2");
+    if (stage === 2) setGenBar(Math.max(genPctVal, 6));
+    if (stage === 3) setGenBar(Math.max(genPctVal, 30));
+    startGenClock();
   }
   function genReset() {
-    var p = genEl("gen-panel"); if (p) p.hidden = false;
+    var p = genEl("gen-panel"); if (p) { p.hidden = false; p.classList.remove("is-failed"); p.classList.remove("is-done"); }
     var r = genEl("gen-result"); if (r) r.hidden = true;
     var v = genEl("gen-video");
     if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); if (v.load) { try { v.load(); } catch (e) {} } }
     var rw = genEl("gen-retry-wrap"); if (rw) rw.hidden = true;
     setGenErr("");
-    setGenNote(T("gen.waiting"));
     setGenBar(0);
+    stopGenClock();
+    genStartAt = Date.now();
+    var el = genEl("gen-elapsed"); if (el) el.textContent = "00:00";
+    var keep = genEl("gen-keep"); if (keep) keep.hidden = false;
   }
   function genFail(msg, detail) {
-    var ttl = genEl("gen-title"); if (ttl) ttl.textContent = T("gen.failed");
+    stopGenClock();
+    var p = genEl("gen-panel"); if (p) p.classList.add("is-failed");
+    var bar = genEl("gen-bar-wrap"); if (bar) bar.classList.remove("is-live");
+    setGenStageText("gen.failedTitle", "gen.failedSub");
     setGenErr(msg || T("gen.fail"));
-    setGenNote("");
     var rw = genEl("gen-retry-wrap"); if (rw) rw.hidden = false;
     if (detail) { try { console.warn("dear-moment engine:", detail); } catch (e) {} }
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
@@ -1713,9 +1796,8 @@
     return T("gen.fail");
   }
   function onJobDone(videoUrl) {
-    genStage(3);
+    genStage(4);
     setGenErr("");
-    setGenNote(T("gen.downloadHint"));
     var r = genEl("gen-result"); if (r) r.hidden = false;
     var v = genEl("gen-video"); if (v) v.src = videoUrl;
     var a = genEl("gen-dl");
@@ -1737,7 +1819,8 @@
     var url = (CFG.n8nWebhookUrl || "").trim();
     genReset();
     if (!url) { genFail(T("receipt.webhookSkip")); return; }
-    genStage(1);
+    genStage(2);
+    try { scrollToTarget(genEl("gen-panel")); } catch (e) {}
     var ctrl = null;
     try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
     var timer = null;
@@ -1768,7 +1851,7 @@
         state.job = { jobId: d.jobId, orderId: order.orderId, startedAt: Date.now(), videoUrl: "", stage: "video" };
         setWebhook("sent");
         saveJobToOrder(state.job);
-        genStage(2);
+        genStage(3);
         pollJob(0);
         return;
       }
@@ -1794,9 +1877,8 @@
         if (d.status === "completed" && d.videoUrl) { onJobDone(d.videoUrl); return; }
         if (d.status === "failed") { genFail(T("gen.failed"), d); return; }
         if (Date.now() - job.startedAt > (CFG.statusTimeoutMs || 600000)) { genFail(T("gen.timeout"), d); return; }
-        var pct = 45 + Math.min(45, attempt * 3);
-        setGenBar(pct);
-        if (d.status === "queued") setGenNote(T("gen.waiting"));
+        var elapsed = Date.now() - (genStartAt || Date.now());
+        setGenBar(Math.max(genPctVal, 30 + Math.min(60, Math.round((elapsed / 120000) * 60))));
         setTimeout(function () { pollJob(attempt + 1); }, CFG.statusPollMs || 5000);
       })
       .catch(function () {
@@ -1837,7 +1919,7 @@
   }
 
   function setWebhook(st) {
-    if (state.lastOrder) state.lastOrder.webhook = st;
+    if (state.lastOrder) { state.lastOrder.webhook = st; persistOrders(); }
     var msg = st === "sent" ? T("receipt.webhookSent") : st === "fail" ? T("receipt.webhookFail") : T("receipt.webhookSkip");
     var el = $("#rc-webhook");
     if (el) { el.textContent = msg; el.className = "rc-webhook is-" + st; }
@@ -2276,9 +2358,85 @@
     if (Date.now() - new Date(o.at).getTime() > 6 * 3600 * 1000) return;
     state.lastOrder = o;
     showReceipt(o);
-    state.job = { jobId: o.jobId, orderId: o.orderId, startedAt: Date.now() - 30000, videoUrl: "" };
-    genStage(2);
+    state.job = { jobId: o.jobId, orderId: o.orderId, startedAt: Number(o.jobStartedAt) || (Date.now() - 30000), videoUrl: "" };
+    genStartAt = state.job.startedAt;
+    genStage(3);
     pollJob(0);
+  }
+
+  function verifyPayAppOrder(orderId, token) {
+    var base = payappConf().verifyUrl;
+    if (!base || !orderId || !token) return Promise.reject(new Error("no-verify"));
+    return fetch(base + "?orderId=" + encodeURIComponent(orderId) + "&token=" + encodeURIComponent(token))
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) {}
+          return (r.ok && j && j.ok) ? j : null;
+        });
+      });
+  }
+
+  /* 결제는 확인됐는데 생성 요청이 시작되지 못한 주문(새 창·새로고침으로 입력이 끊긴 경우) 복구.
+     입력(pending)이 남아 있으면 그대로 이어서 생성을 시작하고, 없으면 재입력 안내(복구 카드)를 띄운다. */
+  function maybeRecoverPaid() {
+    var o = state.orders[0];
+    if (!o || o.videoUrl || o.jobId) return;
+    if (o.webhook !== "pending" && o.webhook !== "fail") return;
+    var t = new Date(o.at).getTime();
+    if (!(t > 0) || Date.now() - t > 24 * 3600 * 1000) return;
+    state.lastOrder = o;
+    var pend = readDodoPending();
+    var pa = pend && pend.payapp;
+    var sameOrder = !!(pa && pa.orderId && pa.token && (!o.payappOrderId || o.payappOrderId === pa.orderId));
+    if (sameOrder) {
+      showReceipt(o);
+      verifyPayAppOrder(pa.orderId, pa.token).then(function (d) {
+        if (d && d.paid) {
+          if (d.seconds) o.lengthSec = Number(d.seconds);
+          if (typeof d.clone !== "undefined" && d.clone !== null) o.clone = !!d.clone;
+          o.payappOrderId = pa.orderId;
+          persistOrders();
+          restoreDodoPending(pend);
+          showReceipt(o);
+          payNote("ok", T("pay.payappVerified"));
+          startGeneration(o);
+        } else {
+          showReceipt(o);
+          showRecover(o);
+        }
+      }, function () { showReceipt(o); showRecover(o); });
+      return;
+    }
+    showReceipt(o);
+    showRecover(o);
+  }
+
+  function hideRecover() {
+    var p = genEl("recover-panel"); if (p) p.hidden = true;
+    state.recoverOrder = null;
+  }
+  function showRecover(o) {
+    var p = genEl("recover-panel");
+    if (!p) return;
+    state.recoverOrder = o || state.lastOrder || null;
+    p.hidden = false;
+    var line = genEl("recover-order");
+    if (line && o) {
+      var amt = (o.provider === "payapp" && Number(o.amountKrw) > 0) ? krwText(o.amountKrw) : ("$" + o.amount);
+      line.textContent = T("recover.orderInfo", { id: o.orderId || "-", amount: amt });
+    }
+    if (o) {
+      /* 예전 기록(복제 여부를 저장하지 않던 버전)은 결제 금액으로 길이·복제 조건을 먼저 추정한다 */
+      if (typeof o.clone === "undefined" && o.provider === "payapp" && Number(o.amountKrw) > 0) {
+        var lc = payappLenFromKrw(o.amountKrw, true);
+        if (lc) { o.clone = true; o.lengthSec = Number(lc); }
+      }
+      /* 결제한 조건(길이·목소리 복제)에 맞춰 폼을 맞춰 둔다 — 다시 고를 필요 없이 같은 조건으로 만든다 */
+      if (o.lengthSec) setLength(String(o.lengthSec));
+      if (o.clone && state.voice.tab !== "mine") setVoiceTab("mine");
+      try { renderReceipt(); } catch (e) {}
+    }
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
   }
 
   /* ---------- 바인딩 ---------- */
@@ -2462,7 +2620,25 @@
     // 결과물 · 다시 확인
     var gr = $("#gen-retry");
     if (gr) gr.addEventListener("click", function () {
-      if (state.job && state.job.jobId) { setGenErr(""); genStage(2); pollJob(0); }
+      if (state.job && state.job.jobId) { setGenErr(""); genStage(3); pollJob(0); return; }
+      var ro = state.lastOrder;
+      if (!ro) return;
+      if (!state.photoSrc) { showRecover(ro); return; }
+      setGenErr("");
+      hideRecover();
+      startGeneration(ro);
+    });
+    var rs = $("#recover-start");
+    if (rs) rs.addEventListener("click", function () {
+      var ro = state.recoverOrder || state.lastOrder;
+      if (!ro) return;
+      if (ro.lengthSec) setLength(String(ro.lengthSec));
+      if (ro.clone) setVoiceTab("mine");
+      if (!validate()) return;
+      hideRecover();
+      state.lastOrder = ro;
+      payNote("ok", T("recover.started"));
+      startGeneration(ro);
     });
     var gd = $("#gen-dl");
     if (gd) gd.addEventListener("click", downloadVideo);
@@ -2522,7 +2698,8 @@
     mountPay();
     mountTestBadge();
     maybeResume();
-    handleDodoReturn(); handlePayAppReturn();
+    handleDodoReturn();
+    if (!handlePayAppReturn()) maybeRecoverPaid();
     notifyParentLang(I.lang);
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {

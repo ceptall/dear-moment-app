@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=24" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -457,25 +457,45 @@
             <div><dt data-i18n="receipt.status">상태</dt><dd><span class="ok-dot" aria-hidden="true"></span><span id="rc-status" data-i18n="receipt.statusPaid">결제 완료</span></dd></div>
           </dl>
           <p class="rc-engine" data-i18n="receipt.engineDesc">결제가 끝나면 음성 합성 → 영상 생성 순서로 진행되고, 완성 영상과 MP4 다운로드 버튼이 이 카드에 나타나요.</p>
-          <p class="fine rc-refund" data-i18n-html="receipt.refundNote">영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href="https://ceptall.co.kr/contact/" target="_blank" rel="noopener">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요.</p>
+          <p class="fine rc-refund" data-i18n-html="receipt.refundNote">영상이 만들어지지 않으면 '다시 시도'로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href="https://ceptall.co.kr/contact/" target="_blank" rel="noopener">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요.</p>
           <p class="rc-webhook" id="rc-webhook"></p>
 
           <div class="gen" id="gen-panel" hidden>
-            <div class="gen-head">
-              <b id="gen-title" data-i18n="gen.title">영상을 만들고 있어요</b>
+            <div class="gen-hero">
+              <span class="gen-spin" id="gen-spin" aria-hidden="true"></span>
+              <div class="gen-hero-txt">
+                <b id="gen-title" data-i18n="gen.title">지금 영상을 만들고 있어요</b>
+                <p class="gen-sub" id="gen-sub" data-i18n="gen.sub">잠시만 기다려 주세요. 보통 1~3분 걸려요.</p>
+              </div>
               <span class="gen-pct" id="gen-pct">0%</span>
             </div>
-            <div class="gen-bar"><i id="gen-bar"></i></div>
-            <ol class="gen-steps">
-              <li id="gen-s1" class="is-on"><span data-i18n="gen.s1">음성 합성</span></li>
-              <li id="gen-s2"><span data-i18n="gen.s2">영상 생성</span></li>
-              <li id="gen-s3"><span data-i18n="gen.s3">완성</span></li>
-            </ol>
-            <p class="fine" id="gen-note" data-i18n="gen.waiting">보통 30초~3분 걸려요. 이 화면을 닫아도 주문 번호로 다시 확인할 수 있어요.</p>
-            <p class="err" id="gen-err" role="status" aria-live="polite"></p>
-            <div class="center" id="gen-retry-wrap" hidden>
-              <button class="mini" type="button" id="gen-retry" data-i18n="gen.retry">다시 확인</button>
+            <div class="gen-bar" id="gen-bar-wrap"><i id="gen-bar"></i></div>
+            <div class="gen-meta">
+              <span><span data-i18n="gen.elapsed">경과 시간</span> <b id="gen-elapsed">00:00</b></span>
+              <span id="gen-eta" data-i18n="gen.eta">보통 1~3분</span>
             </div>
+            <ol class="gen-steps gen-steps4">
+              <li id="gen-s1"><i class="gs-ico" aria-hidden="true"></i><span data-i18n="gen.st1">결제 확인 완료</span></li>
+              <li id="gen-s2"><i class="gs-ico" aria-hidden="true"></i><span data-i18n="gen.st2">AI 목소리·대사 준비</span></li>
+              <li id="gen-s3"><i class="gs-ico" aria-hidden="true"></i><span data-i18n="gen.st3">영상 합성·렌더링</span></li>
+              <li id="gen-s4"><i class="gs-ico" aria-hidden="true"></i><span data-i18n="gen.st4">완성</span></li>
+            </ol>
+            <p class="gen-keep" id="gen-keep" data-i18n="gen.keep">생성 중에는 창을 닫거나 새로고침하지 마세요. 창을 닫아도 같은 브라우저에서 다시 열면 이어서 확인할 수 있어요.</p>
+            <p class="err" id="gen-err" role="status" aria-live="polite"></p>
+            <div class="center gen-retry-row" id="gen-retry-wrap" hidden>
+              <button class="btn btn-primary" type="button" id="gen-retry" data-i18n="gen.retryTry">다시 시도</button>
+              <a class="btn btn-ghost" href="https://ceptall.co.kr/contact/" target="_blank" rel="noopener" data-i18n="gen.contact">문의하기</a>
+            </div>
+          </div>
+
+          <!-- 결제는 확인됐는데 생성 요청이 시작되지 못한 주문 복구 -->
+          <div class="gen-recover" id="recover-panel" hidden>
+            <b id="recover-title" data-i18n="recover.title">결제는 완료됐어요 · 영상은 아직 만들어지지 않았어요</b>
+            <p id="recover-body" data-i18n="recover.body">결제 전에 넣은 사진·목소리·대사가 이 브라우저에 남아 있지 않아요. 위쪽에서 사진·목소리·대사를 다시 넣고 아래 버튼을 누르면 추가 결제 없이 바로 영상을 만들 수 있어요.</p>
+            <div class="rc-btns">
+              <button class="btn btn-primary" type="button" id="recover-start" data-i18n="recover.start">추가 결제 없이 영상 만들기 시작</button>
+            </div>
+            <p class="fine" id="recover-order"></p>
           </div>
 
           <div class="gen-result" id="gen-result" hidden>
@@ -550,7 +570,7 @@
 
   <script src="assets/pay-config.js?v=12"></script>
   <script src="assets/i18n.js?v=15"></script>
-  <script src="assets/i18n-dm.js?v=11"></script>
-  <script src="assets/app.js?v=29"></script>
+  <script src="assets/i18n-dm.js?v=12"></script>
+  <script src="assets/app.js?v=30"></script>
 </body>
 </html>

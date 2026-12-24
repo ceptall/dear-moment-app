@@ -1204,21 +1204,36 @@ html.ceptall-embed .app { padding-top: 6px; }
 .guide-foot { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
 .guide-ok { font-size: 10.5px; font-weight: 800; color: var(--good); }
 
-/* 생성 진행률 */
+/* 생성 진행률 — 결제 후 큰 진행 카드 (4단계 · 경과 시간 · 안내) */
 .gen {
   margin-top: 13px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fbf9fb;
+  padding: 16px 14px 14px;
+  border: 1.5px solid rgba(189, 90, 114, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff6f8 0%, #ffffff 100%);
+  box-shadow: 0 6px 20px rgba(189, 90, 114, 0.10);
 }
-.gen-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.gen-head b { font-size: 12.5px; font-weight: 800; color: var(--ink); }
-.gen-pct { font-size: 11.5px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.gen.is-failed { border-color: rgba(168, 66, 60, 0.4); background: #fff8f7; }
+.gen-hero { display: flex; align-items: center; gap: 10px; }
+.gen-spin {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(189, 90, 114, 0.2);
+  border-top-color: var(--accent);
+  animation: gen-rot 0.9s linear infinite;
+}
+.gen.is-done .gen-spin, .gen.is-failed .gen-spin { display: none; }
+@keyframes gen-rot { to { transform: rotate(360deg); } }
+.gen-hero-txt { flex: 1; min-width: 0; }
+.gen-hero-txt b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.3; }
+.gen-sub { margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+.gen-pct { flex: none; font-size: 15px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .gen-bar {
   position: relative;
-  height: 7px;
-  margin: 9px 0 11px;
+  height: 10px;
+  margin: 12px 0 8px;
   border-radius: 999px;
   background: #f0e9ee;
   overflow: hidden;
@@ -1231,23 +1246,41 @@ html.ceptall-embed .app { padding-top: 6px; }
   background: linear-gradient(90deg, var(--accent), #d98aa0);
   transition: width 0.6s ease;
 }
+.gen-bar.is-live i {
+  background-image: linear-gradient(90deg, var(--accent), #e9b5c4, var(--accent));
+  background-size: 200% 100%;
+  animation: gen-slide 1.6s linear infinite;
+}
+@keyframes gen-slide { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.gen-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gen-meta b { color: var(--ink-2); font-weight: 800; }
 .gen-steps {
   display: flex;
   gap: 6px;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 .gen-steps li {
   flex: 1;
-  padding: 7px 4px;
+  padding: 8px 4px;
   border-radius: 10px;
   background: #fff;
   border: 1px solid var(--line);
   text-align: center;
   font-size: 10px;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--muted);
+}
+.gen-steps li .gs-ico {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(36, 31, 43, 0.18);
+  font-style: normal;
 }
 .gen-steps li.is-on {
   border-color: rgba(189, 90, 114, 0.45);
@@ -1255,12 +1288,42 @@ html.ceptall-embed .app { padding-top: 6px; }
   color: var(--accent-ink);
   font-weight: 800;
 }
+.gen-steps li.is-on .gs-ico { border-color: var(--accent); border-top-color: transparent; animation: gen-rot 0.9s linear infinite; }
 .gen-steps li.is-done {
   border-color: rgba(47, 154, 116, 0.3);
   background: #eef8f3;
   color: #22795a;
   font-weight: 800;
 }
+.gen-steps li.is-done .gs-ico { border-color: #2f9a74; background: #2f9a74; position: relative; }
+.gen-steps li.is-done .gs-ico::after { content: "✓"; position: absolute; inset: 0; color: #fff; font-size: 10px; line-height: 14px; font-weight: 800; text-align: center; }
+.gen-keep {
+  margin: 11px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff7e8;
+  color: #7d6130;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.gen.is-done .gen-keep, .gen.is-failed .gen-keep { display: none; }
+.gen .err { margin-top: 9px; }
+.gen-retry-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.gen-retry-row .btn { flex: 1; }
+
+/* 결제 후 생성 요청이 끊긴 주문 복구 카드 */
+.gen-recover {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1.5px solid rgba(47, 154, 116, 0.35);
+  border-radius: 16px;
+  background: #f4fbf7;
+}
+.gen-recover b { display: block; font-size: 14px; font-weight: 800; color: #1f6b50; line-height: 1.4; }
+.gen-recover p { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+.gen-recover .rc-btns { margin-top: 10px; }
+
 .gen-result { margin-top: 13px; }
 .gen-video {
   width: 100%;

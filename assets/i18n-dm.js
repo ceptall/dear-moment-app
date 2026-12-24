@@ -78,7 +78,7 @@
         teary: { t: "진심 · 뭉클함", s: "그때 미처 다 전하지 못한 말이 있었어. 정말 고마웠고, 늘 응원하고 있을게." }
       },
       gen: {
-        title: "영상을 만들고 있어요",
+        title: "지금 영상을 만들고 있어요",
         s1: "음성 합성",
         s2: "영상 생성",
         s3: "완성",
@@ -98,7 +98,30 @@
         copyLink: "영상 링크 복사",
         copied: "영상 링크를 복사했어요.",
         copyFail: "링크를 복사하지 못했어요. 다운로드 버튼을 이용해 주세요.",
-        noCredit: "지금은 생성 엔진 사용량이 소진되어 영상을 만들 수 없어요. 주문 번호와 함께 운영자에게 알려 주세요."
+        noCredit: "지금은 생성 엔진 사용량이 소진되어 영상을 만들 수 없어요. 주문 번호와 함께 운영자에게 알려 주세요.",
+        sub: "잠시만 기다려 주세요. 보통 1~3분 걸려요.",
+        sub2: "AI 목소리와 대사를 준비하고 있어요. 잠시만 기다려 주세요.",
+        sub3: "영상으로 합성하고 있어요. 보통 1~3분 걸려요.",
+        elapsed: "경과 시간",
+        eta: "보통 1~3분",
+        st1: "결제 확인 완료",
+        st2: "AI 목소리·대사 준비",
+        st3: "영상 합성·렌더링",
+        st4: "완성",
+        keep: "생성 중에는 창을 닫거나 새로고침하지 마세요. 창을 닫아도 같은 브라우저에서 다시 열면 이어서 확인할 수 있어요.",
+        doneTitle: "영상이 완성됐어요!",
+        doneSub: "아래에서 재생하고 MP4로 저장할 수 있어요.",
+        failedTitle: "영상을 만들지 못했어요",
+        failedSub: "결제는 완료된 상태예요. 아래 '다시 시도'를 누르거나 문의로 주문 번호를 보내 주세요.",
+        retryTry: "다시 시도",
+        contact: "문의하기"
+      },
+      recover: {
+        title: "결제는 완료됐어요 · 영상은 아직 만들어지지 않았어요",
+        body: "결제 전에 넣은 사진·목소리·대사가 이 브라우저에 남아 있지 않아 영상 만들기가 시작되지 않았어요. 위쪽에서 사진·목소리·대사를 다시 넣고 아래 버튼을 누르면 추가 결제 없이 바로 만들 수 있어요.",
+        start: "추가 결제 없이 영상 만들기 시작",
+        orderInfo: "결제한 주문 · {id} · {amount}",
+        started: "추가 결제 없이 영상 만들기를 시작했어요."
       },
       script: {
         tooLong: "{n}자까지 담을 수 있어요. 지금 {cur}자예요 — 조금만 줄여 주세요.",
@@ -136,6 +159,7 @@
         payappVerifyFail: "결제 확인에 실패했어요. 잠시 후 새로고침해 주세요.",
         payappVerified: "결제가 확인됐어요. 영상 만들기를 이어갑니다.",
         payappNoPending: "결제는 확인됐어요. 다만 결제 전에 입력한 사진·대사 정보가 이 브라우저에 남아 있지 않아 이어서 만들 수 없어요. 주문 번호를 보관해 주세요.",
+        payappNeedInput: "결제가 확인됐어요. 아래 안내에 따라 사진·목소리·대사를 다시 넣으면 추가 결제 없이 영상을 만들 수 있어요.",
         payappOtherWindow: "결제가 확인됐어요. 결제를 시작한 창에서 영상 만들기가 이어집니다.",
         payappPhoneLabel: "휴대폰 번호",
         payappPhonePh: "010-1234-5678",
@@ -144,7 +168,7 @@
         payappPhoneBad: "휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)"
       },
       receipt: {
-        refundNote: "영상이 만들어지지 않으면 '다시 확인'으로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요."
+        refundNote: "영상이 만들어지지 않으면 '다시 시도'로 재생성을 시도해요. 계속 진행되지 않으면 주문 번호를 복사해 <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">문의</a>로 보내 주세요 — 최종 미생성 시 전액 환불해 드려요."
       }
     },
 
@@ -215,7 +239,7 @@
         teary: { t: "Sincere · tearful", s: "There was something I never got to say back then. Thank you, truly — I'll always be cheering for you." }
       },
       gen: {
-        title: "Making your video",
+        title: "Making your video right now",
         s1: "Voice",
         s2: "Video",
         s3: "Done",
@@ -235,7 +259,30 @@
         copyLink: "Copy video link",
         copied: "Video link copied.",
         copyFail: "Couldn't copy the link. Please use the download button.",
-        noCredit: "The generation engine is out of credit right now, so the video can't be made. Please send your order number to the operator."
+        noCredit: "The generation engine is out of credit right now, so the video can't be made. Please send your order number to the operator.",
+        sub: "Please wait a moment — this usually takes 1–3 minutes.",
+        sub2: "Preparing the AI voice and lines. Please wait a moment.",
+        sub3: "Compositing your video — this usually takes 1–3 minutes.",
+        elapsed: "Elapsed",
+        eta: "Usually 1–3 min",
+        st1: "Payment confirmed",
+        st2: "AI voice & lines",
+        st3: "Video render",
+        st4: "Done",
+        keep: "Please don't close or reload this window while the video is being made. If you do, reopen it in the same browser to check again.",
+        doneTitle: "Your video is ready!",
+        doneSub: "Play it below and save it as MP4.",
+        failedTitle: "We couldn't make the video",
+        failedSub: "Your payment is complete. Tap 'Try again' below, or send your order number to us through Contact.",
+        retryTry: "Try again",
+        contact: "Contact"
+      },
+      recover: {
+        title: "Payment complete · your video hasn't been made yet",
+        body: "The photo, voice and lines you entered before paying aren't in this browser, so video creation didn't start. Enter the photo, voice and lines again above, then press the button below — you can start right away with no extra payment.",
+        start: "Start making the video — no extra payment",
+        orderInfo: "Paid order · {id} · {amount}",
+        started: "Started making your video with no extra payment."
       },
       script: {
         tooLong: "Up to {n} characters for this length. You have {cur} — please trim a little.",
@@ -273,6 +320,7 @@
         payappVerifyFail: "Couldn't confirm the payment. Please refresh in a moment.",
         payappVerified: "Payment confirmed. Continuing to create your video.",
         payappNoPending: "Payment confirmed, but the photo and script you entered before paying are no longer in this browser, so the video can't continue automatically. Please keep your order ID.",
+        payappNeedInput: "Payment confirmed. Enter the photo, voice and lines again as shown below, then you can make the video with no extra payment.",
         payappOtherWindow: "Payment confirmed. Your video continues in the window where you started the payment.",
         payappPhoneLabel: "Mobile number",
         payappPhonePh: "010-1234-5678",
@@ -281,7 +329,7 @@
         payappPhoneBad: "Please check your mobile number (e.g., 010-1234-5678)."
       },
       receipt: {
-        refundNote: "If the video fails, 'Check again' retries it at no extra cost. If it still doesn't finish, copy your order number and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> — we refund the full amount if the video can't be made."
+        refundNote: "If the video fails, 'Try again' retries it at no extra cost. If it still doesn't finish, copy your order number and send it through our <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">contact page</a> — we refund the full amount if the video can't be made."
       }
     },
 
@@ -352,7 +400,7 @@
         teary: { t: "本気 · じんわり", s: "あのとき言えなかった言葉があるの。本当にありがとう。ずっと応援しているよ。" }
       },
       gen: {
-        title: "映像を作っています",
+        title: "今、映像を作っています",
         s1: "音声合成",
         s2: "映像生成",
         s3: "完成",
@@ -372,7 +420,30 @@
         copyLink: "映像リンクをコピー",
         copied: "映像リンクをコピーしました。",
         copyFail: "リンクをコピーできませんでした。ダウンロードボタンをお使いください。",
-        noCredit: "現在、生成エンジンの利用枠が尽きているため映像を作成できません。注文番号を添えて運営者にご連絡ください。"
+        noCredit: "現在、生成エンジンの利用枠が尽きているため映像を作成できません。注文番号を添えて運営者にご連絡ください。",
+        sub: "少々お待ちください。通常1〜3分かかります。",
+        sub2: "AIの声とセリフを準備しています。少々お待ちください。",
+        sub3: "映像に合成しています。通常1〜3分かかります。",
+        elapsed: "経過時間",
+        eta: "通常1〜3分",
+        st1: "決済確認完了",
+        st2: "AIの声・セリフ準備",
+        st3: "映像合成・レンダリング",
+        st4: "完成",
+        keep: "生成中はウィンドウを閉じたり再読み込みしたりしないでください。閉じた場合も同じブラウザで開き直せば続きを確認できます。",
+        doneTitle: "映像が完成しました！",
+        doneSub: "下のプレーヤーで再生し、MP4で保存できます。",
+        failedTitle: "映像を作成できませんでした",
+        failedSub: "決済は完了しています。下の「再試行」を押すか、お問い合わせから注文番号をお送りください。",
+        retryTry: "再試行",
+        contact: "お問い合わせ"
+      },
+      recover: {
+        title: "決済は完了しています · 映像はまだ作られていません",
+        body: "決済前に入力した写真・声・セリフがこのブラウザに残っていないため、映像の作成が始まりませんでした。上で写真・声・セリフをもう一度入力し、下のボタンを押すと追加決済なしですぐ作成できます。",
+        start: "追加決済なしで映像作成を始める",
+        orderInfo: "決済した注文 · {id} · {amount}",
+        started: "追加決済なしで映像作成を始めました。"
       },
       script: {
         tooLong: "この長さでは{n}文字までです。現在{cur}文字 — 少し短くしてください。",
@@ -410,6 +481,7 @@
         payappVerifyFail: "決済を確認できませんでした。しばらくしてから再読み込みしてください。",
         payappVerified: "お支払いを確認しました。映像の作成を続けます。",
         payappNoPending: "お支払いは確認できましたが、決済前に入力した写真・セリフがこのブラウザに残っていないため、続けて作成できません。注文番号を控えてください。",
+        payappNeedInput: "決済を確認しました。下の案内にしたがって写真・声・セリフをもう一度入力すると、追加決済なしで映像を作成できます。",
         payappOtherWindow: "お支払いを確認しました。決済を開始したウィンドウで映像の作成が続きます。",
         payappPhoneLabel: "携帯電話番号",
         payappPhonePh: "010-1234-5678",
@@ -418,7 +490,7 @@
         payappPhoneBad: "携帯電話番号をもう一度ご確認ください（例：010-1234-5678）。"
       },
       receipt: {
-        refundNote: "映像の生成に失敗したら「再確認」で再生成します。それでも進まない場合は注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください — 最終的に作成できない場合は全額返金します。"
+        refundNote: "映像の生成に失敗したら「再試行」で再生成します。それでも進まない場合は注文番号をコピーして<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">お問い合わせ</a>からお送りください — 最終的に作成できない場合は全額返金します。"
       }
     },
 
@@ -489,7 +561,7 @@
         teary: { t: "Sinceridad · emoción", s: "Hubo algo que no pude decirte entonces. Gracias de verdad; siempre estaré animándote." }
       },
       gen: {
-        title: "Creando tu vídeo",
+        title: "Estamos creando tu vídeo ahora",
         s1: "Voz",
         s2: "Vídeo",
         s3: "Listo",
@@ -509,7 +581,30 @@
         copyLink: "Copiar enlace del vídeo",
         copied: "Enlace del vídeo copiado.",
         copyFail: "No se pudo copiar el enlace. Usa el botón de descarga.",
-        noCredit: "El motor de generación no tiene saldo ahora mismo, así que el vídeo no se puede crear. Envía tu número de pedido al operador."
+        noCredit: "El motor de generación no tiene saldo ahora mismo, así que el vídeo no se puede crear. Envía tu número de pedido al operador.",
+        sub: "Espera un momento: suele tardar 1–3 minutos.",
+        sub2: "Preparando la voz de IA y el texto. Espera un momento.",
+        sub3: "Componiendo tu vídeo: suele tardar 1–3 minutos.",
+        elapsed: "Tiempo transcurrido",
+        eta: "Normalmente 1–3 min",
+        st1: "Pago confirmado",
+        st2: "Voz IA y texto",
+        st3: "Renderizado del vídeo",
+        st4: "Listo",
+        keep: "No cierres ni recargues esta ventana mientras se crea el vídeo. Si se cierra, vuelve a abrirla en el mismo navegador para comprobarlo.",
+        doneTitle: "¡Tu vídeo está listo!",
+        doneSub: "Reprodúcelo abajo y guárdalo en MP4.",
+        failedTitle: "No pudimos crear el vídeo",
+        failedSub: "El pago está completado. Pulsa «Reintentar» abajo o envíanos el número de pedido desde Contacto.",
+        retryTry: "Reintentar",
+        contact: "Contacto"
+      },
+      recover: {
+        title: "Pago completado · el vídeo aún no se ha creado",
+        body: "La foto, la voz y el texto que pusiste antes de pagar no están en este navegador, por lo que no se inició la creación. Vuelve a poner arriba la foto, la voz y el texto y pulsa el botón de abajo: se puede crear al momento sin pagar más.",
+        start: "Empezar a crear el vídeo sin pagar más",
+        orderInfo: "Pedido pagado · {id} · {amount}",
+        started: "Empezamos a crear tu vídeo sin pagar más."
       },
       script: {
         tooLong: "Hasta {n} caracteres para esta duración. Tienes {cur}: recorta un poco.",
@@ -547,6 +642,7 @@
         payappVerifyFail: "No se pudo confirmar el pago. Recarga en un momento.",
         payappVerified: "Pago confirmado. Continuamos con la creación del vídeo.",
         payappNoPending: "Pago confirmado, pero la foto y el guion que introdujiste antes de pagar ya no están en este navegador, así que no se puede continuar automáticamente. Guarda tu ID de pedido.",
+        payappNeedInput: "Pago confirmado. Vuelve a poner la foto, la voz y el texto como se indica abajo y podrás crear el vídeo sin pagar más.",
         payappOtherWindow: "Pago confirmado. El vídeo continúa en la ventana donde iniciaste el pago.",
         payappPhoneLabel: "Número de móvil",
         payappPhonePh: "010-1234-5678",
@@ -555,7 +651,7 @@
         payappPhoneBad: "Revisa tu número de móvil (ej.: 010-1234-5678)."
       },
       receipt: {
-        refundNote: "Si el vídeo falla, «Comprobar de nuevo» lo reintenta sin coste. Si sigue sin completarse, copia el número de pedido y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>: reembolsamos el importe total si no se puede crear."
+        refundNote: "Si el vídeo falla, «Reintentar» lo reintenta sin coste. Si sigue sin completarse, copia el número de pedido y envíalo por nuestra <a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">página de contacto</a>: reembolsamos el importe total si no se puede crear."
       }
     },
 
@@ -626,7 +722,7 @@
         teary: { t: "真心 · 动容", s: "那时候有些话没来得及说。真的很感谢你，我会一直为你加油。" }
       },
       gen: {
-        title: "正在制作视频",
+        title: "正在为您制作视频",
         s1: "语音合成",
         s2: "视频生成",
         s3: "完成",
@@ -646,7 +742,30 @@
         copyLink: "复制视频链接",
         copied: "已复制视频链接。",
         copyFail: "无法复制链接，请使用下载按钮。",
-        noCredit: "生成引擎的使用额度已用完，暂时无法生成视频。请把订单号告知运营者。"
+        noCredit: "生成引擎的使用额度已用完，暂时无法生成视频。请把订单号告知运营者。",
+        sub: "请稍候，通常需要 1~3 分钟。",
+        sub2: "正在准备 AI 声音和台词，请稍候。",
+        sub3: "正在合成视频，通常需要 1~3 分钟。",
+        elapsed: "已用时间",
+        eta: "通常 1~3 分钟",
+        st1: "付款已确认",
+        st2: "AI 声音·台词准备",
+        st3: "视频合成·渲染",
+        st4: "完成",
+        keep: "生成期间请不要关闭或刷新窗口。即使关闭，在同一浏览器重新打开也可继续查看。",
+        doneTitle: "视频已完成！",
+        doneSub: "可在下方播放并保存为 MP4。",
+        failedTitle: "视频生成失败",
+        failedSub: "付款已完成。请点击下方的“重试”，或通过“联系我们”发送订单号。",
+        retryTry: "重试",
+        contact: "联系我们"
+      },
+      recover: {
+        title: "付款已完成 · 视频尚未生成",
+        body: "付款前填写的照片、声音、台词没有保存在此浏览器中，因此视频生成没有开始。请在上方重新填写照片、声音、台词，然后点击下方按钮，无需再次付款即可立即生成。",
+        start: "无需再次付款，立即开始制作视频",
+        orderInfo: "已付款订单 · {id} · {amount}",
+        started: "已开始制作视频，无需再次付款。"
       },
       script: {
         tooLong: "该时长最多 {n} 字。现在是 {cur} 字，请稍微精简。",
@@ -684,6 +803,7 @@
         payappVerifyFail: "无法确认付款，请稍后刷新页面。",
         payappVerified: "付款已确认，继续为您制作视频。",
         payappNoPending: "付款已确认，但付款前填写的照片和台词已不在此浏览器中，无法自动继续。请保留订单号。",
+        payappNeedInput: "付款已确认。按下方的说明重新填写照片、声音、台词后，无需再次付款即可制作视频。",
         payappOtherWindow: "付款已确认。视频将在开始付款的窗口中继续制作。",
         payappPhoneLabel: "手机号码",
         payappPhonePh: "010-1234-5678",
@@ -692,7 +812,7 @@
         payappPhoneBad: "请再次确认手机号码（例：010-1234-5678）。"
       },
       receipt: {
-        refundNote: "视频生成失败时，可点「重新查看」再次尝试，不收取额外费用。若仍无进展，请复制订单号并通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>发送给我们 — 最终未能生成将全额退款。"
+        refundNote: "视频生成失败时，可点「重试」再次尝试，不收取额外费用。若仍无进展，请复制订单号并通过<a href=\"https://ceptall.co.kr/contact/\" target=\"_blank\" rel=\"noopener\">联系我们</a>发送给我们 — 最终未能生成将全额退款。"
       }
     }
   };
