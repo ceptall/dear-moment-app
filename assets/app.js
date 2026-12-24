@@ -1894,6 +1894,30 @@
     });
   }
 
+  /* 생성 실패: 실패한 jobId 를 주문에서 지워, '다시 시도'가 같은 실패 job을 재조회하지 않고
+     추가 결제 없이 새로 생성 요청(같은 결제 주문 재사용)을 보낼 수 있게 한다. */
+  function clearFailedJob() {
+    var job = state.job;
+    var oid = job && job.orderId;
+    state.job = null;
+    if (!oid) return;
+    var hit = false;
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i].orderId === oid) {
+        delete state.orders[i].jobId;
+        delete state.orders[i].jobStartedAt;
+        state.orders[i].webhook = "fail";
+        hit = true;
+      }
+    }
+    if (state.lastOrder && state.lastOrder.orderId === oid) {
+      delete state.lastOrder.jobId;
+      delete state.lastOrder.jobStartedAt;
+      state.lastOrder.webhook = "fail";
+    }
+    if (hit || state.lastOrder) { try { persistOrders(); } catch (e) {} }
+  }
+
   function pollJob(attempt) {
     var job = state.job;
     if (!job || !job.jobId) return;
@@ -1905,7 +1929,7 @@
       .then(function (d) {
         d = d || {};
         if (d.status === "completed" && d.videoUrl) { onJobDone(d.videoUrl); return; }
-        if (d.status === "failed") { genFail(T("gen.failed"), d); return; }
+        if (d.status === "failed") { clearFailedJob(); genFail(d.errorCode === "script_too_short" ? T("gen.tooShort") : T("gen.failed"), d); return; }
         if (Date.now() - job.startedAt > (CFG.statusTimeoutMs || 600000)) { genFail(T("gen.timeout"), d); return; }
         var elapsed = Date.now() - (genStartAt || Date.now());
         setGenBar(Math.max(genPctVal, 30 + Math.min(60, Math.round((elapsed / 120000) * 60))));
