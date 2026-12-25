@@ -2802,6 +2802,8 @@
   /* ---------- 부트 ---------- */
   function boot() {
     loadOrders();
+    /* 이 브라우저에 이미 주문이 남아 있으면 부모 도메인 미러에도 밀어 둔다 (빈 목록으로는 보내지 않는다) */
+    if (state.orders.length) dmMirrorOrders();
     bind();
     setMode(state.mode);
     setOutfit(state.outfit);
@@ -2825,7 +2827,7 @@
     notifyParentLang(I.lang);
     /* 부모 도메인(ceptall.co.kr)에 미러된 주문 기록 요청 — 부모 리스너가 늦게 붙었을 때를 위해 몇 번 더 보낸다 */
     dmRequestParentOrders();
-    window.addEventListener("load", function () { dmRequestParentOrders(); setTimeout(dmRequestParentOrders, 700); });
+    window.addEventListener("load", function () { dmRequestParentOrders(); setTimeout(dmRequestParentOrders, 700); if (state.orders.length) dmMirrorOrders(); });
     setTimeout(dmRequestParentOrders, 400);
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {
