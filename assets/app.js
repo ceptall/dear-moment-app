@@ -52,6 +52,72 @@
     } catch (e) {}
   }
 
+  /* ---------- 부모 도메인(ceptall.co.kr) 주문 미러 ----------
+     iOS Safari ITP 로 이 iframe(제3자)의 localStorage 가 비워지는 것에 대비해,
+     주문 기록을 부모 페이지(1차 도메인) localStorage 에도 함께 저장하고 부팅 시 되돌려받는다. */
+  var PARENT_SYNC_ORIGIN = "https://ceptall.co.kr";
+  function dmOrderStorageKey() { return CFG.storageKey || "dear_moment_orders_v1"; }
+  function dmPostToParent(msg) {
+    try { if (window.parent && window.parent !== window) { window.parent.postMessage(msg, PARENT_SYNC_ORIGIN); } } catch (e) {}
+  }
+  function dmMirrorOrders() {
+    try { dmPostToParent({ type: "dm-sync-orders", key: dmOrderStorageKey(), orders: state.orders || [] }); } catch (e) {}
+  }
+  function dmRequestParentOrders() {
+    try { dmPostToParent({ type: "dm-req-orders", key: dmOrderStorageKey() }); } catch (e) {}
+  }
+  function dmMergeOrders(remote) {
+    if (!Array.isArray(remote) || !remote.length) return false;
+    var byId = {};
+    var out = [];
+    state.orders.forEach(function (o) {
+      if (o && o.orderId) { if (!byId[o.orderId]) { byId[o.orderId] = o; out.push(o); } }
+      else if (o) { out.push(o); }
+    });
+    var changed = false;
+    remote.forEach(function (r) {
+      if (!r || !r.orderId) return;
+      var cur = byId[r.orderId];
+      if (!cur) { byId[r.orderId] = r; out.push(r); changed = true; return; }
+      /* 이미 로컬에 있는 주문은 빈 칸만 부모 기록으로 채운다(중복 추가 없음) */
+      Object.keys(r).forEach(function (k) {
+        var v = cur[k];
+        if (v === undefined || v === null || v === "") {
+          if (r[k] !== undefined && r[k] !== null && r[k] !== "") { cur[k] = r[k]; changed = true; }
+        }
+      });
+    });
+    if (!changed) return false;
+    out.sort(function (a, b) { return (Date.parse(b && b.at) || 0) - (Date.parse(a && a.at) || 0); });
+    var max = CFG.maxOrders || 20;
+    if (out.length > max) out = out.slice(0, max);
+    state.orders = out;
+    try { window.localStorage.setItem(dmOrderStorageKey(), JSON.stringify(state.orders)); } catch (e) {}
+    return true;
+  }
+  function dmApplyRestoredOrders(remote) {
+    if (!dmMergeOrders(remote)) return;
+    renderOrders();
+    if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+    /* 새로고침·탭 정리로 입력이 끊긴 paid 주문이면 복구 카드/이어하기를 바로 띄운다.
+       페이앱·도도 결제 복귀 파라미터가 붙어 있는 중에는 그 복귀 흐름에 맡긴다. */
+    var qs = String(window.location.search || "");
+    if (/(?:^|[?&])(?:payapp_order|payment_id)=/.test(qs)) return;
+    try {
+      if (state.job) return;
+      var o = state.orders[0];
+      if (o && o.jobId && !o.videoUrl) { maybeResume(); }
+      else if (!state.lastOrder) { maybeRecoverPaid(); }
+    } catch (e) {}
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== PARENT_SYNC_ORIGIN) return;
+    var d = e.data;
+    if (!d || typeof d !== "object" || d.type !== "dm-orders") return;
+    if (d.key && d.key !== dmOrderStorageKey()) return;
+    dmApplyRestoredOrders(d.orders);
+  });
+
   /* 미리보기(샘플 영상) 재생 도달 — 페이지당 1회 */
   var previewTracked = false;
   function trackPreview(source) {
@@ -1112,6 +1178,7 @@
   }
   function persistOrders() {
     try { window.localStorage.setItem(CFG.storageKey || "dear_moment_orders_v1", JSON.stringify(state.orders)); } catch (e) {}
+    dmMirrorOrders();
   }
 
   function completePayAppOrder(d, pending, payappOrderId) {
@@ -1668,6 +1735,7 @@
     try {
       window.localStorage.setItem(CFG.storageKey || "dear_moment_orders_v1", JSON.stringify(state.orders));
     } catch (e) {}
+    dmMirrorOrders();
     state.lastOrder = order;
   }
 
@@ -2755,6 +2823,10 @@
     handleDodoReturn();
     if (!handlePayAppReturn()) maybeRecoverPaid();
     notifyParentLang(I.lang);
+    /* 부모 도메인(ceptall.co.kr)에 미러된 주문 기록 요청 — 부모 리스너가 늦게 붙었을 때를 위해 몇 번 더 보낸다 */
+    dmRequestParentOrders();
+    window.addEventListener("load", function () { dmRequestParentOrders(); setTimeout(dmRequestParentOrders, 700); });
+    setTimeout(dmRequestParentOrders, 400);
     if ("serviceWorker" in navigator && window.location.protocol === "https:" && window.top === window) {
       window.addEventListener("load", function () {
         try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
