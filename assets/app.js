@@ -1226,7 +1226,9 @@
     }
     hideRecover();
     showReceipt(rec);
-    caTrack("app_purchase", "purchase");
+    /* 결제 완료 이벤트 — 대시보드 퍼널은 app_pay_click 의 label 'completed' 를 결제 완료로 집계한다(PayPal 과 동일).
+       예전 이름 app_purchase 는 tracker/collector 허용 목록에 없어 버려졌다(2026-12-31 25회차 수정). */
+    caTrack("app_pay_click", "completed");
     if (pending) {
       restoreDodoPending(pending);
       payNote("ok", T("pay.payappVerified"));
