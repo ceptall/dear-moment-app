@@ -30,7 +30,7 @@
         durErr: "10초 이상인 음성을 올려 주세요."
       },
       sum: { clone: "내 목소리 복제", myVoice: "내 목소리(복제)", payappApprox: "결제 금액은 원화(KRW)이며, 페이앱 결제창에서 최종 결제돼요." },
-      hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5~60초 (5·10·15·30초 고정가 + 5~60초 직접 설정)", demo: "예시 영상" },
+      hero: { note: "사진 1장 + 대사 + AI 보이스 · 영상은 5~60초 (5·10·15·30초 고정가 + 5~60초 직접 설정)", demo: "예시 영상", price: "5초 2,900원~ · 복제 포함 4,900원 · 로그인 없이 1~3분", ctaStart: "사진 올리고 시작", ctaDemo: "무료 샘플 미리보기" },
       meta: {
         desc: "사진 한 장과 짧은 대사로 그리운 얼굴에 목소리를 입혀 드려요. 5·10·15·30초 고정가와 5~60초 직접 설정으로 만드는 AI 보이스 영상. 의상·표정 커스텀.",
         ogDesc: "그리운 얼굴에 목소리를 입히는 AI 영상 메시지. 5~60초 길이 선택, 국내는 페이앱·해외는 PayPal 1편 결제."
@@ -199,7 +199,7 @@
         durErr: "Please upload audio that is at least 10 seconds long."
       },
       sum: { clone: "Voice cloning", myVoice: "My voice (cloned)", payappApprox: "The total is charged in Korean won (KRW) in the PayApp checkout." },
-      hero: { note: "One photo + a few lines + AI voice · videos of 5 to 60 seconds (fixed prices for 5 / 10 / 15 / 30s + custom length)", demo: "Sample video" },
+      hero: { note: "One photo + a few lines + AI voice · videos of 5 to 60 seconds (fixed prices for 5 / 10 / 15 / 30s + custom length)", demo: "Sample video", price: "5s from $1.99 · $3.69 with voice cloning · No sign-up", ctaStart: "Start with a photo", ctaDemo: "Watch free sample" },
       meta: {
         desc: "One photo and a few lines give a voice to the face you miss. AI video messages from 5 to 60 seconds with custom outfit, expression and voice.",
         ogDesc: "AI video messages that give a voice to the face you miss. Choose 5 to 60 seconds, paid per video."
@@ -368,7 +368,7 @@
         durErr: "10秒以上の音声をアップロードしてください。"
       },
       sum: { clone: "自分の声の複製", myVoice: "自分の声（複製）", payappApprox: "決済金額はウォン（KRW）で、PayAppの決済画面で確定します。" },
-      hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5〜60秒（5・10・15・30秒の固定料金＋5〜60秒の直接設定）", demo: "サンプル映像" },
+      hero: { note: "写真1枚 + セリフ + AIボイス · 映像は5〜60秒（5・10・15・30秒の固定料金＋5〜60秒の直接設定）", demo: "サンプル映像", price: "5秒 $1.99から · 複製込み $3.69 · 登録不要", ctaStart: "写真を選んで始める", ctaDemo: "無料サンプルを見る" },
       meta: {
         desc: "写真1枚と短いセリフで、会いたい人の顔に声を吹き込みます。5〜60秒のAI映像メッセージ。声・衣装・表情のカスタム。",
         ogDesc: "会いたい人の顔に声を吹き込むAI映像メッセージ。5〜60秒の長さを選んで1本ずつ決済。"
@@ -537,7 +537,7 @@
         durErr: "Sube un audio de al menos 10 segundos."
       },
       sum: { clone: "Clonar tu voz", myVoice: "Mi voz (clonada)", payappApprox: "El total se cobra en wones (KRW) en el pago de PayApp." },
-      hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 a 60 segundos (precio fijo para 5 / 10 / 15 / 30 s + duración personalizada)", demo: "Vídeo de ejemplo" },
+      hero: { note: "Una foto + unas líneas + voz AI · vídeos de 5 a 60 segundos (precio fijo para 5 / 10 / 15 / 30 s + duración personalizada)", demo: "Vídeo de ejemplo", price: "5 s desde $1.99 · $3.69 con clonación de voz · Sin registro", ctaStart: "Sube una foto y empieza", ctaDemo: "Ver muestra gratis" },
       meta: {
         desc: "Una foto y unas líneas dan voz a la cara que echas de menos. Mensajes en vídeo con IA de 5 a 60 segundos, con ropa, expresión y voz personalizadas.",
         ogDesc: "Mensajes en vídeo con IA que dan voz a la cara que echas de menos. Elige de 5 a 60 segundos, pago por vídeo."
@@ -706,7 +706,7 @@
         durErr: "请上传 10 秒以上的音频。"
       },
       sum: { clone: "克隆我的声音", myVoice: "我的声音（克隆）", payappApprox: "结算金额以韩元（KRW）计，在 PayApp 结账页完成付款。" },
-      hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5~60 秒（5 / 10 / 15 / 30 秒固定价 + 5~60 秒自定义时长）", demo: "示例视频" },
+      hero: { note: "一张照片 + 一段台词 + AI 声音 · 视频 5~60 秒（5 / 10 / 15 / 30 秒固定价 + 5~60 秒自定义时长）", demo: "示例视频", price: "5 秒 $1.99 起 · 含声音克隆 $3.69 · 无需注册", ctaStart: "上传照片开始", ctaDemo: "免费预览示例" },
       meta: {
         desc: "一张照片和一段短台词，为想念的脸庞配上声音。5~60 秒的 AI 视频信息，可定制服装、表情与声音。",
         ogDesc: "为想念的脸庞配上声音的 AI 视频信息。5~60 秒时长可选，按条支付。"

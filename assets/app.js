@@ -2729,6 +2729,17 @@
     $("#demo-close").addEventListener("click", closeDemo);
     $("#demo-card").addEventListener("mouseenter", function () { if (state.playing) return; });
 
+    // 히어로 가격·CTA — 사진 단계(01)로 이동 / 무료 데모 미리보기
+    var heroStart = $("#hero-start");
+    if (heroStart) heroStart.addEventListener("click", function () {
+      scrollToTarget($("#step-photo"));
+    });
+    var heroDemo = $("#hero-demo");
+    if (heroDemo) heroDemo.addEventListener("click", function () {
+      startDemo();
+      setTimeout(function () { scrollToTarget($("#demo-card")); }, 80);
+    });
+
     // 내 목소리 녹음
     $("#rec-start").addEventListener("click", function () { startRec(); });
     $("#rec-stop").addEventListener("click", function () { stopRec(); });
