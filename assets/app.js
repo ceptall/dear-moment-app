@@ -1304,9 +1304,7 @@
       var body = {
         seconds: Number(state.len),
         clone: state.voice.tab === "mine",
-        returnUrl: (function () {
-          try { return (window.top && window.top !== window) ? window.top.location.href : location.href; } catch (e) { return location.href; }
-        })()
+        returnUrl: payappReturnUrl()
       };
       fetch(payappConf().createUrl, {
         method: "POST",
@@ -1411,6 +1409,28 @@
       mountPayPal();
     }
     renderSummary();
+  }
+
+  /* 페이앱 결제창에서 돌아올 주소. iframe(교차 출처) 안에서는 부모의 워드프레스 셸 주소로
+     돌아가게 한다 — window.top.location 접근 예외 시 iframe 단독 주소(ceptall.github.io)로
+     떨어지던 결함 수정. 셸은 /dear-moment/ 하나이고, referrer 가 ceptall.co.kr 의 다른 경로를
+     가리키면 그 경로(쿼리 제외)를 쓴다(referrer 정책이 origin만 보내면 기본 셸 주소). */
+  function payappReturnUrl() {
+    try {
+      if (window.top && window.top !== window) return window.top.location.href;
+    } catch (e) {}
+    var shell = "https://ceptall.co.kr/dear-moment/";
+    try {
+      if (document.referrer) {
+        var r = new URL(document.referrer);
+        if (r.protocol === "https:" && r.hostname === "ceptall.co.kr" && r.pathname && r.pathname !== "/") {
+          shell = r.origin + r.pathname;
+        }
+      }
+    } catch (e) {}
+    var lg = (I && I.lang) || "ko";
+    if (lg !== "ko") shell += "?lang=" + encodeURIComponent(lg);
+    return shell;
   }
 
   function dodoReturnUrl() {
