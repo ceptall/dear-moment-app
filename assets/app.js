@@ -128,6 +128,26 @@
     caTrack("app_complete", "preview/" + (source || "demo"));
   }
 
+  /* 폼 완주(결제 버튼 활성 조건 충족) 도달 — 세션당 1회.
+     validate() 와 같은 필수 조건(사진·내 목소리·직접 표정·대사 글자수·동의)을
+     오류 표시 같은 부작용 없이 판정한다. 라벨은 "<mode>/<seconds>s". */
+  var formDoneTracked = false;
+  function formReady() {
+    if (!state.photoSrc) return false;
+    if (state.voice.tab === "mine" && (!state.voice.file || !state.voice.dataUrl)) return false;
+    if (state.expr === "custom" && !String(state.exprCustom || "").trim()) return false;
+    var n = charCount(state.script);
+    if (!n || n > maxChars(state.len) || n < minChars(state.len)) return false;
+    return !!state.consent;
+  }
+  function maybeTrackFormDone() {
+    if (formDoneTracked || !formReady()) return;
+    formDoneTracked = true;
+    try { if (window.sessionStorage && sessionStorage.getItem("ceptall_dm_form_done")) return; } catch (e) {}
+    try { window.sessionStorage.setItem("ceptall_dm_form_done", "1"); } catch (e) {}
+    caTrack("app_form_done", String(state.mode || "mourn") + "/" + String(state.len || "") + "s");
+  }
+
   var state = {
     mode: MODE || "mourn",
     photo: null,          /* { kind:"upload", name } | { kind:"preset", key:"a" } */
@@ -285,6 +305,7 @@
     }
     renderCaptionsIfOpen();
     if (window.ceptallSyncHeight) { try { window.ceptallSyncHeight(); } catch (e) {} }
+    maybeTrackFormDone();
   }
 
   /* ---------- 요약 ---------- */
@@ -336,6 +357,7 @@
       note.textContent = nt;
       note.hidden = !nt;
     }
+    maybeTrackFormDone();
   }
 
   function setClenPrice() {
@@ -691,6 +713,7 @@
     var gate = $("#pp-gate");
     if (!gate) return;
     gate.classList.toggle("is-off", state.consent);
+    maybeTrackFormDone();
   }
 
   /* ---------- 결제 ---------- */
